@@ -13,7 +13,9 @@
     "check:lesson": "tsx --conditions=source scripts/check-lesson.ts",
     "snapshot": "tsx --conditions=source scripts/snapshot-player.tsx",
     "demo": "pnpm --filter @pss/player-demo dev",
-    "demo:build": "pnpm --filter @pss/player-demo build"
+    "demo:build": "pnpm --filter @pss/player-demo build",
+    "studio": "pnpm --filter @pss/studio-app dev",
+    "studio:build": "pnpm --filter @pss/studio-app build"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

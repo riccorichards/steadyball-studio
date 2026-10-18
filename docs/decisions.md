@@ -152,6 +152,24 @@ camera focus is fitted into the play area between them: 360 × 512 on the small 
 430 × 804 on the large one. `cameraPxPerM` uses this, which tightened the half-turn camera to
 y 18–70.
 
+## D17 — Studio technology (M4)
+
+- Undo/redo is the Studio's own history (200 steps) instead of zundo: a drag is one undo step
+  (`beginGesture` once, then live updates), which zundo's pause/resume could not express.
+- Styling is plain CSS injected by the component (prefix `pst-`), not Tailwind, so a host app
+  needs no Tailwind setup to embed `<Studio />`. Same reason as the player (D15).
+- The Studio interface is in English for now; everything the child reads is ka/en.
+- Every edit is a pure function in `lessonOps.ts`; the buttons call the same functions the
+  M4 gate test uses, so the gate proves the Studio can build each reference lesson.
+- The timeline writes scripts in one normal form: parallel lanes of `wait`/step sequences,
+  with `play_answer` as a barrier between phases.
+- Import is lenient: valid parts of a lesson JSON are kept, invalid parts are dropped or reset
+  with a note, so an imperfect AI lesson opens instead of being rejected.
+- Adding a player can take a shirt number; the id follows it (h8, a4…).
+- Unticking a touchable player removes their demonstrated move (found by the gate test).
+- Storage contract (`StorageAdapter`, `StudioAdapters`) lives in `@pss/schema`, so adapters
+  depend on schema only (D1).
+
 ## Notes on landmark values
 
 Static landmarks are computed from real metre dimensions (e.g. box x 20.35–79.65,

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0B1726" />
+    <title>Pitch Scenario Studio</title>
+    <style>
+      html, body, #root { height: 100%; margin: 0; background: #0b1726; }
+      .narrow { display: none; }
+      @media (max-width: 1023px) {
+        .narrow { display: grid; place-items: center; height: 100%; padding: 24px; color: #eef3f8; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
+        #root { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="narrow">The Studio needs a screen at least 1024 px wide. Open it on a laptop or tablet in landscape.</div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

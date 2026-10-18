@@ -18,6 +18,14 @@ pnpm check:lesson fixtures
 pnpm check:lesson path\to\my-lesson.json
 ```
 
+Open the Studio (the coach's editor) on a laptop:
+
+```
+pnpm studio
+```
+
+`docs/studio-guide.md` walks through building a lesson.
+
 Play the lessons in the player preview:
 
 ```
@@ -43,6 +51,9 @@ Other commands: `pnpm test`, `pnpm build`, `pnpm --filter @pss/schema json-schem
 | `packages/checker` | The lesson checker: blocks export on errors, heatmaps, suggested fixes |
 | `packages/checker-render` | Layout checks on a rendered player: overlapping text, hidden players, touch sizes |
 | `packages/player` | The child's phone player (React): pitch, interactions, sounds, celebrations |
+| `packages/studio` | The coach's editor (React): `<Studio adapters={…} />` |
+| `packages/adapter-local` | Default storage: lessons in the browser |
+| `apps/studio` | The Studio as its own app (`pnpm studio`) |
 | `apps/player-demo` | Player preview app with live layout checks |
 | `fixtures/` | The five reference lessons used as build tests |
 | `templates/` | Example templates |

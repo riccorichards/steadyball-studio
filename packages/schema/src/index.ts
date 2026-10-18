@@ -8,3 +8,4 @@ export * from "./answer";
 export * from "./migrate";
 export * from "./validate";
 export * from "./json-schema";
+export * from "./adapters";

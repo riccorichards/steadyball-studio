@@ -35,16 +35,22 @@ The Studio builds *any* challenge. See `docs/decisions.md`.
 - [ ] Replace placeholder sounds with recorded CC0 samples
 
 ## M4 — Studio
-- [ ] Layout: pitch centre, scene panel left, settings + checker right, timeline bottom
-- [ ] Challenge setup: template or blank, interaction, rules toolbox
-- [ ] Scene, Intro (record + timeline), Task (demonstrate, heatmap, tolerance)
-- [ ] Endings, Texts (ka required), Play-test (phone frames, random child)
-- [ ] Import AI JSON → pitch → test → edit → export for SteadyBall
-- [ ] Undo/redo, autosave, local adapter, export blocked on errors
-- [ ] Gate: rebuild the 5 fixtures from scratch
+- [x] Layout: mode editor left, pitch centre, inspector + live checker right, timeline bottom
+- [x] Challenge setup: blank or template (and save as template), interaction, rules toolbox (12 rules, plain-language forms)
+- [x] Scene: palette, snapping (Alt = free), rotate handle, live metre readouts, camera tool + zoom check, overlays
+- [x] Intro: 60 Hz recorder, timeline (lanes, retime, stretch, scrub, play), pass/shot/press/flag blocks
+- [x] Task: interaction settings, demonstrate solution (all 5 types), heatmap, forgiveness slider, zones/bounds/options drawn on the pitch
+- [x] Endings: success / any-fail / per-reason, child's-answer replay, opponent behaviours
+- [x] Texts: ka/en side by side with counts; lesson details
+- [x] Play-test: real player on two phones, live layout checks, random child ×20
+- [x] Import any lesson JSON (lenient, with notes) → edit → export for SteadyBall
+- [x] Undo/redo (200), autosave every 10 s, local adapter, export blocked on errors, clickable issues + Apply fix
+- [x] Gate: rebuild the 5 fixtures from a blank lesson using Studio actions only ✅ (automated)
+- [ ] Gate: Ricco rebuilds at least one fixture by hand in the browser (see `docs/studio-guide.md`)
 
 ## M5 — Library + storage
-- [ ] Library, templates library, status workflow, pack export, Supabase adapter
+- [ ] Library view (filter by topic/level/status, duplicate, make a variant), status workflow, pack export, Supabase adapter
+- [x] Local adapter (done in M4)
 
 ## M6 — AI intake
 - [ ] Compiler with auto-repair, review queue, `PROMPT.md`
