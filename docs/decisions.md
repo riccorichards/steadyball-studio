@@ -1,0 +1,100 @@
+# Decisions (M0)
+
+Agreed 2026-10-18. These refine the build brief; where they differ, this file wins.
+
+## Principle
+
+The Studio builds **any** challenge. A challenge = scene + what the child does (interaction) +
+a combination of rules + endings + texts. Rules and areas are a toolbox; no rule is mandatory.
+Templates are saved presets (data), never code.
+
+## D1 — Packages and layers
+
+| Layer    | Package                                   | May import            |
+|----------|-------------------------------------------|-----------------------|
+| core     | `@pss/geometry`                           | nothing               |
+| core     | `@pss/schema`                             | geometry (types)      |
+| logic    | `@pss/sim` (scripts + behaviours stepper) | core                  |
+| logic    | `@pss/rules`                              | core, sim             |
+| logic    | `@pss/checker`                            | core, logic           |
+| logic    | `@pss/compiler`                           | core, logic           |
+| logic    | `@pss/checker-render`                     | core, logic (+ DOM)   |
+| UI       | `@pss/player`                             | core, logic           |
+| UI       | `@pss/studio`                             | everything above      |
+| adapters | `@pss/adapter-local`, `@pss/adapter-supabase` | schema only       |
+| apps     | `apps/studio`, `apps/player-demo`         | anything              |
+
+Core and logic packages compile with `lib: ES2022` and no DOM types. Upward imports fail CI.
+
+## D2 — Rule defaults are opt-in
+
+Every rule and dynamic area has defaults, applied only when a challenge uses that rule.
+Cover shadow (only used by `out_of_shadow` / `in_shadow` / the `coverShadow(id)` area):
+apex at the presser, axis from ball through presser, half-angle 20°, length 15 m,
+2 m wide at the presser.
+
+## D3 — Touch precision
+
+- Camera scale at 360×640: ≥ 8 px/m for drag/path tasks, ≥ 5 px/m for tap/choose tasks.
+- While dragging, the token is drawn 48 px above the finger; the token centre is the answer.
+- Positional grace = `max(1.0 m, 12 px)`; valid-region floor radius = `max(1.5 m, 24 px)`.
+- Only `interaction.who` players are hit-tested; a touch goes to the nearest of them.
+  The 44 px check applies between touchable players and between options only.
+- The snap "ding" plays on a landmark snap only, never on entering the correct region.
+
+## D4 — Fixtures are build tests only
+
+The five reference lessons prove the engine works. They are not content and do not limit
+what the Studio can make. Cut-back defenders: GK a1 (54, 98.5), a5 (47.5, 97), a4 (58, 96),
+a3 (42, 95.5), a2 (83, 99.5); camera x 30–92, y 78–100; solution #9 (50, 88.5).
+Curved-run back line: a2 (25, 68), a4 (42, 68), a5 (58, 68), a3 (75, 68); passAfterM = 12.
+
+## D5 — Offside
+
+Line = second-last defender or the ball, whichever is nearer the defenders' goal line,
+never inside the attackers' own half (clamped to halfway). A runner is onside when their
+centre is at most 0.5 m beyond the line ("level"). No extra grace for offside.
+If the defending team has fewer than two players on the scene, the missing one is treated
+as standing on their goal line.
+
+## D6 — Lane clearance
+
+Measured from an opponent's centre to the pass segment. Default `clearanceM` = 2.5 m.
+
+## D7 — Units and precedence
+
+`LandmarkRef.offset` is in metres: `{ dmx, dmy }`. While a player has an active script step,
+the step wins; their behaviour resumes when the step ends. The checker warns on overlap.
+
+## D8 — Interactions
+
+All five ship in v1: `drag` (+ rotate), `path`, `pass_sequence`, `choose`, `tap_target`.
+New rule `picks { correct: id | id[] }`. `tap_target` on empty space is judged as `in_zone`
+with a tap radius of `max(1.5 m, 22 px)`.
+
+## D9 — Checker split
+
+`@pss/checker` is headless (Node). `@pss/checker-render` runs text-collision and
+touch-target checks: live in the Studio (real DOM), and in CI with Playwright.
+AI-generated lessons carry `render: "pending"` until checked. Pack export needs both.
+
+## D10 — Drawing space
+
+The SVG is drawn in metres, 68 × 105: `svgX = x × 0.68`, `svgY = (100 − y) × 1.05`.
+JSON stays normalized 0–100.
+
+## D11 — Templates
+
+A template is a partial lesson (interaction + rules + text skeleton + optional scene).
+The Studio offers "start from template" or "blank". Templates live in storage like lessons.
+
+## D12 — AI gate
+
+M6 gate: a 50-lesson batch on **any** topic compiles, opens and is reviewable in the Studio;
+≥ 80 % pass the checker unaided.
+
+## Notes on landmark values
+
+Static landmarks are computed from real metre dimensions (e.g. box x 20.35–79.65,
+y 84.29–100) rather than the brief's rounded numbers. `cutBackZone` keeps the brief's
+y 86–94.76.
