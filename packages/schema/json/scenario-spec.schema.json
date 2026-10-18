@@ -1,0 +1,1446 @@
+{
+  "$id": "https://pitch-scenario-studio.dev/schema/v1/scenario-spec.schema.json",
+  "title": "Pitch Scenario Studio scenario spec (AI input)",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "topic": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "recognize",
+        "decide",
+        "execute",
+        "defend",
+        "game-speed"
+      ]
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "ageBand": {
+      "type": "string",
+      "enum": [
+        "9-10",
+        "11-13"
+      ]
+    },
+    "title": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "players": {
+      "minItems": 1,
+      "maxItems": 22,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+          },
+          "team": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 12
+          },
+          "isGK": {
+            "type": "boolean"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "landmark": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "offset": {
+                    "type": "object",
+                    "properties": {
+                      "dmx": {
+                        "type": "number"
+                      },
+                      "dmy": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "dmx",
+                      "dmy"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "resolvedAt": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "landmark"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "relation": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "inShadowOf"
+                          },
+                          "presser": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                          },
+                          "ball": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              {
+                                "type": "string",
+                                "const": "ball"
+                              }
+                            ]
+                          },
+                          "depthM": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "presser",
+                          "ball",
+                          "depthM"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "outOfShadowOf"
+                          },
+                          "presser": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                          },
+                          "ball": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              {
+                                "type": "string",
+                                "const": "ball"
+                              }
+                            ]
+                          },
+                          "sideM": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "presser",
+                          "ball",
+                          "sideM"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "between"
+                          },
+                          "a": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                          },
+                          "b": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                          },
+                          "t": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "a",
+                          "b"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "behind"
+                          },
+                          "of": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                          },
+                          "m": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "angleDeg": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "of",
+                          "m"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "goalSide"
+                          },
+                          "of": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                          },
+                          "m": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "of",
+                          "m"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "onLine"
+                          },
+                          "line": {
+                            "type": "string",
+                            "enum": [
+                              "offside",
+                              "boxEdge.opp",
+                              "halfway"
+                            ]
+                          },
+                          "at": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "line",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "relation"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "facing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ball",
+                  "goal.opp",
+                  "goal.own"
+                ]
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "team",
+          "place"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ball": {
+      "type": "object",
+      "properties": {
+        "holder": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,15}$"
+        }
+      },
+      "required": [
+        "holder"
+      ],
+      "additionalProperties": false
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "focus": {
+          "type": "object",
+          "properties": {
+            "x0": {
+              "type": "number"
+            },
+            "x1": {
+              "type": "number"
+            },
+            "y0": {
+              "type": "number"
+            },
+            "y1": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x0",
+            "x1",
+            "y0",
+            "y1"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "focus"
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "interaction": {
+          "type": "string",
+          "enum": [
+            "drag",
+            "path",
+            "pass_sequence",
+            "choose",
+            "tap_target"
+          ]
+        },
+        "who": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,15}$"
+          }
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              "place": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "landmark": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "offset": {
+                        "type": "object",
+                        "properties": {
+                          "dmx": {
+                            "type": "number"
+                          },
+                          "dmy": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "dmx",
+                          "dmy"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resolvedAt": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "landmark"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "relation": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "inShadowOf"
+                              },
+                              "presser": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "ball": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "ball"
+                                  }
+                                ]
+                              },
+                              "depthM": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "presser",
+                              "ball",
+                              "depthM"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "outOfShadowOf"
+                              },
+                              "presser": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "ball": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "ball"
+                                  }
+                                ]
+                              },
+                              "sideM": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "presser",
+                              "ball",
+                              "sideM"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "between"
+                              },
+                              "a": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "b": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "t": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "a",
+                              "b"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "behind"
+                              },
+                              "of": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "m": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "angleDeg": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "of",
+                              "m"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "goalSide"
+                              },
+                              "of": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "m": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "of",
+                              "m"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "onLine"
+                              },
+                              "line": {
+                                "type": "string",
+                                "enum": [
+                                  "offside",
+                                  "boxEdge.opp",
+                                  "halfway"
+                                ]
+                              },
+                              "at": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "line",
+                              "at"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "relation"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "place"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "interaction",
+        "who",
+        "intent"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "in_zone",
+              "lane_open",
+              "sees",
+              "diagonal_behind",
+              "onside_at_pass",
+              "path_clear",
+              "sequence",
+              "min_distance",
+              "max_distance",
+              "out_of_shadow",
+              "in_shadow",
+              "picks"
+            ]
+          },
+          "failKey": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "must",
+              "soft"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "params"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "solutionIntent": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "who": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+            },
+            "place": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "landmark": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "offset": {
+                      "type": "object",
+                      "properties": {
+                        "dmx": {
+                          "type": "number"
+                        },
+                        "dmy": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "dmx",
+                        "dmy"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "resolvedAt": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "relation": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "inShadowOf"
+                            },
+                            "presser": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                            },
+                            "ball": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "ball"
+                                }
+                              ]
+                            },
+                            "depthM": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "presser",
+                            "ball",
+                            "depthM"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "outOfShadowOf"
+                            },
+                            "presser": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                            },
+                            "ball": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "ball"
+                                }
+                              ]
+                            },
+                            "sideM": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "presser",
+                            "ball",
+                            "sideM"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "between"
+                            },
+                            "a": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                            },
+                            "b": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                            },
+                            "t": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "a",
+                            "b"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "behind"
+                            },
+                            "of": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                            },
+                            "m": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            "angleDeg": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "of",
+                            "m"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "goalSide"
+                            },
+                            "of": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                            },
+                            "m": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "of",
+                            "m"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "onLine"
+                            },
+                            "line": {
+                              "type": "string",
+                              "enum": [
+                                "offside",
+                                "boxEdge.opp",
+                                "halfway"
+                              ]
+                            },
+                            "at": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "line",
+                            "at"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "relation"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "facing": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "ball",
+                    "goal.opp"
+                  ]
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          "required": [
+            "who",
+            "place"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "minItems": 2,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+              }
+            }
+          },
+          "required": [
+            "sequence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pick": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "pick"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "who": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,15}$"
+            },
+            "via": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "landmark": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "offset": {
+                        "type": "object",
+                        "properties": {
+                          "dmx": {
+                            "type": "number"
+                          },
+                          "dmy": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "dmx",
+                          "dmy"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resolvedAt": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "landmark"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "relation": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "inShadowOf"
+                              },
+                              "presser": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "ball": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "ball"
+                                  }
+                                ]
+                              },
+                              "depthM": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "presser",
+                              "ball",
+                              "depthM"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "outOfShadowOf"
+                              },
+                              "presser": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "ball": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "ball"
+                                  }
+                                ]
+                              },
+                              "sideM": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "presser",
+                              "ball",
+                              "sideM"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "between"
+                              },
+                              "a": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "b": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "t": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "a",
+                              "b"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "behind"
+                              },
+                              "of": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "m": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "angleDeg": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "of",
+                              "m"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "goalSide"
+                              },
+                              "of": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                              },
+                              "m": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "of",
+                              "m"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "onLine"
+                              },
+                              "line": {
+                                "type": "string",
+                                "enum": [
+                                  "offside",
+                                  "boxEdge.opp",
+                                  "halfway"
+                                ]
+                              },
+                              "at": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "line",
+                              "at"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "relation"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "who",
+            "via"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "banner": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "hint": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "fail": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "almost": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "success": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "lessonLine": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "banner",
+        "fail",
+        "success",
+        "lessonLine"
+      ],
+      "additionalProperties": false
+    },
+    "outcomes": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "fail": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "topic",
+    "level",
+    "difficulty",
+    "ageBand",
+    "players",
+    "ball",
+    "task",
+    "rules",
+    "solutionIntent",
+    "text"
+  ],
+  "additionalProperties": false
+}

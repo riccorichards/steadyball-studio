@@ -93,6 +93,20 @@ The Studio offers "start from template" or "blank". Templates live in storage li
 M6 gate: a 50-lesson batch on **any** topic compiles, opens and is reviewable in the Studio;
 ≥ 80 % pass the checker unaided.
 
+## D13 — Schema additions to the brief (M1)
+
+- `solution.sequence` (pass_sequence) and `solution.pick` (choose / tap_target) sit next to
+  `solution.moves`, instead of inside a player's move.
+- Script step `play_answer` replays the child's own answer in an ending (their drag, drawn run
+  with its timed pass, or pass sequence). `pass.interceptedBy` shows a pass being cut out.
+- `outcomes.fail` per failKey may include a `"default"` fallback ending.
+- Extra rule types: `picks` (D8) and `max_distance` ("stay within N m of …").
+- `min_distance.from` takes one id, a list, or `{ "team": "away" }`.
+- Objects are strict: an unknown field (a typo, or an AI inventing one) fails validation.
+- Templates are separate documents (`kind: "template"`) with `slots` naming roles in an example scene.
+- Passing-triangle fixture: #3 starts at (14, 42) instead of (8, 42) so the camera meets the
+  D3 drag floor of 8 px/m.
+
 ## Notes on landmark values
 
 Static landmarks are computed from real metre dimensions (e.g. box x 20.35–79.65,

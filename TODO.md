@@ -7,14 +7,14 @@ The Studio builds *any* challenge. See `docs/decisions.md`.
 
 ## M1 — Core: geometry + schema
 - [x] Monorepo scaffold (pnpm, TS strict, Vitest)
-- [ ] Layer-rule enforcement in CI (dependency-cruiser)
+- [x] Layer-rule check (`pnpm check:layers`)
 - [x] `@pss/geometry`: conversion, distance, angle, vision, clearance, shapes, paths, overlap nudge
 - [x] Static landmarks
 - [x] Dynamic areas + `resolveLandmark`
 - [x] Unit + property tests (50 passing)
-- [ ] `@pss/schema`: Lesson, ScenarioSpec, Template (zod) + JSON Schema export + migrations hook
-- [ ] 5 fixture lessons (build tests)
-- [ ] Gate: all fixtures validate
+- [x] `@pss/schema`: Lesson, ScenarioSpec, Template (zod) + reference checks + JSON Schema export + migrations hook
+- [x] 5 fixture lessons (build tests) + 1 example template
+- [x] Gate: all fixtures validate (zod and JSON Schema) ✅
 
 ## M2 — Rules + checker
 - [ ] `@pss/sim`: deterministic scripts + behaviours (1/60 s)

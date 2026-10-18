@@ -1,0 +1,32 @@
+{
+  "name": "@pss/schema",
+  "version": "0.1.0",
+  "description": "The lesson JSON contract: zod schemas, reference checks, JSON Schema files.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./lesson.schema.json": "./json/lesson.schema.json",
+    "./scenario-spec.schema.json": "./json/scenario-spec.schema.json",
+    "./template.schema.json": "./json/template.schema.json"
+  },
+  "files": [
+    "dist",
+    "json"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit -p .",
+    "json-schema": "tsx scripts/export-json-schema.ts"
+  },
+  "dependencies": {
+    "@pss/geometry": "workspace:*",
+    "zod": "^4"
+  }
+}
