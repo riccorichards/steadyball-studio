@@ -9,6 +9,7 @@ import {
   MIN_PX_PER_M_TAP,
   nearestFreeSpot,
   onPitch,
+  PLAY_AREA_SMALL,
   resolveLandmark,
   shapeBounds,
   toM,
@@ -186,7 +187,7 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
     const wM = (focus.x1 - focus.x0) * X_TO_M;
     const hM = (focus.y1 - focus.y0) * Y_TO_M;
     c.error("camera-scale", ["scene", "camera", "focus"], `Camera shows ${round1(wM)} × ${round1(hM)} m: ${pxPerM.toFixed(1)} px/m on a 360 px phone; ${it.type} needs ≥ ${needPx} px/m`, {
-      message: `Zoom in: at most ${round1(360 / needPx)} m wide and ${round1(640 / needPx)} m tall`,
+      message: `Zoom in: at most ${round1(PLAY_AREA_SMALL.w / needPx)} m wide and ${round1(PLAY_AREA_SMALL.h / needPx)} m tall`,
     });
   }
   const relevant = new Set<string>([...it.who, ...lesson.rules.flatMap(ruleIds)]);

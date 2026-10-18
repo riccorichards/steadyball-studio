@@ -1,0 +1,52 @@
+:root {
+  --bg: #0b1726;
+  --panel: #12233a;
+  --line: #22385a;
+  --ink: #eef3f8;
+  --muted: #8ea3bd;
+  --flood: #ffd23f;
+  --ok: #3ddc97;
+  --bad: #ff6b6b;
+  --warn: #ffb020;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Noto Sans Georgian", "Sylfaen", "Segoe UI", Roboto, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--flood); outline-offset: 2px; }
+
+.full { position: fixed; inset: 0; }
+
+.demo { display: grid; grid-template-columns: 280px 1fr 320px; gap: 16px; height: 100%; padding: 16px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; overflow: auto; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 18px 0 8px; }
+h2:first-child { margin-top: 0; }
+.muted { color: var(--muted); margin: 0 0 12px; }
+.small { font-size: 13px; margin-top: 16px; }
+.ok { color: var(--ok); margin: 0; }
+
+.lessons ul, .log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lessons li button { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
+.lessons li button:hover { background: rgba(255, 255, 255, 0.04); }
+.lessons li button.on { border-color: var(--flood); background: rgba(255, 210, 63, 0.07); }
+.lessons li span { color: var(--muted); font-size: 13px; }
+
+.stage { display: flex; flex-direction: column; align-items: center; gap: 14px; overflow: auto; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 7px 12px; }
+.seg button.on { background: var(--flood); color: #0a1b2e; font-weight: 700; }
+.plain { background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; }
+.phone { flex: none; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 10px #050c15, 0 20px 50px rgba(0, 0, 0, 0.5); }
+
+.issues li { color: var(--warn); }
+.events li { border-left: 3px solid var(--line); padding: 4px 0 4px 10px; }
+.events li.correct, .events li.done { border-color: var(--ok); }
+.events li.almost { border-color: var(--warn); }
+.events li.wrong { border-color: var(--bad); }
+
+@media (max-width: 1100px) {
+  .demo { grid-template-columns: 1fr; height: auto; }
+}

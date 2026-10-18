@@ -127,6 +127,31 @@ M6 gate: a 50-lesson batch on **any** topic compiles, opens and is reviewable in
   positions during the intro; curved-run's default fail ending pauses instead of rushing #4,
   who has a hold-the-line behaviour (D7).
 
+## D15 — Player technology (M3)
+
+- The renderer plays the simulator's precomputed 60 Hz frames with requestAnimationFrame, so
+  what the child sees is exactly what the checker tested. framer-motion and @use-gesture are
+  not used: CSS handles the banner and modal transitions, pointer events handle all gestures.
+- howler.js (sound, iOS unlock) and canvas-confetti are kept as in the brief.
+- Sounds: six synthesised placeholders (kick, net, whistle, ding, oooh, roar), loaded lazily and
+  only when the host gives no `assets.soundUrl`. Replace them with recorded CC0 samples before
+  release (`scripts/gen-sounds.mjs` makes the placeholders).
+- The snap "ding" (D3) plays when a dragged player opens a passing lane, never on reaching the
+  correct spot. Lane and triangle glows only react to players the child has moved.
+- The ball is drawn at the carrier's feet, 1.55 m in front of him. Tokens never shrink below
+  12 px radius on screen.
+- During the ending, the camera eases out to include everything that moves (passes off-screen,
+  the goal), then holds.
+- Host callbacks: `onAttempt` (every Check: answer, result, failKey, time on task, timed out)
+  and `onComplete` (first solve: result, attempts, XP). `onNext` is the host's to define.
+
+## D16 — Play area
+
+The banner (56 px) and the Check bar (72 px) cover the top and bottom of the phone, so the
+camera focus is fitted into the play area between them: 360 × 512 on the small phone,
+430 × 804 on the large one. `cameraPxPerM` uses this, which tightened the half-turn camera to
+y 18–70.
+
 ## Notes on landmark values
 
 Static landmarks are computed from real metre dimensions (e.g. box x 20.35–79.65,

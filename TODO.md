@@ -21,15 +21,18 @@ The Studio builds *any* challenge. See `docs/decisions.md`.
 - [x] `@pss/rules`: all 12 rule types, margins, grace, correct/almost/wrong judge
 - [x] `@pss/checker`: 17 headless checks, heatmaps, suggested fixes, random child
 - [x] `pnpm check:lesson <file or folder>` command
-- [ ] `@pss/checker-render`: text collision + real token sizes (moved to M3, needs the renderer)
+- [x] `@pss/checker-render`: text collision, hidden players, touch sizes (done in M3)
 - [x] Gate: fixtures pass; broken copies fail with the right reason ✅
 
 ## M3 — Player
-- [ ] Renderer, camera, phase loop
-- [ ] Interactions: drag + rotate, path, pass sequence, choose, tap target
-- [ ] Juice: sounds, slow-mo, confetti, glows, haptics
-- [ ] `onAttempt` / `onComplete` callbacks
-- [ ] Gate: 60 fps on a phone; installs alone
+- [x] Renderer (SVG in metres), camera with HUD-safe area, phase loop
+- [x] Interactions: drag + rotate, path, pass sequence (with undo), choose, tap target
+- [x] Juice: sounds (placeholders), slow-mo, ball trail, net ripple, shake, confetti, goal banner, lane/triangle glow, haptics
+- [x] `onAttempt` / `onComplete` / `onNext` callbacks, time limit, retry, ka/en
+- [x] Demo app (`pnpm demo`) with live layout checks and event log
+- [x] Gate: installs alone (demo uses only @pss/player + @pss/schema) ✅
+- [ ] Gate: 60 fps on a mid-range Android — **Ricco to confirm on a real phone** (`pnpm demo`, open the Network address)
+- [ ] Replace placeholder sounds with recorded CC0 samples
 
 ## M4 — Studio
 - [ ] Layout: pitch centre, scene panel left, settings + checker right, timeline bottom
