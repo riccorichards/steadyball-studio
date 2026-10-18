@@ -9,9 +9,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:layers": "node scripts/check-layers.mjs",
-    "verify": "pnpm typecheck && pnpm check:layers && pnpm test"
+    "verify": "pnpm typecheck && pnpm check:layers && pnpm test",
+    "check:lesson": "tsx --conditions=source scripts/check-lesson.ts"
   },
   "devDependencies": {
+    "@pss/checker": "workspace:^",
     "@types/node": "^22.10.0",
     "ajv": "^8",
     "fast-check": "^3.23.1",

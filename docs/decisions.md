@@ -107,6 +107,26 @@ M6 gate: a 50-lesson batch on **any** topic compiles, opens and is reviewable in
 - Passing-triangle fixture: #3 starts at (14, 42) instead of (8, 42) so the camera meets the
   D3 drag floor of 8 px/m.
 
+## D14 — Judging and checking (M2)
+
+- Rules judge the **freeze state** (end of the intro) with the answer applied, not the authored start.
+- Positional grace = `max(1.0 m, 12 px, solution.tolerance.radiusM)`. The Studio's tolerance slider
+  sets `radiusM`, so it widens the amber band directly.
+- Grace per rule: positional rules get full grace; `path_clear` gets half (running through a
+  defender is never "almost"); `onside_at_pass`, `sequence` and `picks` get none; vision and
+  diagonal rules get the facing grace (±15° default).
+- Correct = every rule passes on its own. Almost = every must rule passes with grace and
+  something only passed thanks to grace (or a soft rule failed). Wrong = a must rule fails beyond
+  grace; the first such rule in array order picks the fail text and ending.
+- Path answers always start at the runner; positional rules judge the end of the smoothed run.
+- Jitter for runs moves every drawn point 1 m in 8 directions; since drag answers always get at
+  least ~1.4 m of grace, jitter mainly catches rules without grace (offside).
+- Touch-target spacing (44 px at 360 px width) is checked headlessly from the camera scale now;
+  the DOM-based render checks (text collision, real token sizes) move to M3 with the renderer.
+- Fixture changes: passing-triangle's pressers now start further out and close to the brief's
+  positions during the intro; curved-run's default fail ending pauses instead of rushing #4,
+  who has a hold-the-line behaviour (D7).
+
 ## Notes on landmark values
 
 Static landmarks are computed from real metre dimensions (e.g. box x 20.35–79.65,

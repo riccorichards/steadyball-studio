@@ -4,6 +4,7 @@ export * from "./rules";
 export * from "./lesson";
 export * from "./spec";
 export * from "./template";
+export * from "./answer";
 export * from "./migrate";
 export * from "./validate";
 export * from "./json-schema";

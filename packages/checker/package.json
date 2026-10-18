@@ -1,0 +1,18 @@
+{
+  "name": "@pss/checker",
+  "version": "0.1.0",
+  "description": "Headless lesson checker: blocks export on errors, heatmaps, suggested fixes.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "source": "./src/index.ts", "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": { "@pss/geometry": "workspace:*","@pss/schema": "workspace:*","@pss/sim": "workspace:*","@pss/rules": "workspace:*" }
+}

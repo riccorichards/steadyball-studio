@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@pss/checker':
+        specifier: workspace:^
+        version: link:packages/checker
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.5
@@ -30,7 +33,34 @@ importers:
         specifier: ^3.0.0
         version: 3.2.7(@types/node@22.20.5)(tsx@4.23.15)
 
+  packages/checker:
+    dependencies:
+      '@pss/geometry':
+        specifier: workspace:*
+        version: link:../geometry
+      '@pss/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@pss/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@pss/sim':
+        specifier: workspace:*
+        version: link:../sim
+
   packages/geometry: {}
+
+  packages/rules:
+    dependencies:
+      '@pss/geometry':
+        specifier: workspace:*
+        version: link:../geometry
+      '@pss/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@pss/sim':
+        specifier: workspace:*
+        version: link:../sim
 
   packages/schema:
     dependencies:
@@ -40,6 +70,15 @@ importers:
       zod:
         specifier: ^4
         version: 4.6.7
+
+  packages/sim:
+    dependencies:
+      '@pss/geometry':
+        specifier: workspace:*
+        version: link:../geometry
+      '@pss/schema':
+        specifier: workspace:*
+        version: link:../schema
 
 packages:
 

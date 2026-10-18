@@ -17,11 +17,12 @@ The Studio builds *any* challenge. See `docs/decisions.md`.
 - [x] Gate: all fixtures validate (zod and JSON Schema) ✅
 
 ## M2 — Rules + checker
-- [ ] `@pss/sim`: deterministic scripts + behaviours (1/60 s)
-- [ ] `@pss/rules`: all rule types + `picks`, margins, correct/almost/wrong judge
-- [ ] `@pss/checker`: headless checks, heatmap, suggested fixes
-- [ ] `@pss/checker-render`: text collision + touch targets
-- [ ] Gate: fixtures pass; broken copies fail with the right reason
+- [x] `@pss/sim`: deterministic scripts + behaviours (1/60 s), freeze state, endings
+- [x] `@pss/rules`: all 12 rule types, margins, grace, correct/almost/wrong judge
+- [x] `@pss/checker`: 17 headless checks, heatmaps, suggested fixes, random child
+- [x] `pnpm check:lesson <file or folder>` command
+- [ ] `@pss/checker-render`: text collision + real token sizes (moved to M3, needs the renderer)
+- [x] Gate: fixtures pass; broken copies fail with the right reason ✅
 
 ## M3 — Player
 - [ ] Renderer, camera, phase loop

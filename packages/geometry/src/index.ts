@@ -10,3 +10,4 @@ export * from "./nudge";
 export * from "./landmarks";
 export * from "./areas";
 export * from "./resolve";
+export * from "./camera";
