@@ -55,4 +55,6 @@ export interface Report {
   verdicts?: { solution?: Verdict; start?: Verdict };
   pxPerM?: number;
   graceM?: number;
+  /** Per stage (index 0 = stage 1), for story lessons. */
+  stages?: Array<{ heatmaps?: Record<string, Heatmap>; verdicts?: { solution?: Verdict; start?: Verdict }; pxPerM?: number; graceM?: number }>;
 }

@@ -49,17 +49,33 @@ function Goal({ top, ripple }: { top: boolean; ripple?: number }) {
   );
 }
 
-/** Static pitch markings, in metres. Mown stripes every 8.75 m. */
+/** Static pitch markings, in metres. Mown stripes every 10.5 m, faint guides for the five vertical lanes. */
 export const Pitch = memo(function Pitch({ netRipple }: { netRipple?: number }) {
   const stripes = [];
-  for (let i = 0; i < 12; i++) {
-    if (i % 2) stripes.push(<rect key={i} x={-8} y={i * (L / 12)} width={W + 16} height={L / 12} fill={COLORS.grassStripe} />);
-  }
+  for (let i = 0; i < 10; i++) stripes.push(<rect key={i} x={0} y={i * (L / 10)} width={W} height={L / 10} fill={i % 2 ? COLORS.grassStripe : COLORS.grassStripe2} />);
+  // Wings | half-spaces | centre: the penalty-box and goal-area edges, carried the full length.
+  const lanes = [C - PENALTY_AREA_WIDTH_M / 2, C - GOAL_AREA_WIDTH_M / 2, C + GOAL_AREA_WIDTH_M / 2, C + PENALTY_AREA_WIDTH_M / 2];
   return (
     <g>
+      <defs>
+        {/* Soft glow for highlights (zones, lanes, the child's player). */}
+        {/* userSpaceOnUse: a bounding-box region would hide perfectly horizontal or vertical lines. */}
+        <filter id="pss-glow" filterUnits="userSpaceOnUse" x={-60} y={-60} width={W + 120} height={L + 120}>
+          <feGaussianBlur stdDeviation="0.45" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
       <rect x={-40} y={-40} width={W + 80} height={L + 80} fill={COLORS.grass} />
       {stripes}
-      <g fill="none" stroke={COLORS.chalk} strokeWidth={LINE_W_M} strokeOpacity={0.88}>
+      <g stroke="#fff" strokeOpacity={0.1} strokeWidth={0.2} strokeDasharray="1 1.4">
+        {lanes.map((x) => (
+          <line key={x} x1={x} y1={0} x2={x} y2={L} />
+        ))}
+      </g>
+      <g fill="none" stroke={COLORS.chalk} strokeWidth={LINE_W_M} strokeOpacity={0.85}>
         <rect x={0} y={0} width={W} height={L} />
         <line x1={0} y1={L / 2} x2={W} y2={L / 2} />
         <circle cx={C} cy={L / 2} r={CENTRE_CIRCLE_R_M} />

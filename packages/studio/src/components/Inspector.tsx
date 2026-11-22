@@ -1,10 +1,10 @@
 import type { Report, CheckIssue } from "@pss/checker";
 import { formatPath, type Lesson } from "@pss/schema";
-import { useDerived, useEnv, useStudio } from "../context";
+import { useDerived, useEnv, useStudio, type StageIssue } from "../context";
 import { patchAt, removePlayer, setScript, updatePlayer } from "../lessonOps";
 import type { Mode, Selection, StudioState } from "../store";
 import { toBlocks, toScript, type Block, type Primitive } from "../timeline";
-import { NumberField, PlayerSelect } from "./fields";
+import { NumberField, PlayerSelect, PlayersPick, ZoneField } from "./fields";
 import { blockLabel, useBlocks } from "./Timeline";
 
 export function Inspector() {
@@ -127,6 +127,82 @@ function BlockInspector({ id }: { id: string }) {
           </select>
         </label>
       )}
+      {s.kind === "camera" && (
+        <>
+          <label>
+            Shot
+            <select
+              value={"preset" in s.to ? s.to.preset : "follow" in s.to ? "follow" : "rect"}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "pitch" || v === "focus") update({ ...s, to: { preset: v } });
+                else if (v === "follow") update({ ...s, to: { follow: lesson.scene.players.find((p) => p.highlight)?.id ?? lesson.scene.players[0]!.id, widthM: 30 } });
+                else st().setTool({ kind: "rect", target: { block: id } });
+              }}
+            >
+              <option value="pitch">Whole pitch</option>
+              <option value="focus">Task view (the stage camera)</option>
+              <option value="rect">An area I draw…</option>
+              <option value="follow">Follow a player</option>
+            </select>
+          </label>
+          {"follow" in s.to && (
+            <div className="pst-grid2">
+              <PlayerSelect lesson={lesson} label="Follow" value={s.to.follow} onChange={(v) => update({ ...s, to: { ...(s.to as { follow: string; widthM?: number }), follow: v } })} />
+              <NumberField label="Width" unit="m" step={2} min={10} max={68} value={s.to.widthM ?? 30} onChange={(v) => v && update({ ...s, to: { ...(s.to as { follow: string }), widthM: Math.min(68, Math.max(10, v)) } })} />
+            </div>
+          )}
+          {!("preset" in s.to) && !("follow" in s.to) && (
+            <button type="button" className="pst-btn sm" onClick={() => st().setTool({ kind: "rect", target: { block: id } })}>
+              Redraw the area
+            </button>
+          )}
+        </>
+      )}
+      {s.kind === "spotlight" && (
+        <>
+          <label>
+            Light up
+            <select
+              value={s.on === null ? "off" : "players" in s.on ? "players" : "zone"}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "off") update({ ...s, on: null });
+                else if (v === "players") update({ ...s, on: { players: [lesson.scene.players.find((p) => p.highlight)?.id ?? lesson.scene.players[0]!.id] } });
+                else st().setTool({ kind: "rect", target: { block: id } });
+              }}
+            >
+              <option value="zone">An area (draw it)</option>
+              <option value="players">Some players</option>
+              <option value="off">Switch the spotlight off</option>
+            </select>
+          </label>
+          {s.on && "players" in s.on && <PlayersPick lesson={lesson} value={s.on.players} onChange={(v) => v.length && update({ ...s, on: { players: v } })} />}
+          {s.on && "zone" in s.on && <ZoneField value={s.on.zone} onChange={(z) => update({ ...s, on: { zone: z } })} onDraw={() => st().setTool({ kind: "rect", target: { block: id } })} />}
+          {s.on !== null && <NumberField label="Darkness (0–0.9)" step={0.05} min={0} max={0.9} value={s.dim ?? 0.5} onChange={(v) => v !== undefined && update({ ...s, dim: Math.min(0.9, Math.max(0, v)) })} />}
+          <p className="small muted">The spotlight stays on, into the task, until another spotlight block switches it off.</p>
+        </>
+      )}
+      {s.kind === "pulse" && <PlayersPick lesson={lesson} value={s.who} onChange={(v) => v.length && update({ ...s, who: v })} />}
+      {s.kind === "reveal" && (
+        <>
+          <ZoneField value={s.zone} onChange={(z) => update({ ...s, zone: z })} onDraw={() => st().setTool({ kind: "rect", target: { block: id } })} />
+          <p className="small muted">The area stays visible for the task. Good for younger children.</p>
+        </>
+      )}
+      {s.kind === "slowmo" && <NumberField label="Speed (0.1–1)" step={0.05} min={0.1} max={1} value={s.factor} onChange={(v) => v && update({ ...s, factor: Math.min(1, Math.max(0.1, v)) })} />}
+      {s.kind === "caption" && (
+        <div className="pst-grid2">
+          <label>
+            Caption (ქართ.)
+            <input value={s.text.ka ?? ""} lang="ka" onChange={(e) => update({ ...s, text: { ...s.text, ka: e.target.value } })} />
+          </label>
+          <label>
+            Caption (English)
+            <input value={s.text.en ?? ""} onChange={(e) => update({ ...s, text: { ...s.text, en: e.target.value } })} />
+          </label>
+        </div>
+      )}
       <div className="pst-row" style={{ justifyContent: "flex-end" }}>
         <button type="button" className="pst-btn sm danger" onClick={remove}>
           Delete
@@ -139,10 +215,22 @@ function BlockInspector({ id }: { id: string }) {
 /** Where an issue lives in the editor. */
 export function navigateTo(issue: CheckIssue, lesson: Lesson, s: StudioState) {
   const p = issue.path;
+  // Issues in another stage: switch to it first (paths are already relative to that stage).
+  const si = issue as Partial<StageIssue>;
+  if (si.stage !== undefined && si.stage !== s.stage) {
+    s.setStage(si.stage);
+    return navigateTo(issue, s.lesson, { ...s, stage: si.stage });
+  }
+  if (p[0] === "finale") {
+    s.setMode("endings");
+    s.setScriptKey("finale");
+    return;
+  }
   const go = (mode: Mode, sel: Selection = null) => {
     s.setMode(mode);
     s.select(sel);
   };
+  if (p[0] === "hints") return go("task");
   if (issue.check === "camera-scale" || issue.check === "camera-crop") return go("scene");
   if (p[0] === "scene" && p[1] === "players" && typeof p[2] === "number") return go("scene", { kind: "player", id: lesson.scene.players[p[2]]?.id ?? "" });
   if (p[0] === "scene") return go("scene");
@@ -207,7 +295,16 @@ export function CheckerPanel() {
               </button>
               {i.fix?.patch && (
                 <div style={{ paddingLeft: 26, marginBottom: 6 }}>
-                  <button type="button" className="pst-btn sm" onClick={() => st().apply((l) => patchAt(l, i.fix!.patch!.path, i.fix!.patch!.value))}>
+                  <button
+                    type="button"
+                    className="pst-btn sm"
+                    onClick={() => {
+                      // A fix in another stage: go there, then apply it to that stage.
+                      const si = i as Partial<StageIssue>;
+                      if (si.stage !== undefined && si.stage !== st().stage) st().setStage(si.stage);
+                      st().apply((l) => patchAt(l, i.fix!.patch!.path, i.fix!.patch!.value));
+                    }}
+                  >
                     Apply fix
                   </button>
                 </div>

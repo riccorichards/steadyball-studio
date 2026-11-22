@@ -92,6 +92,7 @@ export class Recorder {
   }
   private add(at: P) {
     if (!this.active) return;
-    this.samples.push({ id: this.active.id, stroke: this.active.stroke, t: this.elapsed(), at });
+    // Only x and y: callers may pass a token position that also carries its facing.
+    this.samples.push({ id: this.active.id, stroke: this.active.stroke, t: this.elapsed(), at: { x: at.x, y: at.y } });
   }
 }

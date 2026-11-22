@@ -24,8 +24,18 @@ export interface Block {
 
 export const ANSWER_LANE = "_answer";
 export const REF_LANE = "_ref";
+/** Director lanes: effects can overlap each other, so each kind has its own lane. */
+export const CAMERA_LANE = "_cam";
+export const SPOT_LANE = "_spot";
+export const FX_LANE = "_fx";
+export const SLOW_LANE = "_slow";
+export const CAPTION_LANE = "_cap";
+export const DIRECTOR_LANES = [CAMERA_LANE, SPOT_LANE, FX_LANE, SLOW_LANE, CAPTION_LANE] as const;
 
 export const stepMs = (s: Step): number => ("ms" in s && typeof s.ms === "number" ? s.ms : 0);
+
+/** Spotlight, pulse, reveal and slow motion run alongside the next step instead of before it (as in the simulation). */
+export const advancesTime = (s: Step): boolean => !(s.kind === "spotlight" || s.kind === "pulse" || s.kind === "reveal" || s.kind === "slowmo");
 
 export function laneOf(s: Primitive): string {
   switch (s.kind) {
@@ -40,6 +50,17 @@ export function laneOf(s: Primitive): string {
       return REF_LANE;
     case "play_answer":
       return ANSWER_LANE;
+    case "camera":
+      return CAMERA_LANE;
+    case "spotlight":
+      return SPOT_LANE;
+    case "slowmo":
+      return SLOW_LANE;
+    case "pulse":
+    case "reveal":
+      return FX_LANE;
+    case "caption":
+      return CAPTION_LANE;
   }
 }
 
@@ -68,7 +89,7 @@ export function toBlocks(script: Script): Block[] {
         continue;
       } else {
         add(st, start);
-        e = start + stepMs(st);
+        e = start + (advancesTime(st) ? stepMs(st) : 0);
       }
       if (s.mode === "sequential") cursor = e;
       end = Math.max(end, e);
@@ -93,7 +114,8 @@ export function normalize(blocks: Block[]): Block[] {
     for (const b of list) {
       const start = Math.max(Math.round(b.start), b.lane === ANSWER_LANE ? 0 : end);
       out.push({ ...b, start });
-      end = start + stepMs(b.step);
+      // Effects that run alongside may overlap each other.
+      end = start + (advancesTime(b.step) ? stepMs(b.step) : 0);
     }
   }
   return out.sort((a, b) => a.phase - b.phase || a.start - b.start || a.lane.localeCompare(b.lane));
@@ -114,7 +136,7 @@ export function toScript(blocks: Block[]): Script {
       for (const b of list) {
         if (b.start > t) steps.push({ kind: "wait", ms: b.start - t });
         steps.push(b.step);
-        t = b.start + stepMs(b.step);
+        t = b.start + (advancesTime(b.step) ? stepMs(b.step) : 0);
       }
       groups.push({ mode: "sequential", steps });
     }
@@ -142,7 +164,7 @@ export function toScript(blocks: Block[]): Script {
 export function phaseLengths(blocks: Block[]): number[] {
   const phases = Math.max(0, ...blocks.map((b) => b.phase)) + 1;
   return Array.from({ length: phases }, (_, p) =>
-    Math.max(0, ...blocks.filter((b) => b.phase === p && b.lane !== ANSWER_LANE).map((b) => b.start + stepMs(b.step))),
+    Math.max(0, ...blocks.filter((b) => b.phase === p && b.lane !== ANSWER_LANE).map((b) => b.start + (advancesTime(b.step) ? stepMs(b.step) : 0))),
   );
 }
 
@@ -157,5 +179,7 @@ export function absoluteStart(b: Block, lengths: number[], answerMs: number): nu
 export function totalMs(blocks: Block[], answerMs: number): number {
   const lengths = phaseLengths(blocks);
   const answers = blocks.filter((b) => b.lane === ANSWER_LANE).length;
-  return lengths.reduce((a, b) => a + b, 0) + answers * answerMs;
+  const base = lengths.reduce((a, b) => a + b, 0) + answers * answerMs;
+  // Effects may run on past the last step.
+  return Math.max(base, ...blocks.filter((b) => b.lane !== ANSWER_LANE).map((b) => absoluteStart(b, lengths, answerMs) + stepMs(b.step)));
 }

@@ -55,7 +55,7 @@ Other commands: `pnpm test`, `pnpm build`, `pnpm --filter @pss/schema json-schem
 | `packages/adapter-local` | Default storage: lessons in the browser |
 | `apps/studio` | The Studio as its own app (`pnpm studio`) |
 | `apps/player-demo` | Player preview app with live layout checks |
-| `fixtures/` | The five reference lessons used as build tests |
+| `fixtures/` | The reference lessons used as build tests (five single-task lessons and one story lesson) |
 | `templates/` | Example templates |
 | `docs/decisions.md` | Decisions that refine the build brief |
 | `TODO.md` | Progress by milestone |

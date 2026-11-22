@@ -141,6 +141,79 @@ describe("Studio screens", () => {
     fireEvent.click(screen.getAllByText("Missing text")[0]!.closest("button")!);
     expect(m.store.getState().mode).toBe("text");
   });
+
+  it("story lessons: stage tabs, director bar, finale and the hint ladder", () => {
+    const story = fixture("story-run-behind");
+    const m = mount(story);
+    const stages = m.container.querySelector("[data-pst=stages]")!;
+    const tabs = () => [...stages.querySelectorAll("button")];
+    expect(tabs().map((b) => b.textContent)).toEqual(["1", "2", "+", "Finale ★"]);
+    // Stage 2: the scene explains where players come from.
+    act(() => tabs()[1]!.click());
+    expect(m.store.getState().stage).toBe(1);
+    expect(m.container.querySelector("[data-pst=stage-note]")).not.toBeNull();
+    // Intro has the director bar; adding a pulse lands in stage 2's intro only.
+    act(() => screen.getByRole("tab", { name: "Intro" }).click());
+    expect(m.container.querySelector("[data-pst=director]")).not.toBeNull();
+    act(() => screen.getByRole("button", { name: "+ Pulse" }).click());
+    expect(JSON.stringify(m.store.getState().doc.stages![0]!.intro)).not.toEqual(JSON.stringify(story.stages![0]!.intro));
+    expect(m.store.getState().doc.intro).toEqual(story.intro);
+    // Finale: endings of the last stage.
+    act(() => tabs().find((b) => b.textContent?.startsWith("Finale"))!.click());
+    expect(m.store.getState().scriptKey).toBe("finale");
+    expect(screen.getByRole("heading", { name: "Finale" })).toBeTruthy();
+    expect(m.container.querySelectorAll("[data-pst-block]").length).toBe(3);
+    // Hint ladder on stage 1.
+    act(() => tabs()[0]!.click());
+    act(() => screen.getByRole("tab", { name: "Task" }).click());
+    expect(m.container.querySelectorAll("[data-pst=hint]")).toHaveLength(3);
+    act(() => (m.container.querySelector("[data-pst=add-hint]") as HTMLButtonElement).click());
+    expect(m.store.getState().doc.hints).toHaveLength(4);
+    // Adding a stage switches to it.
+    act(() => tabs().find((b) => b.textContent === "+")!.click());
+    expect(m.store.getState().doc.stages).toHaveLength(2);
+    expect(m.store.getState().stage).toBe(2);
+  });
+
+  it("pass into space and puzzles: race readout, demonstrate, help level", () => {
+    const l = fixture("through-ball");
+    const m = mount(l);
+    act(() => screen.getByRole("tab", { name: "Task" }).click());
+    expect(m.container.querySelector("[data-pst=race]")!.textContent).toContain("#9 gets there first");
+    // Clicking the pitch moves where the pass goes.
+    fireEvent.pointerDown(m.svg(), { ...screenOf(l, { x: 36, y: 86 }), pointerId: 1 });
+    fireEvent.pointerUp(m.svg(), { ...screenOf(l, { x: 36, y: 86 }), pointerId: 1 });
+    const to = m.store.getState().doc.solution.passTo!;
+    expect(to.x).toBeCloseTo(36, 0);
+    expect(m.container.querySelector("[data-pst=race]")!.textContent).toContain("cuts the pass out");
+    // Help level.
+    const sel = m.container.querySelector("[data-pst=assist]") as HTMLSelectElement;
+    act(() => fireEvent.change(sel, { target: { value: "none" } }));
+    expect(m.store.getState().doc.assist).toBe("none");
+  });
+
+  it("dribble: carry readout, draw the carry from the carrier, choose the release", () => {
+    const l = fixture("two-v-one");
+    const m = mount(l);
+    act(() => screen.getByRole("tab", { name: "Task" }).click());
+    expect(m.container.querySelector("[data-pst=carry]")!.textContent).toContain("Keeps the ball");
+    // Draw a carry straight at the defender: he tackles.
+    const from = { x: 42, y: 70 };
+    fireEvent.pointerDown(m.svg(), { ...screenOf(l, from), pointerId: 1 });
+    fireEvent.pointerMove(m.svg(), { ...screenOf(l, { x: 46, y: 73 }), pointerId: 1 });
+    fireEvent.pointerMove(m.svg(), { ...screenOf(l, { x: 51, y: 77 }), pointerId: 1 });
+    fireEvent.pointerUp(m.svg(), { ...screenOf(l, { x: 51, y: 77 }), pointerId: 1 });
+    const path = m.store.getState().doc.solution.moves!.h10!.path!;
+    expect(path[path.length - 1]!.x).toBeCloseTo(51, 0);
+    expect(m.container.querySelector("[data-pst=carry]")!.textContent).toContain("tackles");
+    // Release into space instead of to #9: the stored release becomes a spot.
+    const sel = m.container.querySelector("[data-pst=release]") as HTMLSelectElement;
+    act(() => fireEvent.change(sel, { target: { value: "space" } }));
+    expect(typeof m.store.getState().doc.solution.release).toBe("object");
+    fireEvent.pointerDown(m.svg(), { ...screenOf(l, { x: 66, y: 84 }), pointerId: 2 });
+    fireEvent.pointerUp(m.svg(), { ...screenOf(l, { x: 66, y: 84 }), pointerId: 2 });
+    expect((m.store.getState().doc.solution.release as { x: number }).x).toBeCloseTo(66, 0);
+  });
 });
 
 // Silence the unused import warning for helpers kept for future tests.

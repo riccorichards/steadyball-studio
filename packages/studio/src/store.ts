@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { Lesson } from "@pss/schema";
-import { blankLesson, type ScriptKey } from "./lessonOps";
+import { blankLesson, cleanPoints, type ScriptKey } from "./lessonOps";
+import { stageCount, stageView, writeStage } from "./stageOps";
 
 export type Mode = "scene" | "intro" | "task" | "endings" | "text" | "play";
 
@@ -15,11 +16,18 @@ export type Tool =
   | { kind: "bounds" }
   | { kind: "option" }
   | { kind: "demo" }
-  | { kind: "record" };
+  | { kind: "record" }
+  /** Draw a rectangle for a director block (camera shot, spotlight, reveal) or a hint. */
+  | { kind: "rect"; target: { block: string } | { hint: number; field: "spotlight" | "reveal" } };
 
 export const HISTORY_LIMIT = 200;
 
 export interface StudioState {
+  /** The whole lesson, all stages. This is what is saved and exported. */
+  doc: Lesson;
+  /** Stage being edited (0 = first). */
+  stage: number;
+  /** The stage being edited, as a single-stage lesson. Editors read and edit this. */
   lesson: Lesson;
   past: Lesson[];
   future: Lesson[];
@@ -36,8 +44,11 @@ export interface StudioState {
   time: number;
   notes: string[];
 
-  /** Apply an edit. `live` updates during a drag reuse the history entry made by `beginGesture`. */
+  /** Apply an edit to the current stage. `live` updates during a drag reuse the history entry made by `beginGesture`. */
   apply(fn: (l: Lesson) => Lesson, opts?: { live?: boolean }): void;
+  /** Apply an edit to the whole lesson (stages, finale). */
+  applyDoc(fn: (doc: Lesson) => Lesson): void;
+  setStage(k: number): void;
   beginGesture(): void;
   undo(): void;
   redo(): void;
@@ -56,8 +67,13 @@ export interface StudioState {
 export type StudioStore = StoreApi<StudioState>;
 
 export function createStudioStore(initial: Lesson = blankLesson()): StudioStore {
+  // Every change of doc or stage recomputes the view.
+  const withView = (doc: Lesson, stage: number) => {
+    const k = Math.max(0, Math.min(stageCount(doc) - 1, stage));
+    return { doc, stage: k, lesson: stageView(doc, k) };
+  };
   return createStore<StudioState>()((set, get) => ({
-    lesson: initial,
+    ...withView(initial, 0),
     past: [],
     future: [],
     savedJson: null,
@@ -72,44 +88,61 @@ export function createStudioStore(initial: Lesson = blankLesson()): StudioStore 
     notes: [],
 
     apply(fn, opts) {
-      const { lesson, past } = get();
+      const { doc, lesson, stage, past } = get();
       const next = fn(lesson);
       if (next === lesson) return;
-      if (opts?.live) set({ lesson: next });
-      else set({ lesson: next, past: [...past, lesson].slice(-HISTORY_LIMIT), future: [] });
+      const nextDoc = writeStage(doc, stage, next);
+      if (opts?.live) set(withView(nextDoc, stage));
+      else set({ ...withView(nextDoc, stage), past: [...past, doc].slice(-HISTORY_LIMIT), future: [] });
+    },
+    applyDoc(fn) {
+      const { doc, stage, past } = get();
+      const next = fn(doc);
+      if (next === doc) return;
+      set({ ...withView(next, stage), past: [...past, doc].slice(-HISTORY_LIMIT), future: [] });
+    },
+    setStage(k) {
+      const s = get();
+      const v = withView(s.doc, k);
+      const last = v.stage === stageCount(s.doc) - 1;
+      set({ ...v, selection: null, tool: null, time: 0, ...(s.scriptKey === "finale" && !last ? { scriptKey: "success" as ScriptKey } : {}) });
     },
     beginGesture() {
-      const { lesson, past } = get();
-      set({ past: [...past, lesson].slice(-HISTORY_LIMIT), future: [] });
+      const { doc, past } = get();
+      set({ past: [...past, doc].slice(-HISTORY_LIMIT), future: [] });
     },
     undo() {
-      const { past, lesson, future } = get();
+      const { past, doc, future, stage } = get();
       const prev = past[past.length - 1];
       if (!prev) return;
-      set({ lesson: prev, past: past.slice(0, -1), future: [lesson, ...future].slice(0, HISTORY_LIMIT) });
+      set({ ...withView(prev, stage), past: past.slice(0, -1), future: [doc, ...future].slice(0, HISTORY_LIMIT) });
     },
     redo() {
-      const { past, lesson, future } = get();
+      const { past, doc, future, stage } = get();
       const next = future[0];
       if (!next) return;
-      set({ lesson: next, past: [...past, lesson].slice(-HISTORY_LIMIT), future: future.slice(1) });
+      set({ ...withView(next, stage), past: [...past, doc].slice(-HISTORY_LIMIT), future: future.slice(1) });
     },
-    load(lesson, opts) {
+    load(raw, opts) {
+      // Lessons saved by older Studio versions may carry a stray "facing" on run points.
+      const { doc: lesson, fixed } = cleanPoints(raw);
+      const notes = [...(opts?.notes ?? []), ...(fixed ? [`Fixed ${fixed} run point(s) saved with a stray "facing" (an older Studio bug). Save to keep the fix.`] : [])];
       set({
-        lesson,
+        ...withView(lesson, 0),
         past: [],
         future: [],
-        savedJson: opts?.saved ? JSON.stringify(lesson) : null,
+        // Compare with what was really stored, so a repaired lesson shows as unsaved.
+        savedJson: opts?.saved ? JSON.stringify(raw) : null,
         savedVersion: opts?.saved?.version ?? null,
         selection: null,
         tool: null,
         time: 0,
         scriptKey: "intro",
-        notes: opts?.notes ?? [],
+        notes,
       });
     },
     markSaved(version) {
-      set({ savedJson: JSON.stringify(get().lesson), savedVersion: version });
+      set({ savedJson: JSON.stringify(get().doc), savedVersion: version });
     },
     setMode(mode) {
       const t = get().tool;
@@ -126,4 +159,4 @@ export function createStudioStore(initial: Lesson = blankLesson()): StudioStore 
   }));
 }
 
-export const isDirty = (s: StudioState) => s.savedJson !== JSON.stringify(s.lesson);
+export const isDirty = (s: StudioState) => s.savedJson !== JSON.stringify(s.doc);

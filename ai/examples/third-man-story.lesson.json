@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "third-man-story",
+  "meta": {
+    "title": { "ka": "მესამე მოთამაშე და გარღვევა", "en": "Third man, then break the lines" },
+    "topic": "third-man",
+    "level": "execute",
+    "difficulty": 28,
+    "ageBand": "11-13",
+    "positions": ["MID"],
+    "tags": ["story", "combination", "between-the-lines"],
+    "status": "draft",
+    "source": "ai"
+  },
+  "scene": {
+    "camera": { "focus": { "x0": 30, "x1": 74, "y0": 24, "y1": 66 } },
+    "players": [
+      { "id": "h4", "team": "home", "number": 4, "role": "CB", "at": { "x": 40, "y": 30 }, "facing": 20 },
+      { "id": "h8", "team": "home", "number": 8, "role": "CM", "at": { "x": 60, "y": 48 }, "facing": 200, "highlight": true },
+      { "id": "h9", "team": "home", "number": 9, "role": "ST", "at": { "x": 50, "y": 72 }, "facing": 180 },
+      { "id": "h10", "team": "home", "number": 10, "role": "AM", "at": { "x": 76, "y": 64 }, "facing": -30 },
+      { "id": "a6", "team": "away", "number": 6, "role": "DM", "at": { "x": 53, "y": 46 }, "facing": -150 },
+      { "id": "a8", "team": "away", "number": 8, "role": "CM", "at": { "x": 66, "y": 58 }, "facing": 180 },
+      { "id": "a10", "team": "away", "number": 10, "role": "CM", "at": { "x": 63, "y": 65 }, "facing": 200 },
+      { "id": "a4", "team": "away", "number": 4, "role": "CB", "at": { "x": 42, "y": 81 }, "facing": 180 },
+      { "id": "a5", "team": "away", "number": 5, "role": "CB", "at": { "x": 58, "y": 82 }, "facing": 180 },
+      { "id": "a1", "team": "away", "number": 1, "role": "GK", "at": { "x": 50, "y": 97 }, "facing": 180, "isGK": true }
+    ],
+    "ball": { "holder": "h4" }
+  },
+  "intro": {
+    "mode": "sequential",
+    "steps": [
+      { "kind": "camera", "to": { "x0": 10, "x1": 90, "y0": 15, "y1": 95 }, "ms": 0 },
+      {
+        "kind": "group",
+        "script": {
+          "mode": "parallel",
+          "steps": [
+            { "kind": "move", "who": "h9", "to": { "x": 48, "y": 60 }, "ms": 2000, "face": 180 },
+            { "kind": "move", "who": "a6", "to": { "x": 50, "y": 39.5 }, "ms": 1500, "face": -150 }
+          ]
+        }
+      },
+      { "kind": "camera", "to": { "preset": "focus" }, "ms": 800 },
+      { "kind": "spotlight", "on": { "zone": { "x0": 34, "x1": 68, "y0": 26, "y1": 64 } }, "dim": 0.45, "ms": 400 },
+      { "kind": "pulse", "who": ["h8", "a6"], "ms": 1000 }
+    ]
+  },
+  "interaction": { "type": "pass_sequence", "who": ["h9", "h8"] },
+  "rules": [{ "type": "sequence", "failKey": "order", "params": { "order": ["h4", "h9", "h8"] } }],
+  "solution": { "sequence": ["h4", "h9", "h8"], "tolerance": { "radiusM": 1.5 } },
+  "hints": [
+    { "afterWrong": 1, "text": { "ka": "#6 კეტავს პირდაპირ პასს. გამოიყენე #9.", "en": "#6 blocks the direct pass. Use #9." } },
+    { "afterWrong": 3, "pulse": ["h9"], "spotlight": { "players": ["h4", "h9", "h8"] } },
+    { "afterWrong": 5, "ghost": true, "text": { "ka": "ნახე: #4 → #9 → #8", "en": "Watch: #4 → #9 → #8" } }
+  ],
+  "outcomes": {
+    "success": {
+      "mode": "sequential",
+      "steps": [
+        { "kind": "play_answer" },
+        { "kind": "camera", "to": { "x0": 40, "x1": 86, "y0": 52, "y1": 90 }, "ms": 700 },
+        { "kind": "move", "who": "h8", "to": { "x": 54, "y": 64 }, "ms": 1000, "face": 0 }
+      ]
+    },
+    "fail": {
+      "order": { "mode": "sequential", "steps": [{ "kind": "pass", "from": "h4", "to": "h8", "ms": 800, "interceptedBy": "a6" }] },
+      "default": { "mode": "sequential", "steps": [{ "kind": "play_answer" }, { "kind": "wait", "ms": 400 }] }
+    }
+  },
+  "text": {
+    "banner": { "ka": "როგორ მიაწოდებ ბურთს #8-ს?", "en": "How does the ball reach #8?" },
+    "fail": {
+      "order": { "ka": "პასი გადაჭრეს! პირდაპირ #6 ხვდება, ჯერ #9-ს მიეცი.", "en": "Cut out! #6 is in the way. Play #9 first." }
+    },
+    "success": { "ka": "ყოჩაღ! #8 მესამე მოთამაშეა და შემობრუნდა.", "en": "Well done! #8 is the third man and turns." },
+    "lessonLine": { "ka": "ვერ მიდიხარ პირდაპირ? იპოვე მესამე.", "en": "Blocked? Find the third man." }
+  },
+  "stages": [
+    {
+      "id": "between-the-lines",
+      "camera": { "focus": { "x0": 44, "x1": 84, "y0": 56, "y1": 86 } },
+      "intro": {
+        "mode": "sequential",
+        "steps": [
+          { "kind": "camera", "to": { "preset": "focus" }, "ms": 700 },
+          { "kind": "pulse", "who": ["h10"], "ms": 1000 },
+          { "kind": "caption", "text": { "ka": "#10 დაიხსენი!", "en": "Free the #10!" }, "ms": 1200 }
+        ]
+      },
+      "interaction": { "type": "drag", "who": ["h10"], "bounds": { "x0": 56, "x1": 84, "y0": 62, "y1": 82 } },
+      "rules": [
+        { "type": "lane_open", "failKey": "lane", "params": { "from": "h8", "to": "h10" } },
+        { "type": "in_zone", "failKey": "zone", "params": { "who": "h10", "zone": { "x0": 62, "x1": 76, "y0": 70, "y1": 78 } } },
+        { "type": "min_distance", "failKey": "marked", "params": { "who": "h10", "from": { "team": "away" }, "m": 3 } }
+      ],
+      "solution": { "moves": { "h10": { "at": { "x": 68, "y": 74 } } }, "tolerance": { "radiusM": 1.5 } },
+      "hints": [
+        { "afterWrong": 1, "text": { "ka": "#10 მეტოქის #10-ის უკან დგას.", "en": "#10 is hidden behind their #10." } },
+        { "afterWrong": 3, "showZones": true, "pulse": ["h10", "a10"] },
+        { "afterWrong": 5, "ghost": true }
+      ],
+      "outcomes": {
+        "success": {
+          "mode": "sequential",
+          "steps": [
+            { "kind": "pass", "from": "h8", "to": "h10", "ms": 800 },
+            { "kind": "run_path", "who": "h10", "path": [{ "x": 68, "y": 74 }, { "x": 66, "y": 79 }, { "x": 64, "y": 84 }], "ms": 1300 }
+          ]
+        },
+        "fail": {
+          "lane": { "mode": "sequential", "steps": [{ "kind": "pass", "from": "h8", "to": "h10", "ms": 800, "interceptedBy": "a10" }] },
+          "default": { "mode": "sequential", "steps": [{ "kind": "pass", "from": "h8", "to": "h10", "ms": 800 }, { "kind": "rush", "who": "a5", "at": "h10", "ms": 600 }] }
+        }
+      },
+      "text": {
+        "banner": { "ka": "გადაიყვანე #10 ხაზებს შორის", "en": "Move #10 between the lines" },
+        "fail": {
+          "lane": { "ka": "პასის ხაზი დაკეტილია! გამოდი #10-ის ჩრდილიდან.", "en": "The lane is closed! Step out of their #10's shadow." },
+          "zone": { "ka": "უფრო ღრმად! დადექი მათ ხაზებს შორის.", "en": "Deeper! Stand between their two lines." },
+          "marked": { "ka": "ძალიან ახლოს ხარ მეტოქესთან! მოძებნე სივრცე.", "en": "Too close to an opponent! Find space." }
+        },
+        "success": { "ka": "ზუსტად! ახლა ხაზებს შორის ხარ.", "en": "Exactly! You're between the lines." }
+      }
+    }
+  ],
+  "finale": {
+    "mode": "sequential",
+    "steps": [
+      { "kind": "slowmo", "factor": 0.4, "ms": 1500 },
+      { "kind": "camera", "to": { "x0": 34, "x1": 74, "y0": 78, "y1": 100 }, "ms": 900 },
+      { "kind": "shoot", "from": "h10", "target": "goal", "ms": 800, "result": "goal" }
+    ]
+  },
+  "rewards": { "xp": 50 }
+}

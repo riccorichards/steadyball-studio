@@ -22,7 +22,8 @@ import {
 } from "@pss/geometry";
 import { formatPath, validateLesson, type Answer, type Lesson, type Localized, type Rule, type Script, type Step } from "@pss/schema";
 import { graceFor, judge, prepare, runRules, solutionAnswer, startAnswer, type Verdict } from "@pss/rules";
-import { applyAnswerToState, freezeState, initialState, outcomeScript, simulate, snapshot, type SimState } from "@pss/sim";
+import { allStages, applyAnswerToState, DRIBBLE_MAX_M, dribblePath, finaleStartState, freezeState, initialState, MAX_PASS_M, passRace, playOutcome, simulate, snapshot, type SimState } from "@pss/sim";
+import { pathLengthM } from "@pss/geometry";
 import { dragHeatmap, safestCell, withPlayerAt } from "./heatmap";
 import type { CheckId, CheckIssue, Fix, Heatmap, Report } from "./report";
 
@@ -71,7 +72,7 @@ const describeFail = (v: Verdict) =>
 function ruleIds(r: Rule): string[] {
   const p = r.params as Record<string, unknown>;
   const ids: string[] = [];
-  for (const k of ["who", "from", "to", "defender", "presser", "target"]) {
+  for (const k of ["who", "from", "to", "defender", "presser", "target", "a", "b", "line"]) {
     const v = p[k];
     if (typeof v === "string") ids.push(v);
     else if (Array.isArray(v)) ids.push(...v.filter((x): x is string => typeof x === "string"));
@@ -103,15 +104,64 @@ function allScripts(l: Lesson): Array<[Script, (string | number)[]]> {
 const insideRect = (p: P, r: Rect) => p.x >= r.x0 - 1e-9 && p.x <= r.x1 + 1e-9 && p.y >= r.y0 - 1e-9 && p.y <= r.y1 + 1e-9;
 const rectsOverlap = (a: Rect, b: Rect) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
 
+interface StageResult {
+  c: Collector;
+  heatmaps?: Record<string, Heatmap>;
+  verdicts?: Report["verdicts"];
+  pxPerM?: number;
+  graceM?: number;
+}
+
+/** Fields of a stage view that live under stages[k] in the lesson. */
+const STAGE_FIELDS = new Set(["intro", "interaction", "rules", "solution", "outcomes", "text", "hints", "timing"]);
+
+function stagePath(path: (string | number)[], k: number): (string | number)[] {
+  const base = ["stages", k - 1];
+  if (STAGE_FIELDS.has(String(path[0]))) return [...base, ...path];
+  if (path[0] === "scene" && (path[1] === "camera" || path[1] === "overlays")) return [...base, ...path.slice(1)];
+  // Positions in a later stage come from the earlier stages and this stage's intro.
+  if (path[0] === "scene") return [...base, "intro"];
+  return path;
+}
+
 /** Run every headless check. Export is blocked while `errors` is non-empty. */
 export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
-  const c = new Collector();
   const v = validateLesson(raw);
   if (!v.ok) {
-    for (const i of v.issues) c.error("schema", i.path, i.message);
-    return { ok: false, errors: c.errors, warnings: c.warnings };
+    return { ok: false, errors: v.issues.map((i) => ({ check: "schema" as const, severity: "error" as const, path: i.path, message: i.message })), warnings: [] };
   }
   const lesson = v.value;
+  let views: Lesson[];
+  try {
+    views = allStages(lesson);
+  } catch (e) {
+    return { ok: false, errors: [{ check: "geometry", severity: "error", path: ["stages"], message: (e as Error).message }], warnings: [] };
+  }
+  const errors: CheckIssue[] = [];
+  const warnings: CheckIssue[] = [];
+  const stages: NonNullable<Report["stages"]> = [];
+  views.forEach((view, k) => {
+    const r = checkStage(view, opts, k === 0);
+    const label = (i: CheckIssue): CheckIssue => (k === 0 ? i : { ...i, path: stagePath(i.path, k), message: `Stage ${k + 1}: ${i.message}`, ...(i.fix?.patch ? { fix: { ...i.fix, patch: { ...i.fix.patch, path: stagePath(i.fix.patch.path, k) } } } : {}) });
+    errors.push(...r.c.errors.map(label));
+    warnings.push(...r.c.warnings.map(label));
+    stages.push({ ...(r.heatmaps ? { heatmaps: r.heatmaps } : {}), ...(r.verdicts ? { verdicts: r.verdicts } : {}), ...(r.pxPerM ? { pxPerM: r.pxPerM } : {}), ...(r.graceM ? { graceM: r.graceM } : {}) });
+  });
+  if (lesson.finale) {
+    try {
+      const run = () => JSON.stringify(simulate(lesson, lesson.finale!, { start: finaleStartState(lesson), behaviours: true, frames: false }).final);
+      if (run() !== run()) errors.push({ check: "determinism", severity: "error", path: ["finale"], message: "Two runs of the finale ended in different positions" });
+    } catch (e) {
+      errors.push({ check: "geometry", severity: "error", path: ["finale"], message: (e as Error).message });
+    }
+  }
+  const first = stages[0] ?? {};
+  return { ok: errors.length === 0, errors, warnings, ...first, stages };
+}
+
+/** All checks for one stage (a single-stage lesson view). */
+function checkStage(lesson: Lesson, opts: CheckOpts, isMain: boolean): StageResult {
+  const c = new Collector();
 
   let start: SimState;
   let freeze: SimState;
@@ -121,7 +171,7 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
   } catch (e) {
     if (e instanceof GeometryError) {
       c.error("geometry", [], e.message);
-      return { ok: false, errors: c.errors, warnings: c.warnings };
+      return { c };
     }
     throw e;
   }
@@ -155,6 +205,7 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
     });
   }
   it.options?.forEach((o, k) => !onPitch(o.at) && c.error("off-pitch", ["interaction", "options", k, "at"], `Option ${o.id} is off the pitch`));
+  if (sol.passTo && !onPitch(sol.passTo)) c.error("off-pitch", ["solution", "passTo"], "The pass goes off the pitch");
 
   // ── Player overlap (start = freeze, and the stored solution) ─
   const overlapCheck = (st: SimState, where: string, pathFor: (id: string) => (string | number)[]) => {
@@ -182,7 +233,7 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
   }
 
   // ── Camera scale (D3) and crop ──────────────────────────────
-  const needPx = it.type === "drag" || it.type === "path" ? MIN_PX_PER_M_DRAG : MIN_PX_PER_M_TAP;
+  const needPx = it.type === "drag" || it.type === "path" || it.type === "pass_space" || it.type === "dribble" ? MIN_PX_PER_M_DRAG : MIN_PX_PER_M_TAP;
   if (pxPerM < needPx - 1e-9) {
     const wM = (focus.x1 - focus.x0) * X_TO_M;
     const hM = (focus.y1 - focus.y0) * Y_TO_M;
@@ -190,7 +241,7 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
       message: `Zoom in: at most ${round1(PLAY_AREA_SMALL.w / needPx)} m wide and ${round1(PLAY_AREA_SMALL.h / needPx)} m tall`,
     });
   }
-  const relevant = new Set<string>([...it.who, ...lesson.rules.flatMap(ruleIds)]);
+  const relevant = new Set<string>([...it.who, ...(it.dribble?.to ?? []), ...lesson.rules.flatMap(ruleIds)]);
   if (freeze.ball.holder) relevant.add(freeze.ball.holder);
   for (const id of [...relevant].sort()) {
     const p = freeze.players[id];
@@ -200,6 +251,8 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
     if (m.at && !insideRect(m.at, focus)) c.error("camera-crop", ["solution", "moves", id, "at"], `The solution for ${id} is outside the camera`);
     if (m.path?.some((q) => !insideRect(q, focus))) c.error("camera-crop", ["solution", "moves", id, "path"], `Part of the solution run is outside the camera`);
   }
+  if (sol.passTo && !insideRect(sol.passTo, focus)) c.error("camera-crop", ["solution", "passTo"], "Where the pass goes is outside the camera");
+  if (sol.release && typeof sol.release !== "string" && !insideRect(sol.release, focus)) c.error("camera-crop", ["solution", "release"], "Where the release pass goes is outside the camera");
   lesson.rules.forEach((r, i) => {
     if (r.type !== "in_zone") return;
     const zone = typeof r.params.zone === "string" ? resolveLandmark(r.params.zone, snapshot(freeze)) : ({ kind: "rect", ...r.params.zone } as const);
@@ -214,7 +267,11 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
   const touchPts: Array<{ id: string; at: P; path: (string | number)[] }> =
     it.type === "choose"
       ? (it.options ?? []).map((o, k) => ({ id: o.id, at: o.at, path: ["interaction", "options", k, "at"] }))
-      : it.who.filter((id) => freeze.players[id]).map((id) => ({ id, at: freeze.players[id]!.at, path: pPath(id) }));
+      : it.type === "pass_space"
+        ? []
+        : it.type === "dribble"
+          ? [...it.who, ...(it.dribble?.release === "player" ? (it.dribble.to ?? []) : [])].filter((id) => freeze.players[id]).map((id) => ({ id, at: freeze.players[id]!.at, path: pPath(id) }))
+          : it.who.filter((id) => freeze.players[id]).map((id) => ({ id, at: freeze.players[id]!.at, path: pPath(id) }));
   for (let i = 0; i < touchPts.length; i++) {
     for (let j = i + 1; j < touchPts.length; j++) {
       const px = dist(touchPts[i]!.at, touchPts[j]!.at) * pxPerM;
@@ -275,8 +332,10 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
   };
   needKa(lesson.text.banner, ["text", "banner"], "banner");
   needKa(lesson.text.success, ["text", "success"], "success text");
-  needKa(lesson.text.lessonLine, ["text", "lessonLine"], "lesson line");
-  needKa(lesson.meta.title, ["meta", "title"], "title");
+  if (isMain) {
+    needKa(lesson.text.lessonLine, ["text", "lessonLine"], "lesson line");
+    needKa(lesson.meta.title, ["meta", "title"], "title");
+  }
   for (const key of new Set(lesson.rules.map((r) => r.failKey))) needKa(lesson.text.fail[key], ["text", "fail", key], `fail text for "${key}"`);
   for (const [lang, s] of Object.entries(lesson.text.banner)) {
     if (chars(s) > BANNER_MAX) c.warn("text-length", ["text", "banner", lang], `Banner (${lang}) is ${chars(s)} characters; keep it ≤ ${BANNER_MAX}`);
@@ -290,10 +349,41 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
   // ── Determinism ────────────────────────────────────────────
   determinism(lesson, solAnswer, sa, c);
 
+  // ── Puzzle settings (D20) ──────────────────────────────────
+  if (lesson.reaction && it.type !== "drag") c.warn("level-fit", ["reaction"], "A reaction only applies to drag tasks");
+  if (it.type === "pass_space") {
+    const race = passRace(lesson, freeze, sol.passTo ?? { x: 50, y: 50 });
+    if (!race) c.error("geometry", ["scene", "ball"], "A pass into space needs a player with the ball when the action freezes");
+    else {
+      const maxLen = it.pass?.maxLengthM ?? MAX_PASS_M;
+      const holder = freeze.players[race.from]!;
+      if (sol.passTo && dist(holder.at, sol.passTo) > maxLen) c.error("solution-must-pass", ["solution", "passTo"], `The pass is ${dist(holder.at, sol.passTo).toFixed(0)} m; the longest allowed is ${maxLen} m`);
+    }
+  }
+  if (it.type === "dribble") {
+    const carrier = it.who[0] ?? "";
+    const cp = freeze.players[carrier];
+    if (freeze.ball.holder !== carrier) c.error("geometry", ["interaction", "who"], `A dribble needs ${carrier} to have the ball when the action freezes (it is with ${freeze.ball.holder ?? "nobody"})`);
+    const raw = sol.moves?.[carrier]?.path;
+    if (cp && raw?.length) {
+      if (dist(raw[0]!, cp.at) > 1) c.error("solution-must-pass", ["solution", "moves", carrier, "path", 0], `The carry must start at ${carrier} (${fmtP(cp.at)} at the freeze)`);
+      const max = it.dribble?.maxLengthM ?? DRIBBLE_MAX_M;
+      const len = pathLengthM(dribblePath(lesson, freeze, raw));
+      if (pathLengthM(raw) > max + 0.5) c.error("solution-must-pass", ["solution", "moves", carrier, "path"], `The carry is ${len.toFixed(0)} m; the longest allowed is ${max} m`);
+    }
+    const engagers = lesson.scene.players.filter((p) => p.team === "away" && p.behaviour && p.behaviour.kind !== "static" && "target" in p.behaviour && p.behaviour.target === carrier);
+    if (!engagers.length) c.warn("level-fit", ["scene", "players"], "No opponent reacts to the dribble (give one an engage or press behaviour on the carrier)");
+  }
+  if ((lesson.assist ?? "full") === "none" && lesson.hints?.some((h) => h.ghost && h.afterWrong < 3)) {
+    c.warn("level-fit", ["hints"], "A puzzle (assist none) shows the answer as a ghost very early");
+  }
+
   // ── Level fit and authoring warnings ───────────────────────
   const [lo, hi] = LEVEL_PLAYERS[lesson.meta.level];
   const n = lesson.scene.players.length;
-  if (n < lo || n > hi) c.warn("level-fit", ["scene", "players"], `${n} players is outside the usual ${lo}–${hi} for ${lesson.meta.level}`);
+  // Puzzles (assist none) read the whole picture: a few more players are fine.
+  const hiFor = (lesson.assist ?? "full") === "none" ? hi + 4 : hi;
+  if (isMain && (n < lo || n > hiFor)) c.warn("level-fit", ["scene", "players"], `${n} players is outside the usual ${lo}–${hiFor} for ${lesson.meta.level}`);
   if (lesson.meta.ageBand === "9-10" && (it.type === "drag" || it.type === "path")) {
     c.warn("level-fit", ["interaction", "type"], `Ages 9–10 use tap interactions; ${it.type} may be too fiddly`);
   }
@@ -305,20 +395,13 @@ export function checkLesson(raw: unknown, opts: CheckOpts = {}): Report {
   for (const [s, base] of allScripts(lesson)) {
     if (base[0] === "intro") continue;
     walkSteps(s, base, (st, path) => {
-      const who = "who" in st ? st.who : undefined;
+      // A rush is meant to override the behaviour (the defender steps in); moves and runs are not.
+      const who = st.kind !== "rush" && "who" in st && typeof st.who === "string" ? st.who : undefined;
       if (who && behaviourIds.has(who)) c.warn("behaviour-overlap", path, `${who} has a behaviour and a step here; the step wins while it runs (D7)`);
     });
   }
 
-  return {
-    ok: c.errors.length === 0,
-    errors: c.errors,
-    warnings: c.warnings,
-    ...(Object.keys(heatmaps).length ? { heatmaps } : {}),
-    verdicts,
-    pxPerM,
-    graceM,
-  };
+  return { c, ...(Object.keys(heatmaps).length ? { heatmaps } : {}), verdicts, pxPerM, graceM };
 }
 
 /** The solution moved 1 m in each of 8 directions (and facing ±10°) must still be solved. */
@@ -347,6 +430,10 @@ function jitter(lesson: Lesson, sol: Answer, freeze: SimState, c: Collector) {
     for (const a of dirs) tryAnswer(`run ${Math.round((a * 180) / Math.PI)}°`, { ...sol, path: sol.path.map((p) => shift(p, a)) });
   } else if (sol.type === "tap_target" && typeof sol.pick === "object") {
     for (const a of dirs) tryAnswer(`tap ${Math.round((a * 180) / Math.PI)}°`, { type: "tap_target", pick: shift(sol.pick, a) });
+  } else if (sol.type === "dribble") {
+    for (const a of dirs) tryAnswer(`carry ${Math.round((a * 180) / Math.PI)}°`, { ...sol, path: sol.path.map((p) => shift(p, a)) });
+  } else if (sol.type === "pass_space") {
+    for (const a of dirs) tryAnswer(`pass ${Math.round((a * 180) / Math.PI)}°`, { type: "pass_space", to: shift(sol.to, a) });
   }
   if (fails.length) {
     c.error("jitter", ["solution"], `Moving the answer by ${JITTER_M} m (or turning ${JITTER_DEG}°) fails: ${fails.slice(0, 4).join("; ")}${fails.length > 4 ? "…" : ""}`, {
@@ -392,12 +479,10 @@ function determinism(lesson: Lesson, sol: Answer, start: Answer | null, c: Colle
     const out: string[] = [];
     const freeze = freezeState(lesson);
     out.push(JSON.stringify(freeze));
-    const fromSol = applyAnswerToState(freeze, sol);
-    out.push(JSON.stringify(simulate(lesson, outcomeScript(lesson, true), { start: fromSol, answer: sol, behaviours: true, frames: false }).final));
+    out.push(JSON.stringify(playOutcome(lesson, sol, true, undefined, { frames: false }).final));
     const failAnswer = start ?? sol;
-    const fromFail = applyAnswerToState(freeze, failAnswer);
     for (const key of [...new Set(lesson.rules.map((r) => r.failKey))].sort()) {
-      out.push(JSON.stringify(simulate(lesson, outcomeScript(lesson, false, key), { start: fromFail, answer: failAnswer, behaviours: true, frames: false }).final));
+      out.push(JSON.stringify(playOutcome(lesson, failAnswer, false, key, { frames: false }).final));
     }
     return out;
   };

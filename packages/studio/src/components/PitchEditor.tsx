@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE, type ReactElement } from "react";
 import {
   angleTo,
   clampToPitch,
@@ -19,11 +19,14 @@ import {
   type Rect,
   type Shape,
 } from "@pss/geometry";
-import { Ball, COLORS, Ghost, OptionMark, PassLine, Pitch, RotateHandle, RunPath, shapeToSvg, Token, type Pos, type TokenMeta } from "@pss/player";
+import { Ball, cameraAt, captionAt, COLORS, Ghost, OptionMark, PassLine, Pitch, pulsingAt, revealsAt, RotateHandle, RunPath, shapeToSvg, spotlightAt, Token, viewBoxFor, zoneShape, type Pos, type TokenMeta } from "@pss/player";
 import { frameAt, snapshot, type SimState } from "@pss/sim";
+import { PLAY_AREA_SMALL } from "@pss/geometry";
 import type { Lesson } from "@pss/schema";
 import { useDerived, useEnv, useStudio } from "../context";
-import { addPlayer, movePlayer, setCamera, setSolution, setSolutionMove, updatePlayer, updateRule } from "../lessonOps";
+import { addPlayer, movePlayer, setCamera, setHintRect, setScript, setSolution, setSolutionMove, updatePlayer, updateRule } from "../lessonOps";
+import { toScript, type Primitive } from "../timeline";
+import { useBlocks } from "./Timeline";
 import { Recorder } from "../recorder";
 import { snapPoint } from "../snap";
 import { recordingRef } from "./recording";
@@ -32,7 +35,7 @@ type VB = { x: number; y: number; w: number; h: number };
 type Gesture =
   | { kind: "drag"; id: string; target: "scene" | "demo" | "record"; pointerId: number }
   | { kind: "rotate"; id: string; target: "scene" | "demo"; pointerId: number }
-  | { kind: "rect"; tool: "camera" | "zone" | "bounds"; a: P; b: P; pointerId: number }
+  | { kind: "rect"; tool: "camera" | "zone" | "bounds" | "director"; a: P; b: P; pointerId: number }
   | { kind: "path"; id: string; pts: P[]; pointerId: number };
 
 const sv = (p: P) => toSvg(p);
@@ -82,6 +85,7 @@ export function PitchEditor() {
   const [recPos, setRecPos] = useState<Record<string, P>>({});
   const [dragging, setDragging] = useState<string | null>(null);
   const vb = useMemo(() => viewFor(lesson, whole), [lesson, whole]);
+  const blocks = useBlocks();
   // Recorded positions are only shown while recording.
   useEffect(() => {
     if (tool?.kind !== "record") setRecPos({});
@@ -189,6 +193,12 @@ export function PitchEditor() {
     if (!svgRef.current) return;
     const p = toPitch(e, svgRef.current, vb);
     const s = st();
+    // Drawing an area for a camera shot, spotlight, reveal or hint (any mode).
+    if (tool?.kind === "rect") {
+      gesture.current = { kind: "rect", tool: "director", a: p, b: p, pointerId: e.pointerId };
+      capture(e);
+      return;
+    }
     if (mode === "scene") {
       if (tool?.kind === "add") {
         const at = snapOn && !e.altKey ? snapPoint(p).at : p;
@@ -273,6 +283,22 @@ export function PitchEditor() {
       } else if (it.type === "tap_target") {
         const id = hit(p, Object.keys(positions));
         s.apply((l) => setSolution(l, { pick: id ?? round1(p) }));
+      } else if (it.type === "pass_space") {
+        s.apply((l) => setSolution(l, { passTo: round1(clampToPitch(p)) }));
+      } else if (it.type === "dribble") {
+        // Press on the carrier to draw the carry; elsewhere sets the release (a teammate or a spot).
+        const id = it.who[0];
+        const rel = it.dribble?.release ?? "none";
+        const start = id ? d.freeze?.players[id]?.at : undefined;
+        if (!id || !start) return;
+        if (rel === "none" || dist(p, start) * pxPerM <= 26) {
+          gesture.current = { kind: "path", id, pts: [start, p], pointerId: e.pointerId };
+          setDemoPath([start, p]);
+          capture(e);
+        } else if (rel === "player") {
+          const to = hit(p, it.dribble?.to ?? []);
+          if (to) s.apply((l) => setSolution(l, { release: to }));
+        } else s.apply((l) => setSolution(l, { release: round1(clampToPitch(p)) }));
       }
       return;
     }
@@ -352,7 +378,14 @@ export function PitchEditor() {
       const big = (r.x1 - r.x0) * 0.68 > 1 && (r.y1 - r.y0) * 1.05 > 1;
       if (!big) return;
       const rr = { x0: Math.round(r.x0 * 10) / 10, x1: Math.round(r.x1 * 10) / 10, y0: Math.round(r.y0 * 10) / 10, y1: Math.round(r.y1 * 10) / 10 };
-      if (g.tool === "camera") s.apply((l) => setCamera(l, rr));
+      if (g.tool === "director" && tool?.kind === "rect") {
+        const t = tool.target;
+        if ("block" in t) {
+          const withRect = (step: Primitive): Primitive =>
+            step.kind === "camera" ? { ...step, to: rr } : step.kind === "spotlight" ? { ...step, on: { zone: rr } } : step.kind === "reveal" ? { ...step, zone: rr } : step;
+          s.apply((l) => setScript(l, blocks.key, toScript(blocks.blocks.map((b) => (b.id === t.block ? { ...b, step: withRect(b.step) } : b)))));
+        } else s.apply((l) => setHintRect(l, t.hint, t.field, rr));
+      } else if (g.tool === "camera") s.apply((l) => setCamera(l, rr));
       else if (g.tool === "bounds") s.apply((l) => ({ ...l, interaction: { ...l.interaction, bounds: rr } }));
       else if (tool?.kind === "zone") {
         const i = tool.ruleIndex;
@@ -396,7 +429,9 @@ export function PitchEditor() {
     return id ? d.report.heatmaps[id] : null;
   })();
 
-  const solPath = (mode === "task" || mode === "text") && it.type === "path" ? lesson.solution.moves?.[it.who[0] ?? ""]?.path : undefined;
+  const solPath = (mode === "task" || mode === "text") && (it.type === "path" || it.type === "dribble") ? lesson.solution.moves?.[it.who[0] ?? ""]?.path : undefined;
+  const solRelease = (mode === "task" || mode === "text") && it.type === "dribble" && solPath && solPath.length ? lesson.solution.release : undefined;
+  const solReleaseAt = solRelease === undefined ? undefined : typeof solRelease === "string" ? positions[solRelease] : solRelease;
   const seq = (mode === "task" || mode === "text") && it.type === "pass_sequence" ? (lesson.solution.sequence ?? []) : [];
   const selectedId = selection?.kind === "player" ? selection.id : null;
   const holderPos = view.ballHolder ? positions[view.ballHolder] : undefined;
@@ -475,9 +510,22 @@ export function PitchEditor() {
         {(mode === "task" || mode === "text") && it.bounds && !("landmark" in it.bounds) && <rect {...svgRect(it.bounds)} fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={0.15} strokeDasharray="0.4 0.4" pointerEvents="none" />}
         <rect {...svgRect(lesson.scene.camera.focus)} fill="none" stroke="#fff" strokeOpacity={0.85} strokeWidth={0.25} strokeDasharray="1.4 0.8" pointerEvents="none" />
         {scriptBlocks && <ScriptTraces lesson={lesson} />}
+        <DirectorLayer positions={positions} tokenScale={tokenScale} />
         {(mode === "task" || mode === "text") && d.freeze && it.type === "drag" && Object.keys(lesson.solution.moves ?? {}).map((id) => d.freeze!.players[id] && <Ghost key={`g${id}`} at={d.freeze!.players[id]!.at} />)}
-        {solPath && <RunPath path={solPath} />}
-        {demoPath && <RunPath path={demoPath} />}
+        {solPath && <RunPath path={solPath} {...(it.type === "dribble" ? { ball: true } : {})} />}
+        {solPath && solReleaseAt && (
+          <g pointerEvents="none" data-pst-release="">
+            <line x1={sv(solPath[solPath.length - 1]!).sx} y1={sv(solPath[solPath.length - 1]!).sy} x2={sv(solReleaseAt).sx} y2={sv(solReleaseAt).sy} stroke={COLORS.pass} strokeWidth={0.4} strokeDasharray="1.1 0.8" />
+            <circle cx={sv(solReleaseAt).sx} cy={sv(solReleaseAt).sy} r={1.5} fill={COLORS.flood} fillOpacity={0.2} stroke={COLORS.flood} strokeWidth={0.3} />
+          </g>
+        )}
+        {(mode === "task" || mode === "text") && it.type === "pass_space" && lesson.solution.passTo && view.ballHolder && positions[view.ballHolder] && (
+          <g pointerEvents="none" data-pst-pass="">
+            <line x1={sv(positions[view.ballHolder]!).sx} y1={sv(positions[view.ballHolder]!).sy} x2={sv(lesson.solution.passTo).sx} y2={sv(lesson.solution.passTo).sy} stroke={COLORS.pass} strokeWidth={0.4} strokeDasharray="1.1 0.8" />
+            <circle cx={sv(lesson.solution.passTo).sx} cy={sv(lesson.solution.passTo).sy} r={1.5} fill={COLORS.flood} fillOpacity={0.2} stroke={COLORS.flood} strokeWidth={0.3} />
+          </g>
+        )}
+        {demoPath && <RunPath path={demoPath} {...(it.type === "dribble" ? { ball: true } : {})} />}
         {seq.slice(1).map((id, i) => positions[seq[i]!] && positions[id] && <PassLine key={`s${i}`} from={positions[seq[i]!]!} to={positions[id]!} kind="arrow" />)}
         {(mode === "task" || mode === "text") && it.type === "choose" && it.options?.map((o, i) => <OptionMark key={o.id} at={o.at} label={"ABCD"[i] ?? o.id} picked={lesson.solution.pick === o.id} />)}
         {(mode === "task" || mode === "text") && it.type === "tap_target" && typeof lesson.solution.pick === "object" && <circle cx={sv(lesson.solution.pick).sx} cy={sv(lesson.solution.pick).sy} r={1.5} fill="none" stroke={COLORS.flood} strokeWidth={0.3} />}
@@ -543,3 +591,93 @@ function ScriptTraces({ lesson }: { lesson: Lesson }) {
 }
 
 export { Recorder };
+
+
+/**
+ * What the director does at the current time: the phone's camera frame, the spotlight,
+ * revealed areas, pulsing players and captions. In the task view: what carries over from
+ * the intro, and the areas the hints will show.
+ */
+function DirectorLayer({ positions, tokenScale }: { positions: Record<string, Pos>; tokenScale: number }) {
+  const d = useDerived();
+  const lesson = useStudio((s) => s.lesson);
+  const mode = useStudio((s) => s.mode);
+  const time = useStudio((s) => s.time);
+  const tool = useStudio((s) => s.tool);
+  const sim = d.preview;
+  const snap = useMemo(() => (d.freeze ? snapshot(d.freeze) : null), [d.freeze]);
+  const timed = (mode === "intro" || mode === "endings") && sim;
+  const cues = timed ? sim.cues : [];
+  if (!snap) return null;
+  const shape = (z: Parameters<typeof zoneShape>[0]) => zoneShape(z, snap);
+  const out: ReactElement[] = [];
+  if (timed) {
+    const focus = lesson.scene.camera.focus;
+    if (cues.some((c) => c.step.kind === "camera")) {
+      const base = viewBoxFor(focus, PLAY_AREA_SMALL);
+      const cam = cameraAt(cues, time, base, { size: PLAY_AREA_SMALL, focus, posAt: (t) => frameAt(sim, t)?.players ?? {} });
+      out.push(<rect key="cam" x={cam.x} y={cam.y} width={cam.w} height={cam.h} fill="none" stroke={COLORS.flood} strokeWidth={0.35} strokeDasharray="2 1" data-pst-camera="" />);
+      out.push(
+        <text key="camt" x={cam.x + 0.8} y={cam.y + 2.4} fontSize={2} fill={COLORS.flood} fontWeight={700}>
+          Phone
+        </text>,
+      );
+    }
+    const spot = spotlightAt(cues, time);
+    if (spot) {
+      const holes =
+        "zone" in spot.on
+          ? [shape(spot.on.zone)].filter((x): x is Shape => !!x)
+          : spot.on.players.flatMap((id) => (positions[id] ? [{ kind: "circle" as const, c: { x: positions[id]!.x, y: positions[id]!.y }, rM: 4 }] : []));
+      out.push(
+        <g key="spot" opacity={spot.alpha} data-pst-spotlight="">
+          <defs>
+            <mask id="pst-spot-mask" maskUnits="userSpaceOnUse" x={-20} y={-20} width={120} height={150}>
+              <rect x={-20} y={-20} width={120} height={150} fill="#fff" />
+              {holes.map((h, i) => (
+                <g key={i}>{shapeToSvg(h, { fill: "#000" })}</g>
+              ))}
+            </mask>
+          </defs>
+          <rect x={-20} y={-20} width={120} height={150} fill={COLORS.navy} mask="url(#pst-spot-mask)" />
+        </g>,
+      );
+    }
+    for (const [i, r] of revealsAt(cues, time).entries()) {
+      const sh = shape(r.zone);
+      if (sh) out.push(<g key={`rv${i}`} opacity={r.alpha}>{shapeToSvg(sh, { fill: COLORS.flood, fillOpacity: 0.16, stroke: COLORS.flood, strokeWidth: 0.25, strokeDasharray: "1.2 0.6" })}</g>);
+    }
+    for (const id of pulsingAt(cues, time)) {
+      const p = positions[id];
+      if (p) out.push(<circle key={`pl${id}`} cx={p.x * 0.68} cy={(100 - p.y) * 1.05} r={(1.1 + 1.1) * tokenScale} fill="none" stroke={COLORS.flood} strokeWidth={0.4} />);
+    }
+    const cap = captionAt(cues, time);
+    if (cap) {
+      const f = lesson.scene.camera.focus;
+      out.push(
+        <text key="cap" x={((f.x0 + f.x1) / 2) * 0.68} y={(100 - f.y1) * 1.05 + 4} fontSize={2.6} fontWeight={900} textAnchor="middle" fill={COLORS.flood} stroke={COLORS.navy} strokeWidth={0.4} paintOrder="stroke">
+          {cap.ka || cap.en}
+        </text>,
+      );
+    }
+  }
+  if (mode === "task") {
+    // Areas the hints will show, labelled with their level.
+    (lesson.hints ?? []).forEach((h, i) => {
+      const zones = [...(h.spotlight && "zone" in h.spotlight ? [h.spotlight.zone] : []), ...(h.reveal ?? [])];
+      for (const [j, z] of zones.entries()) {
+        const sh = shape(z);
+        if (!sh) continue;
+        out.push(<g key={`h${i}-${j}`} pointerEvents="none">{shapeToSvg(sh, { fill: "none", stroke: "#fff", strokeOpacity: 0.7, strokeWidth: 0.2, strokeDasharray: "0.5 0.5" })}</g>);
+        if (sh.kind === "rect")
+          out.push(
+            <text key={`ht${i}-${j}`} x={sh.x0 * 0.68 + 0.5} y={(100 - sh.y1) * 1.05 + 2} fontSize={1.1} fill="#fff" opacity={0.8}>
+              Hint {i + 1}
+            </text>,
+          );
+      }
+    });
+  }
+  if (tool?.kind === "rect") out.push(<text key="draw" x={1} y={-1.5} fontSize={2} fill={COLORS.flood}>Drag on the pitch to draw the area</text>);
+  return <g pointerEvents="none">{out}</g>;
+}

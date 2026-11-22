@@ -6,7 +6,7 @@ import { validateLesson, type Lesson } from "@pss/schema";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const raw = (name: string) => JSON.parse(readFileSync(`${root}fixtures/${name}.lesson.json`, "utf8"));
-const FIXTURES = ["half-turn", "passing-triangle", "cut-back", "curved-run", "third-man"];
+const FIXTURES = ["half-turn", "passing-triangle", "cut-back", "curved-run", "third-man", "story-run-behind", "through-ball", "pull-the-cb", "two-v-one", "escape-the-press", "open-the-half-space"];
 const checks = (r: Report, sev: "errors" | "warnings" = "errors"): CheckId[] => r[sev].map((i) => i.check);
 
 describe("M2 gate: every fixture passes the checker", () => {

@@ -244,3 +244,32 @@ describe("touchable players", () => {
     expect(l.solution.moves?.h8).toBeUndefined();
   });
 });
+
+describe("run points are plain {x, y} (recorder bug fixed in M4.9)", () => {
+  it("a recorded curved run does not carry the player's facing", async () => {
+    const { Recorder, strokesToBlocks } = await import("@pss/studio");
+    let t = 0;
+    const rec = new Recorder(() => t);
+    rec.start();
+    rec.down("h8", { x: 50, y: 50, facing: 30 } as unknown as { x: number; y: number });
+    for (let i = 1; i <= 30; i++) {
+      t = i * 20;
+      rec.move({ x: 50 + i * 0.4, y: 50 + Math.sin(i / 5) * 6 });
+    }
+    rec.up({ x: 62, y: 52 });
+    const blocks = strokesToBlocks(rec.samples);
+    const step = blocks[0]!.step as { kind: string; path?: Record<string, unknown>[] };
+    expect(step.kind).toBe("run_path");
+    for (const p of step.path!) expect(Object.keys(p).sort()).toEqual(["x", "y"]);
+  });
+  it("opening a lesson saved with the bug repairs it", async () => {
+    const { blankLesson, cleanPoints } = await import("@pss/studio");
+    const l = blankLesson("bug-test") as unknown as Record<string, unknown>;
+    (l as { intro: unknown }).intro = { mode: "parallel", steps: [{ kind: "run_path", who: "h8", path: [{ x: 60, y: 58, facing: 180 }, { x: 62, y: 64 }], ms: 1000 }] };
+    const { doc, fixed } = cleanPoints(l);
+    expect(fixed).toBe(1);
+    const run = (doc as { intro: { steps: { path: Record<string, unknown>[] }[] } }).intro.steps[0]!;
+    expect(Object.keys(run.path[0]!).sort()).toEqual(["x", "y"]);
+    expect((doc as { scene: { players: { facing: number }[] } }).scene.players[0]!.facing).toBeTypeOf("number");
+  });
+});

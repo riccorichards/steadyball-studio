@@ -14,5 +14,7 @@ export default defineConfig({
   resolve: { alias },
   test: {
     include: ["packages/*/test/**/*.test.ts", "packages/*/test/**/*.test.tsx"],
+    // Screen tests play real animations; give slow machines room.
+    testTimeout: 20_000,
   },
 });

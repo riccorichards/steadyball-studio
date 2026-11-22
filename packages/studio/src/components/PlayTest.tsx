@@ -13,12 +13,19 @@ const PHONES = [
 
 /** Play-test: the real player in two phone frames, with live layout checks. */
 export function PlayTest() {
-  const lesson = useStudio((s) => s.lesson);
+  const doc = useStudio((s) => s.doc);
+  const view = useStudio((s) => s.lesson);
+  const stage = useStudio((s) => s.stage);
+  const stages = 1 + (doc.stages?.length ?? 0);
+  const [onlyStage, setOnlyStage] = useState(false);
+  const [mistakes, setMistakes] = useState(0);
+  // The whole story by default; or just the stage being edited.
+  const lesson = onlyStage && stages > 1 ? view : doc;
   const { adapters } = useEnv();
   const [lang, setLang] = useState("ka");
   const [run, setRun] = useState(0);
   const [attempts, setAttempts] = useState<AttemptEvent[]>([]);
-  const valid = useMemo(() => validateLesson(lesson).ok, [lesson]);
+  const valid = useMemo(() => validateLesson(doc).ok, [doc]);
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.8);
   useEffect(() => {
@@ -42,11 +49,27 @@ export function PlayTest() {
         <button type="button" className="pst-btn sm" onClick={() => setRun((r) => r + 1)}>
           Restart
         </button>
+        {stages > 1 && (
+          <label className="small" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <input type="checkbox" checked={onlyStage} onChange={(e) => setOnlyStage(e.target.checked)} />
+            Only stage {stage + 1}
+          </label>
+        )}
+        <label className="small" style={{ display: "flex", gap: 6, alignItems: "center" }} title="See the hints as if the child had already made mistakes">
+          Start after
+          <select value={mistakes} onChange={(e) => setMistakes(Number(e.target.value))} data-pst="preview-mistakes">
+            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n} value={n}>
+                {n} mistake{n === 1 ? "" : "s"}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <div className="pst-phones" data-pst="phones">
         {PHONES.map((p) => (
           <div key={p.label} style={{ width: p.w * scale, height: p.h * scale + 30 }}>
-            <PhoneFrame lesson={lesson} phone={p} scale={scale} lang={lang} run={run} onAttempt={(e) => setAttempts((a) => [e, ...a].slice(0, 12))} {...(soundUrl ? { soundUrl } : {})} />
+            <PhoneFrame lesson={lesson} phone={p} scale={scale} lang={lang} run={run} mistakes={mistakes} onAttempt={(e) => setAttempts((a) => [e, ...a].slice(0, 12))} {...(soundUrl ? { soundUrl } : {})} />
           </div>
         ))}
       </div>
@@ -55,17 +78,19 @@ export function PlayTest() {
   );
 }
 
-function PhoneFrame({ lesson, phone, scale, lang, run, onAttempt, soundUrl }: { lesson: Lesson; phone: { w: number; h: number; label: string }; scale: number; lang: string; run: number; onAttempt: (e: AttemptEvent) => void; soundUrl?: (k: string) => string | undefined }) {
+function PhoneFrame({ lesson, phone, scale, lang, run, mistakes, onAttempt, soundUrl }: { lesson: Lesson; phone: { w: number; h: number; label: string }; scale: number; lang: string; run: number; mistakes: number; onAttempt: (e: AttemptEvent) => void; soundUrl?: (k: string) => string | undefined }) {
   const ref = useRef<HTMLDivElement>(null);
   const [issues, setIssues] = useState<RenderIssue[] | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const relevant = [...new Set([...lesson.interaction.who, ...("holder" in lesson.scene.ball ? [lesson.scene.ball.holder] : [])])];
+    // Every stage's players matter (the check runs on whichever stage is showing).
+    const touchable = [...new Set([lesson.interaction, ...(lesson.stages ?? []).map((s) => s.interaction)].flatMap((i) => i.who))];
+    const relevant = [...new Set([...touchable, ...("holder" in lesson.scene.ball ? [lesson.scene.ball.holder] : [])])];
     const run = () => {
       const p = el.querySelector("[data-pss=player]");
       const ph = p?.getAttribute("data-phase");
-      if (p && (ph === "task" || ph === "result")) setTimeout(() => setIssues(checkRender(p, { relevant, touchable: lesson.interaction.who })), 450);
+      if (p && (ph === "task" || ph === "result")) setTimeout(() => setIssues(checkRender(p, { relevant, touchable })), 450);
     };
     const mo = new MutationObserver(run);
     mo.observe(el, { subtree: true, attributes: true, attributeFilter: ["data-phase"] });
@@ -75,7 +100,7 @@ function PhoneFrame({ lesson, phone, scale, lang, run, onAttempt, soundUrl }: { 
   return (
     <div>
       <div className="pst-phone" style={{ width: phone.w, height: phone.h, transform: `scale(${scale})`, transformOrigin: "top left" }} ref={ref}>
-        <LessonPlayer key={`${run}-${JSON.stringify(lesson).length}`} lesson={lesson} lang={lang} onAttempt={onAttempt} {...(soundUrl ? { assets: { soundUrl } } : {})} />
+        <LessonPlayer key={`${run}-${mistakes}-${JSON.stringify(lesson).length}`} lesson={lesson} lang={lang} onAttempt={onAttempt} previewWrong={mistakes} {...(soundUrl ? { assets: { soundUrl } } : {})} />
       </div>
       <p className="pst-phone-cap" style={{ marginTop: phone.h * (scale - 1) + 14 }}>
         {phone.label} {phone.w}×{phone.h}:{" "}
@@ -91,7 +116,8 @@ function PlayLog({ attempts }: { attempts: AttemptEvent[] }) {
     <div className="pst-hud">
       {attempts.slice(0, 4).map((a, i) => (
         <span key={i} className={a.result === "wrong" ? "badc" : "good"}>
-          Try {a.attempt}: {a.result}
+          {a.stage > 1 ? `Stage ${a.stage} · ` : ""}Try {a.attempt}: {a.result}
+          {a.hintLevel ? ` · hint ${a.hintLevel}` : ""}
           {a.failKey ? ` (${a.failKey})` : ""}
         </span>
       ))}
@@ -158,5 +184,12 @@ function describe(a: ReturnType<typeof randomChild>[number]["answer"]): string {
       return `option ${a.pick}`;
     case "tap_target":
       return typeof a.pick === "string" ? a.pick : `(${a.pick.x.toFixed(0)}, ${a.pick.y.toFixed(0)})`;
+    case "pass_space":
+      return `pass to (${a.to.x.toFixed(0)}, ${a.to.y.toFixed(0)})`;
+    case "dribble": {
+      const end = a.path[a.path.length - 1]!;
+      const r = a.release === undefined ? "" : typeof a.release === "string" ? `, pass to ${a.release}` : `, pass to (${a.release.x.toFixed(0)}, ${a.release.y.toFixed(0)})`;
+      return `carry to (${end.x.toFixed(0)}, ${end.y.toFixed(0)})${r}`;
+    }
   }
 }

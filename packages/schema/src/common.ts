@@ -41,6 +41,8 @@ export const LocalizedSchema = z.record(z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$
 export const LevelSchema = z.enum(["recognize", "decide", "execute", "defend", "game-speed"]);
 export const AgeBandSchema = z.enum(["9-10", "11-13"]);
 export const PositionSchema = z.enum(["GK", "DEF", "MID", "ATT"]);
+/** How much the screen helps (D20): full = guided practice, some = challenge, none = puzzle. */
+export const AssistSchema = z.enum(["full", "some", "none"]);
 export const LessonStatusSchema = z.enum(["draft", "review", "approved", "archived"]);
 
 export type P = z.infer<typeof PSchema>;
@@ -52,3 +54,4 @@ export type Localized = z.infer<typeof LocalizedSchema>;
 export type Level = z.infer<typeof LevelSchema>;
 export type AgeBand = z.infer<typeof AgeBandSchema>;
 export type LessonStatus = z.infer<typeof LessonStatusSchema>;
+export type Assist = z.infer<typeof AssistSchema>;

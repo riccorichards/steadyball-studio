@@ -1,7 +1,7 @@
 import { isKnownLandmark, STATIC_LANDMARKS } from "@pss/geometry";
 import type { z } from "zod";
 import type { LandmarkRef, PointOrRef, Zone } from "./common";
-import { LessonSchema, type Interaction, type Lesson, type Scene, type Solution } from "./lesson";
+import { LessonSchema, type Hint, type Interaction, type Lesson, type Scene, type Solution } from "./lesson";
 import { migrate } from "./migrate";
 import type { Rule } from "./rules";
 import type { Script, Step } from "./script";
@@ -38,6 +38,8 @@ class RefChecker {
     private readonly scene: Scene,
     private readonly interaction: Interaction,
     private readonly rules: readonly Rule[],
+    /** Path prefix for a later stage, e.g. ["stages", 0]. */
+    private readonly prefix: (string | number)[] = [],
   ) {
     this.ids = new Map();
     scene.players.forEach((p, i) => {
@@ -48,7 +50,8 @@ class RefChecker {
   }
 
   add(code: IssueCode, path: (string | number)[], message: string) {
-    this.issues.push({ code, path, message });
+    const full = path[0] === "scene" && this.prefix.length ? path : [...this.prefix, ...path];
+    this.issues.push({ code, path: full, message });
   }
 
   player(id: string, path: (string | number)[]) {
@@ -92,7 +95,8 @@ class RefChecker {
       const bp = ["scene", "players", i, "behaviour"];
       if (!b) return;
       if (p.team !== "away" && b.kind !== "static") this.add("policy", bp, "Behaviours are for opponents (away) only");
-      if (b.kind === "follow" || b.kind === "press") this.player(b.target, [...bp, "target"]);
+      if (b.kind === "follow" || b.kind === "press" || b.kind === "engage") this.player(b.target, [...bp, "target"]);
+      if (b.kind === "engage" && b.mark) this.player(b.mark, [...bp, "mark"]);
       if (b.kind === "holdLine") b.withIds.forEach((id, k) => this.player(id, [...bp, "withIds", k]));
       if (b.kind === "cover") this.zone(b.zone, [...bp, "zone"]);
     });
@@ -112,6 +116,18 @@ class RefChecker {
     if (it.bounds && "landmark" in it.bounds) this.landmark(it.bounds.landmark, [...ip, "bounds", "landmark"]);
     const needWho = it.type === "drag" || it.type === "path";
     if (needWho && it.who.length === 0) this.add("shape", [...ip, "who"], `${it.type} needs at least one touchable player`);
+    if (it.type === "dribble" && it.who.length !== 1) this.add("shape", [...ip, "who"], "dribble needs exactly one player: the ball carrier");
+    if (it.dribble && it.type !== "dribble") this.add("shape", [...ip, "dribble"], "dribble settings are only used by dribble");
+    if (it.type === "dribble") {
+      const rel = it.dribble?.release ?? "none";
+      const to = it.dribble?.to ?? [];
+      if (rel === "player" && to.length === 0) this.add("shape", [...ip, "dribble", "to"], "release player needs the teammates the child may pass to");
+      if (rel !== "player" && to.length) this.add("shape", [...ip, "dribble", "to"], "dribble.to is only used when release is player");
+      to.forEach((id, i) => {
+        this.player(id, [...ip, "dribble", "to", i]);
+        if (it.who.includes(id)) this.add("shape", [...ip, "dribble", "to", i], "The carrier cannot pass to himself");
+      });
+    }
     if (it.type === "path" && it.who.length > 1) this.add("shape", [...ip, "who"], "path draws one run: exactly one player");
     if (it.type === "pass_sequence" && it.who.length < 2) this.add("shape", [...ip, "who"], "pass_sequence needs at least two players");
     if (it.type === "choose") {
@@ -126,6 +142,10 @@ class RefChecker {
       this.add("shape", [...ip, "options"], "options are only used by choose");
     }
     if (it.path && it.type !== "path") this.add("shape", [...ip, "path"], "path settings are only used by path");
+    if (it.type === "pass_space" && it.who.length === 0) this.add("shape", [...ip, "who"], "pass_space needs at least one player who can receive");
+    if (it.pass && it.type !== "pass_space") this.add("shape", [...ip, "pass"], "pass settings are only used by pass_space");
+    if (it.maxMoves !== undefined && it.type !== "drag") this.add("shape", [...ip, "maxMoves"], "maxMoves is only used by drag");
+    if (it.maxMoves !== undefined && it.maxMoves > it.who.length && it.who.length) this.add("shape", [...ip, "maxMoves"], "maxMoves is more than the players the child can move");
   }
 
   rulesPart() {
@@ -178,8 +198,40 @@ class RefChecker {
           break;
         }
         case "onside_at_pass":
+          if (type !== "path" && type !== "pass_space") this.add("policy", ["rules", i, "type"], "onside_at_pass needs a path or pass_space interaction");
+          break;
         case "path_clear":
           if (type !== "path") this.add("policy", ["rules", i, "type"], `${r.type} needs a path interaction`);
+          break;
+        case "keeps_ball":
+          if (type !== "dribble") this.add("policy", ["rules", i, "type"], "keeps_ball needs a dribble interaction");
+          break;
+        case "lead_pass":
+          if (type !== "pass_space" && type !== "dribble") this.add("policy", ["rules", i, "type"], "lead_pass needs a pass_space or dribble interaction");
+          if (r.params.minM !== undefined && r.params.maxM !== undefined && r.params.minM > r.params.maxM) this.add("shape", p, "minM is more than maxM");
+          break;
+        case "commits":
+          if (type !== "dribble") this.add("policy", ["rules", i, "type"], "commits needs a dribble interaction");
+          break;
+        case "pass_clear":
+          if (type !== "pass_space" && type !== "dribble") this.add("policy", ["rules", i, "type"], "pass_clear needs a pass_space or dribble interaction");
+          break;
+        case "reaches_first":
+          if (type !== "pass_space") this.add("policy", ["rules", i, "type"], `${r.type} needs a pass_space interaction`);
+          break;
+        case "count_in_zone":
+          this.zone(r.params.zone, [...p, "zone"]);
+          if (r.params.min === undefined && r.params.max === undefined) this.add("shape", p, "count_in_zone needs min, max or both");
+          if (r.params.min !== undefined && r.params.max !== undefined && r.params.min > r.params.max) this.add("shape", p, "min is more than max");
+          break;
+        case "gap_width":
+          this.player(r.params.a, [...p, "a"]);
+          this.player(r.params.b, [...p, "b"]);
+          break;
+        case "breaks_line":
+          r.params.line.forEach((id, k) => this.player(id, [...p, "line", k]));
+          if (r.params.to) this.player(r.params.to, [...p, "to"]);
+          else if (type !== "pass_space" && type !== "dribble") this.add("shape", [...p, "to"], "breaks_line needs `to` unless the task is pass_space or dribble");
           break;
         default:
           break;
@@ -213,9 +265,36 @@ class RefChecker {
       case "group":
         this.script(st.script, [...path, "script"]);
         break;
+      case "camera":
+        if ("follow" in st.to) this.player(st.to.follow, [...path, "to", "follow"]);
+        break;
+      case "spotlight":
+        if (st.on && "zone" in st.on) this.zone(st.on.zone, [...path, "on", "zone"]);
+        if (st.on && "players" in st.on) st.on.players.forEach((id, k) => this.player(id, [...path, "on", "players", k]));
+        break;
+      case "pulse":
+        st.who.forEach((id, k) => this.player(id, [...path, "who", k]));
+        break;
+      case "reveal":
+        this.zone(st.zone, [...path, "zone"]);
+        break;
       default:
         break;
     }
+  }
+
+  hints(hints: readonly Hint[] | undefined, path: (string | number)[]) {
+    let last = 0;
+    hints?.forEach((h, i) => {
+      const p = [...path, i];
+      if (h.afterWrong <= last) this.add("shape", [...p, "afterWrong"], "Each hint level needs more wrong tries than the one before");
+      last = h.afterWrong;
+      h.reveal?.forEach((z, k) => this.zone(z, [...p, "reveal", k]));
+      h.pulse?.forEach((id, k) => this.player(id, [...p, "pulse", k]));
+      if (h.spotlight && "zone" in h.spotlight) this.zone(h.spotlight.zone, [...p, "spotlight", "zone"]);
+      if (h.spotlight && "players" in h.spotlight) h.spotlight.players.forEach((id, k) => this.player(id, [...p, "spotlight", "players", k]));
+      if (!h.text && !h.showZones && !h.reveal?.length && !h.pulse?.length && !h.spotlight && !h.ghost) this.add("shape", p, "This hint shows nothing");
+    });
   }
 
   solution(sol: Solution, path: (string | number)[] = ["solution"]) {
@@ -225,7 +304,7 @@ class RefChecker {
       this.player(id, [...path, "moves", id]);
       if (this.ids.has(id) && !touchable.has(id)) this.add("reference", [...path, "moves", id], `"${id}" is not touchable in this challenge`);
       if (it.type === "drag" && !mv.at) this.add("shape", [...path, "moves", id, "at"], "drag solutions need an end position");
-      if (it.type === "path" && !mv.path) this.add("shape", [...path, "moves", id, "path"], "path solutions need a path");
+      if ((it.type === "path" || it.type === "dribble") && !mv.path) this.add("shape", [...path, "moves", id, "path"], `${it.type} solutions need a path`);
     }
     sol.sequence?.forEach((id, k) => this.player(id, [...path, "sequence", k]));
     const has = {
@@ -234,15 +313,27 @@ class RefChecker {
       pass_sequence: !!sol.sequence,
       choose: sol.pick !== undefined,
       tap_target: sol.pick !== undefined,
+      pass_space: sol.passTo !== undefined,
+      dribble: Object.keys(sol.moves ?? {}).length > 0,
     } as const;
     if (!has[it.type]) {
-      const what = { drag: "moves", path: "moves with a path", pass_sequence: "sequence", choose: "pick", tap_target: "pick" }[it.type];
+      const what = { drag: "moves", path: "moves with a path", pass_sequence: "sequence", choose: "pick", tap_target: "pick", pass_space: "passTo", dribble: "moves with the carry path" }[it.type];
       this.add("shape", path, `A ${it.type} challenge needs a solution with ${what}`);
     }
     if (it.type === "choose" && typeof sol.pick === "string" && !it.options?.some((o) => o.id === sol.pick)) {
       this.add("reference", [...path, "pick"], `"${sol.pick}" is not an option`);
     }
     if (it.type === "tap_target" && typeof sol.pick === "string") this.target(sol.pick, [...path, "pick"]);
+    if (it.maxMoves !== undefined && Object.keys(sol.moves ?? {}).length > it.maxMoves) {
+      this.add("shape", [...path, "moves"], `The solution moves ${Object.keys(sol.moves ?? {}).length} players but maxMoves is ${it.maxMoves}`);
+    }
+    if (it.type === "dribble") {
+      const rel = it.dribble?.release ?? "none";
+      const r = sol.release;
+      if (rel === "none" && r !== undefined) this.add("shape", [...path, "release"], "This dribble keeps the ball: no release");
+      if (rel === "player" && (typeof r !== "string" || !(it.dribble?.to ?? []).includes(r))) this.add("shape", [...path, "release"], "release must be one of dribble.to");
+      if (rel === "space" && !isP(r)) this.add("shape", [...path, "release"], "release must be a point {x, y} (the pass into space)");
+    } else if (sol.release !== undefined) this.add("shape", [...path, "release"], "release is only used by dribble");
     if (it.type === "tap_target" && sol.pick !== undefined && !isP(sol.pick) && typeof sol.pick !== "string") {
       this.add("shape", [...path, "pick"], "pick must be a player id or a point");
     }
@@ -255,21 +346,11 @@ class RefChecker {
   }
 }
 
-/** Full lesson validation: version, schema, then cross-references. */
-export function validateLesson(raw: unknown): ValidationResult<Lesson> {
-  const m = migrate(raw);
-  if (!m.ok) return { ok: false, issues: [{ code: "version", path: ["schemaVersion"], message: m.message }] };
-  const parsed = LessonSchema.safeParse(m.doc);
-  if (!parsed.success) return { ok: false, issues: zodIssues(parsed.error) };
-  const lesson = parsed.data;
-
-  const c = new RefChecker(lesson.scene, lesson.interaction, lesson.rules);
-  c.scenePart();
-  c.interactionPart();
-  c.rulesPart();
-  c.script(lesson.intro, ["intro"]);
-  c.script(lesson.outcomes.success, ["outcomes", "success"]);
-  const fail = lesson.outcomes.fail;
+/** Checks shared by stage 1 (the lesson itself) and every later stage. */
+function stageChecks(c: RefChecker, st: Pick<Lesson, "intro" | "outcomes" | "solution"> & { text: { fail: Record<string, unknown> } }) {
+  c.script(st.intro, ["intro"]);
+  c.script(st.outcomes.success, ["outcomes", "success"]);
+  const fail = st.outcomes.fail;
   if ("mode" in fail && "steps" in fail && Array.isArray(fail.steps)) {
     c.script(fail as Script, ["outcomes", "fail"]);
   } else {
@@ -284,13 +365,44 @@ export function validateLesson(raw: unknown): ValidationResult<Lesson> {
       }
     }
   }
-  c.solution(lesson.solution);
-  c.textFailKeys(lesson.text.fail, ["text", "fail"]);
+  c.solution(st.solution);
+  c.textFailKeys(st.text.fail, ["text", "fail"]);
+
+}
+
+/** Full lesson validation: version, schema, then cross-references. */
+export function validateLesson(raw: unknown): ValidationResult<Lesson> {
+  const m = migrate(raw);
+  if (!m.ok) return { ok: false, issues: [{ code: "version", path: ["schemaVersion"], message: m.message }] };
+  const parsed = LessonSchema.safeParse(m.doc);
+  if (!parsed.success) return { ok: false, issues: zodIssues(parsed.error) };
+  const lesson = parsed.data;
+
+  const c = new RefChecker(lesson.scene, lesson.interaction, lesson.rules);
+  c.scenePart();
+  c.interactionPart();
+  c.rulesPart();
+  stageChecks(c, lesson);
+  c.hints(lesson.hints, ["hints"]);
+  if (lesson.finale) c.script(lesson.finale, ["finale"]);
   if (lesson.rewards.speedBonus && lesson.meta.level !== "recognize") {
     c.add("policy", ["rewards", "speedBonus"], "Speed bonus is for recognize lessons only");
   }
+  const issues = [...c.issues];
+  const stageIds = new Set<string>();
+  lesson.stages?.forEach((st, k) => {
+    if (stageIds.has(st.id)) issues.push({ code: "reference", path: ["stages", k, "id"], message: `Duplicate stage id "${st.id}"` });
+    stageIds.add(st.id);
+    const sc = new RefChecker(lesson.scene, st.interaction, st.rules, ["stages", k]);
+    sc.interactionPart();
+    sc.rulesPart();
+    stageChecks(sc, st);
+    sc.hints(st.hints, ["hints"]);
+    st.overlays?.forEach((o, i) => sc.landmark(o.landmark, ["overlays", i, "landmark"]));
+    issues.push(...sc.issues);
+  });
 
-  return c.issues.length ? { ok: false, issues: c.issues } : { ok: true, value: lesson, issues: [] };
+  return issues.length ? { ok: false, issues } : { ok: true, value: lesson, issues: [] };
 }
 
 export function validateTemplate(raw: unknown): ValidationResult<Template> {

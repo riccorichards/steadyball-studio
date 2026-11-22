@@ -404,7 +404,9 @@
             "path",
             "pass_sequence",
             "choose",
-            "tap_target"
+            "tap_target",
+            "pass_space",
+            "dribble"
           ]
         },
         "who": {
@@ -719,7 +721,15 @@
               "max_distance",
               "out_of_shadow",
               "in_shadow",
-              "picks"
+              "picks",
+              "reaches_first",
+              "pass_clear",
+              "count_in_zone",
+              "gap_width",
+              "breaks_line",
+              "keeps_ball",
+              "commits",
+              "lead_pass"
             ]
           },
           "failKey": {

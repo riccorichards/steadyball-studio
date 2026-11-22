@@ -67,6 +67,12 @@ export function randomChild(lesson: Lesson, n = 20, seed = 1, spreadM = 6): Arra
         answer = { type: "tap_target", pick: ids[Math.floor(rnd() * ids.length)]! };
         break;
       }
+      case "pass_space":
+        answer = { type: "pass_space", to: nearby(sol.to, rnd, spreadM) };
+        break;
+      case "dribble":
+        answer = { ...sol, path: sol.path.map((p) => nearby(p, rnd, spreadM / 2)) };
+        break;
     }
     out.push({ answer, verdict: judge(lesson, answer, freeze) });
   }

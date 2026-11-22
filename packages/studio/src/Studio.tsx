@@ -58,10 +58,10 @@ function Shell({ className }: { className?: string | undefined }) {
     setSaving(true);
     try {
       const author = adapters.currentAuthor?.();
-      const lesson = store.getState().lesson;
+      const lesson = store.getState().doc;
       const toSave = author && !lesson.meta.author ? { ...lesson, meta: { ...lesson.meta, author } } : lesson;
       const r = await adapters.storage.save(toSave);
-      if (store.getState().lesson === lesson) store.getState().markSaved(r.version);
+      if (store.getState().doc === lesson) store.getState().markSaved(r.version);
     } catch {
       /* the status keeps showing unsaved changes */
     } finally {

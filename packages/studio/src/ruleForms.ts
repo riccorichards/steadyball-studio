@@ -10,7 +10,13 @@ export type FieldKind =
   | "number"
   | "order"
   | "orders"
-  | "correct";
+  | "correct"
+  /** home / away. */
+  | "team"
+  /** Several players (ticked). */
+  | "players"
+  /** A player, or nobody (the field is left out). */
+  | "optPlayer";
 
 export interface FieldSpec {
   key: string;
@@ -35,7 +41,7 @@ export interface RuleSpec {
   fields: FieldSpec[];
 }
 
-const POS: InteractionType[] = ["drag", "path"];
+const POS: InteractionType[] = ["drag", "path", "dribble"];
 
 export const RULE_SPECS: RuleSpec[] = [
   {
@@ -168,6 +174,92 @@ export const RULE_SPECS: RuleSpec[] = [
     ],
   },
   {
+    type: "reaches_first",
+    label: "Gets to the ball first",
+    description: "Pass into space: this player wins the race to the ball, ahead of every opponent.",
+    defaultFailKey: "race",
+    works: ["pass_space"],
+    fields: [
+      { key: "who", label: "Receiver", kind: "player", team: "home" },
+      { key: "marginM", label: "Ahead by", kind: "number", optional: true, defaultValue: RULE_DEFAULTS.reaches_first.marginM, unit: "m" },
+    ],
+  },
+  {
+    type: "pass_clear",
+    label: "Pass is not cut out",
+    description: "Pass into space: no opponent can get to the ball on its way.",
+    defaultFailKey: "cut",
+    works: ["pass_space", "dribble"],
+    fields: [{ key: "clearanceM", label: "Safe by", kind: "number", optional: true, defaultValue: RULE_DEFAULTS.pass_clear.clearanceM, unit: "m" }],
+  },
+  {
+    type: "breaks_line",
+    label: "Pass breaks a line",
+    description: "The pass goes beyond the line these defenders make.",
+    defaultFailKey: "line",
+    works: ["drag", "path", "pass_space", "dribble"],
+    fields: [
+      { key: "line", label: "Defenders in the line", kind: "players", team: "away" },
+      { key: "to", label: "Receiver", kind: "optPlayer", team: "home", help: "Leave empty for a pass into space" },
+    ],
+  },
+  {
+    type: "gap_width",
+    label: "A gap opens",
+    description: "Two players (usually defenders) end at least this far apart.",
+    defaultFailKey: "gap",
+    works: POS,
+    fields: [
+      { key: "a", label: "Player", kind: "player", team: "away" },
+      { key: "b", label: "Player", kind: "player", team: "away" },
+      { key: "m", label: "At least", kind: "number", defaultValue: 12, unit: "m" },
+    ],
+  },
+  {
+    type: "count_in_zone",
+    label: "Numbers in an area",
+    description: "At least / at most this many players of a team in the area (an overload).",
+    defaultFailKey: "numbers",
+    works: ["drag", "path", "pass_space", "dribble"],
+    fields: [
+      { key: "zone", label: "Area", kind: "zone" },
+      { key: "team", label: "Team", kind: "team" },
+      { key: "min", label: "At least", kind: "number", optional: true },
+      { key: "max", label: "At most", kind: "number", optional: true },
+    ],
+  },
+  {
+    type: "lead_pass",
+    label: "Pass in front of him",
+    description: "The pass goes into the space in front of the receiver (towards goal), not to his feet.",
+    defaultFailKey: "feet",
+    works: ["pass_space", "dribble"],
+    fields: [
+      { key: "who", label: "Receiver", kind: "player", team: "home" },
+      { key: "minM", label: "At least", kind: "number", optional: true, defaultValue: RULE_DEFAULTS.lead_pass.minM, unit: "m" },
+      { key: "maxM", label: "At most", kind: "number", optional: true, defaultValue: RULE_DEFAULTS.lead_pass.maxM, unit: "m" },
+    ],
+  },
+  {
+    type: "keeps_ball",
+    label: "Keeps the ball",
+    description: "Dribble: nobody tackles the ball carrier during the carry.",
+    defaultFailKey: "tackled",
+    works: ["dribble"],
+    fields: [{ key: "marginM", label: "Safe by", kind: "number", optional: true, defaultValue: RULE_DEFAULTS.keeps_ball.marginM, unit: "m" }],
+  },
+  {
+    type: "commits",
+    label: "Draws the defender",
+    description: "Dribble: when the ball is released, this defender has come to the carrier (he is committed).",
+    defaultFailKey: "early",
+    works: ["dribble"],
+    fields: [
+      { key: "who", label: "Defender", kind: "player", team: "away" },
+      { key: "m", label: "Within", kind: "number", optional: true, defaultValue: RULE_DEFAULTS.commits.m, unit: "m" },
+    ],
+  },
+  {
     type: "picks",
     label: "Picks the right answer",
     description: "The child taps the right spot or player.",
@@ -225,6 +317,30 @@ export function defaultRule(type: Rule["type"], lesson: Lesson): Rule {
     case "picks": {
       const correct = lesson.interaction.options?.[0]?.id ?? (typeof lesson.solution.pick === "string" ? lesson.solution.pick : child);
       return { type, failKey, params: { correct } };
+    }
+    case "reaches_first":
+      return { type, failKey, params: { who: child } };
+    case "pass_clear":
+      return { type, failKey, params: {} };
+    case "breaks_line": {
+      const away = players.filter((p) => p.team === "away" && !p.isGK).map((p) => p.id);
+      const line = away.length >= 2 ? away.slice(0, 2) : [firstAway, firstAway];
+      return lesson.interaction.type === "pass_space" || lesson.interaction.type === "dribble" ? { type, failKey, params: { line } } : { type, failKey, params: { line, to: child } };
+    }
+    case "gap_width": {
+      const away = players.filter((p) => p.team === "away" && !p.isGK).map((p) => p.id);
+      return { type, failKey, params: { a: away[0] ?? firstAway, b: away[1] ?? firstAway, m: 12 } };
+    }
+    case "count_in_zone":
+      return { type, failKey, params: { zone, team: "home", min: 3 } };
+    case "keeps_ball":
+      return { type, failKey, params: {} };
+    case "lead_pass":
+      return { type, failKey, params: { who: lesson.interaction.type === "pass_space" ? (lesson.interaction.who[0] ?? child) : (typeof lesson.solution.release === "string" ? lesson.solution.release : child) } };
+    case "commits": {
+      const carrier = lesson.interaction.who[0];
+      const engager = players.find((p) => p.team === "away" && p.behaviour && "target" in p.behaviour && p.behaviour.target === carrier)?.id;
+      return { type, failKey, params: { who: engager ?? firstAway } };
     }
   }
 }

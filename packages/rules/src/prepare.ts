@@ -1,5 +1,6 @@
 import {
   cameraPxPerM,
+  dist,
   GRACE_FLOOR_PX,
   inShape,
   MIN_PLAYER_GAP_M,
@@ -10,7 +11,7 @@ import {
   type Shape,
 } from "@pss/geometry";
 import type { Answer, Lesson } from "@pss/schema";
-import { cloneState, freezeState, pathEnd, resolvePoint, snapshot, type SimState } from "@pss/sim";
+import { carryOut, cloneState, freezeState, passRace, pathEnd, reactedState, resolvePoint, snapshot, type CarryOutcome, type PassRace, type SimState } from "@pss/sim";
 
 export const MIN_GRACE_M = 1.0;
 export const DEFAULT_FACING_GRACE_DEG = 15;
@@ -26,6 +27,12 @@ export interface JudgeContext {
   answer: Answer;
   /** Smoothed run, for path answers. */
   path?: P[];
+  /** The race for the ball, for pass_space answers and dribble releases (null: no ball carrier). */
+  race?: PassRace | null;
+  /** The carry, for dribble answers (D21). */
+  carry?: CarryOutcome;
+  /** Where the dribble's release goes (a teammate's position or a spot), when there is one. */
+  releaseAt?: P;
   pxPerM: number;
   /** Positional grace in metres. */
   graceM: number;
@@ -71,7 +78,13 @@ export function prepare(lesson: Lesson, answer: Answer, freeze: SimState = freez
 
   if (answer.type === "drag") {
     const bounds = boundsShape(lesson, snapshot(freeze));
-    const ids = Object.keys(answer.moves).filter((id) => touchable.has(id) && state.players[id]).sort();
+    let ids = Object.keys(answer.moves).filter((id) => touchable.has(id) && state.players[id]).sort();
+    // Puzzles: only the first maxMoves real moves count (the player never sends more).
+    const max = lesson.interaction.maxMoves;
+    if (max !== undefined) {
+      const real = ids.filter((id) => dist(answer.moves[id]!.at, freeze.players[id]!.at) > 0.05);
+      ids = real.slice(0, max);
+    }
     for (const id of ids) {
       const mv = answer.moves[id]!;
       const p = state.players[id]!;
@@ -105,14 +118,36 @@ export function prepare(lesson: Lesson, answer: Answer, freeze: SimState = freez
   }
 
   if (state.ball.holder && state.players[state.ball.holder]) state.ball.at = { ...state.players[state.ball.holder]!.at };
+  // D20: opponents react to the moves before the answer is judged.
+  let judged = state;
+  if (answer.type === "drag" && lesson.reaction) {
+    judged = reactedState(lesson, freeze, state);
+    if (judged.ball.holder && judged.players[judged.ball.holder]) judged.ball.at = { ...judged.players[judged.ball.holder]!.at };
+  }
+  let race: PassRace | null | undefined = answer.type === "pass_space" ? passRace(lesson, state, answer.to) : undefined;
+  let carry: CarryOutcome | undefined;
+  let releaseAt: P | undefined;
+  if (answer.type === "dribble") {
+    // D21: the carry plays out (opponents react and can tackle); the release is judged from its end.
+    const c = carryOut(lesson, freeze, answer.path);
+    path = c.path;
+    carry = c.carry;
+    judged = c.sim.final;
+    const who = lesson.interaction.who[0];
+    if (answer.release !== undefined) releaseAt = typeof answer.release === "string" ? judged.players[answer.release]?.at : answer.release;
+    race = releaseAt && who && judged.ball.holder === who ? passRace(lesson, judged, releaseAt) : null;
+  }
   const pxPerM = lessonPxPerM(lesson);
   const ctx: JudgeContext = {
     lesson,
     freeze,
-    state,
-    scene: snapshot(state),
+    state: judged,
+    scene: snapshot(judged),
     answer,
     ...(path ? { path } : {}),
+    ...(race !== undefined ? { race } : {}),
+    ...(carry ? { carry } : {}),
+    ...(releaseAt ? { releaseAt } : {}),
     pxPerM,
     graceM: graceFor(lesson, pxPerM),
     facingGraceDeg: lesson.solution.tolerance.facingDeg ?? DEFAULT_FACING_GRACE_DEG,

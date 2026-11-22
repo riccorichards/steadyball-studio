@@ -10,6 +10,7 @@ import { validateLesson, type Lesson, type Script } from "@pss/schema";
 import { initialState } from "@pss/sim";
 import type { P } from "@pss/geometry";
 import {
+  addHint,
   addPlayer,
   addRule,
   blankLesson,
@@ -19,6 +20,7 @@ import {
   removeRule,
   setBall,
   setCamera,
+  setDribble,
   setInteractionType,
   setMeta,
   setScript,
@@ -30,6 +32,7 @@ import {
   toBlocks,
   toggleTouchable,
   toScript,
+  updateHint,
   updatePlayer,
   updateRule,
   type TextField,
@@ -84,7 +87,9 @@ function rebuild(target: Lesson): Lesson {
     if (st.kind !== "move" || "landmark" in st.to) return [];
     return [{ id: st.who, from: start.players[st.who]!.at, to: st.to, ms: st.ms, at: b.start }];
   });
-  act((l) => setScript(l, "intro", toScript(recordDrags(drags))));
+  // Moves are recorded by dragging; anything else (passes, runs) is built on the timeline.
+  const onlyMoves = toBlocks(target.intro).every((b) => b.step.kind === "move");
+  act((l) => setScript(l, "intro", onlyMoves ? toScript(recordDrags(drags)) : toScript(toBlocks(target.intro))));
 
   // ── Task: what the child does. ──
   act((l) => setInteractionType(l, target.interaction.type));
@@ -98,8 +103,15 @@ function rebuild(target: Lesson): Lesson {
       ...(target.interaction.bounds ? { bounds: target.interaction.bounds } : {}),
       ...(target.interaction.path ? { path: target.interaction.path } : {}),
       ...(target.interaction.options ? { options: target.interaction.options } : {}),
+      ...(target.interaction.pass ? { pass: target.interaction.pass } : {}),
+      ...(target.interaction.maxMoves ? { maxMoves: target.interaction.maxMoves } : {}),
     },
   }));
+  // Dribble settings (Task → At the end of the carry, teammates, longest carry).
+  if (target.interaction.dribble) act((l) => setDribble(l, target.interaction.dribble!));
+  // Help level and reaction (Task → Help level).
+  if (target.assist) act((l) => ({ ...l, assist: target.assist! }));
+  if (target.reaction) act((l) => ({ ...l, reaction: target.reaction! }));
 
   // ── Rules: add from the toolbox, then fill in each form. ──
   for (const r of target.rules) act((l) => addRule(l, r.type));
@@ -114,6 +126,8 @@ function rebuild(target: Lesson): Lesson {
   for (const [id, m] of Object.entries(sol.moves ?? {})) act((l) => setSolutionMove(l, id, { ...(m.at ? { at: m.at } : {}), ...(m.facing !== undefined ? { facing: m.facing } : {}), ...(m.path ? { path: m.path } : {}) }));
   if (sol.sequence) act((l) => setSolution(l, { sequence: sol.sequence! }));
   if (sol.pick !== undefined) act((l) => setSolution(l, { pick: sol.pick! }));
+  if (sol.passTo) act((l) => setSolution(l, { passTo: sol.passTo! }));
+  if (sol.release !== undefined) act((l) => setSolution(l, { release: sol.release! }));
   act((l) => setTolerance(l, sol.tolerance.radiusM, sol.tolerance.facingDeg));
 
   // ── Endings: built on the timeline, block by block. ──
@@ -136,11 +150,15 @@ function rebuild(target: Lesson): Lesson {
   for (const [field, value] of fields) for (const [lang, text] of Object.entries(value ?? {})) act((l) => setText(l, field, lang, text));
   act((l) => setMeta(l, { topic: target.meta.topic, level: target.meta.level, difficulty: target.meta.difficulty, ageBand: target.meta.ageBand, status: "review" }));
   act((l) => ({ ...l, rewards: target.rewards }));
+  (target.hints ?? []).forEach((h, i) => {
+    act(addHint);
+    act((l) => updateHint(l, i, h));
+  });
   return L();
 }
 
 describe("M4 gate: rebuild each reference lesson in the Studio", () => {
-  for (const name of ["half-turn", "passing-triangle", "cut-back", "curved-run", "third-man"]) {
+  for (const name of ["half-turn", "passing-triangle", "cut-back", "curved-run", "third-man", "through-ball", "pull-the-cb", "two-v-one", "escape-the-press"]) {
     it(name, () => {
       const target = plan(name);
       const built = rebuild(target);

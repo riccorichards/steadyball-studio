@@ -41,13 +41,15 @@ export function App() {
     const el = frame.current;
     if (!el) return;
     const player = () => el.querySelector("[data-pss=player]");
-    const relevant = [...new Set([...lesson.interaction.who, ...("holder" in lesson.scene.ball ? [lesson.scene.ball.holder] : [])])];
+    // Story lessons: every stage's players matter.
+    const touchable = [...new Set([lesson.interaction, ...(lesson.stages ?? []).map((st) => st.interaction)].flatMap((i) => i.who))];
+    const relevant = [...new Set([...touchable, ...("holder" in lesson.scene.ball ? [lesson.scene.ball.holder] : [])])];
     const check = () => {
       const p = player();
       const ph = p?.getAttribute("data-phase");
       if (p && (ph === "task" || ph === "result")) {
         // Wait for the banner to finish sliding in.
-        setTimeout(() => setLayout(checkRender(p, { relevant, touchable: lesson.interaction.who })), 450);
+        setTimeout(() => setLayout(checkRender(p, { relevant, touchable })), 450);
       }
     };
     const mo = new MutationObserver(check);
@@ -86,7 +88,7 @@ export function App() {
     <div className="demo">
       <aside className="panel lessons">
         <h1>Player preview</h1>
-        <p className="muted">Five reference lessons. Play them as a child would.</p>
+        <p className="muted">The reference lessons. Play them as a child would.</p>
         <ul>
           {summary.map((s, i) => (
             <li key={s.id}>

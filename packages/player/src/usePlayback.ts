@@ -33,10 +33,17 @@ export function usePlayback(sim: SimResult | null, opts: PlaybackOpts): number {
       const dt = last < 0 ? 0 : Math.min(50, now - last);
       last = now;
       cur += dt * (cb.current.speedAt?.(cur) ?? 1);
-      while (ev < sim.events.length && sim.events[ev]!.t <= cur) cb.current.onEvent?.(sim.events[ev++]!);
+      // (Increment outside the optional call: `f?.(x++)` skips the x++ when f is missing.)
+      while (ev < sim.events.length && sim.events[ev]!.t <= cur) {
+        const e = sim.events[ev++]!;
+        cb.current.onEvent?.(e);
+      }
       if (cur >= sim.durationMs) {
         done = true;
-        while (ev < sim.events.length) cb.current.onEvent?.(sim.events[ev++]!);
+        while (ev < sim.events.length) {
+          const e = sim.events[ev++]!;
+          cb.current.onEvent?.(e);
+        }
         setT(sim.durationMs);
         cb.current.onEnd?.();
         return;

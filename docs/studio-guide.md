@@ -41,6 +41,15 @@ The checker re-runs after every change. Click any problem to jump to it. Export 
 4. **Forgiveness** (1–3 m) widens the amber band.
 5. **Rules:** **+ Add rule** picks from the toolbox. Each rule's card has its settings, its reason key (which picks the fail message) and whether it is a must or a bonus. Order matters: the first failing rule chooses the message.
 
+### Passing into space
+Choose **Pass into space** as what the child does, and tick the teammates who may run onto the ball. Click the pitch to set where the pass should go. The **race readout** shows who gets there first and by how many metres, and whether a defender can cut the pass out. Tick **Lofted pass** for a ball over the top, and set the **Longest pass** the child may aim. Useful rules: *Gets to the ball first*, *Pass is not cut out*, *Pass breaks a line*, *Pass in front of him* (so a pass to the feet fails).
+
+### Dribbling
+Choose **Dribble**. The player with the ball is the carrier. In **At the end of the carry** choose *Keep the ball*, *Pass to a teammate* (tick who) or *Pass into space*. On the pitch, press on the carrier and draw the carry; then click the teammate or the spot for the pass. The readout says whether he keeps the ball and how close the defenders get. Give the defender **Engages the ball carrier** in *Endings → Opponents react*: he covers the pass to the player you choose, steps out when the carrier gets close and tackles if the carrier keeps coming. Useful rules: *Keeps the ball*, *Draws the defender*, *Pass is not cut out*.
+
+### Puzzles
+In **Help level** choose *Guided practice*, *Challenge* or *Puzzle*. In a puzzle the child's player isn't highlighted and there is no hint button. Tick **Opponents react before the answer is judged** so moved players run and opponents follow for a moment before the rules judge (good for decoy runs). **Most players the child may move** limits how many of the ticked players can be moved.
+
 ## 4. Endings
 
 - **Endings to set up:**
@@ -62,6 +71,37 @@ The checker re-runs after every change. Click any problem to jump to it. Export 
 - The real player runs on a small and a large phone. Play it with the mouse.
 - Each phone shows its layout check (overlapping text, hidden players, small buttons).
 - **Random child** drops 20 answers near your solution and lists how each is judged.
+
+## 7. Story lessons (stages, director, hints)
+
+Example: open **Open → Examples → “გაიხსენი, მიაწოდე გაჭრილს”** (`story-run-behind`).
+
+**Stages.** The strip at the top shows `Stage 1 2 + Finale`.
+- **+** adds a stage. It starts where the last stage's success ending finishes. Double-click a stage number to rename it; **✕** removes the open stage.
+- In stage 2 and later you set the camera in Scene, but you don't move players there: they start where the stage before ended. To move them, edit that stage's success ending.
+- Shirt numbers, roles and behaviours are shared by every stage.
+
+**Director** (Intro and Endings, second bar of the timeline):
+- **+ Camera**: whole pitch, task view, an area you draw, or follow a player.
+- **+ Spotlight**: dims everything except an area or some players. It stays on into the task until another spotlight switches it off.
+- **+ Pulse**: players glow.
+- **+ Reveal**: shows an area. It stays for the task, which helps younger children.
+- **+ Slow-mo** and **+ Caption** (a big word on screen).
+
+Select a block to edit it on the right. **Draw** puts the area on the pitch. The yellow “Phone” frame shows what the child sees at the playhead.
+
+**Opponents react** (Endings): set a follow speed (e.g. 4.5 m/s, so the runner gets in first). Tick **Also during the intro** if they should move before the freeze.
+
+**Finale**: click **Finale** in the strip. Add a shot, **Slow-mo** and a close **Camera**. The victory card shows after it.
+
+**Hints** (Task → Hints): add up to 5 levels. Each level has:
+- the number of wrong tries before it shows;
+- a text;
+- optionally: show the target zones, glowing players, a spotlight (drawn), extra areas, or the answer as a moving ghost.
+
+Every level used costs 25 % of the XP, never below 25 %. To see the hints, go to Play-test and pick **Start after N mistakes**.
+
+**Play-test** plays the whole story. Tick **Only stage N** to practise one stage.
 
 ## Saving and sharing
 

@@ -1,0 +1,790 @@
+{
+  "schemaVersion": 1,
+  "id": "open-the-half-space",
+  "meta": {
+    "title": {
+      "ka": "გახსენი ნახევარსივრცე",
+      "en": "Open the half-space"
+    },
+    "topic": "create-space",
+    "level": "execute",
+    "difficulty": 42,
+    "ageBand": "11-13",
+    "positions": [
+      "MID",
+      "ATT"
+    ],
+    "status": "draft",
+    "source": "coach"
+  },
+  "reaction": {
+    "ms": 1800
+  },
+  "scene": {
+    "camera": {
+      "focus": {
+        "x0": 30,
+        "x1": 96,
+        "y0": 34,
+        "y1": 80
+      }
+    },
+    "players": [
+      {
+        "id": "h6",
+        "team": "home",
+        "number": 6,
+        "role": "DM",
+        "at": {
+          "x": 50,
+          "y": 40
+        },
+        "facing": 0
+      },
+      {
+        "id": "h8",
+        "team": "home",
+        "number": 8,
+        "role": "CM",
+        "at": {
+          "x": 54,
+          "y": 57
+        },
+        "facing": 180,
+        "highlight": true
+      },
+      {
+        "id": "h9",
+        "team": "home",
+        "number": 9,
+        "role": "ST",
+        "at": {
+          "x": 50,
+          "y": 69
+        },
+        "facing": 180
+      },
+      {
+        "id": "h7",
+        "team": "home",
+        "number": 7,
+        "role": "RW",
+        "at": {
+          "x": 93,
+          "y": 63
+        },
+        "facing": 200
+      },
+      {
+        "id": "a6",
+        "team": "away",
+        "number": 6,
+        "role": "DM",
+        "at": {
+          "x": 47,
+          "y": 53.5
+        },
+        "facing": 180,
+        "behaviour": {
+          "kind": "follow",
+          "target": "h8",
+          "gapM": 3,
+          "speedMps": 6
+        }
+      },
+      {
+        "id": "a4",
+        "team": "away",
+        "number": 4,
+        "role": "CB",
+        "at": {
+          "x": 36,
+          "y": 72.4
+        },
+        "facing": 180
+      },
+      {
+        "id": "a3",
+        "team": "away",
+        "number": 3,
+        "role": "CB",
+        "at": {
+          "x": 64,
+          "y": 73.2
+        },
+        "facing": 180
+      },
+      {
+        "id": "a5",
+        "team": "away",
+        "number": 5,
+        "role": "LB",
+        "at": {
+          "x": 89.5,
+          "y": 66.7
+        },
+        "facing": 180
+      },
+      {
+        "id": "a1",
+        "team": "away",
+        "number": 1,
+        "role": "GK",
+        "at": {
+          "x": 50,
+          "y": 97
+        },
+        "facing": 180,
+        "isGK": true
+      }
+    ],
+    "ball": {
+      "holder": "h6"
+    }
+  },
+  "intro": {
+    "mode": "sequential",
+    "steps": [
+      {
+        "kind": "wait",
+        "ms": 600
+      }
+    ]
+  },
+  "interaction": {
+    "type": "drag",
+    "who": [
+      "h8"
+    ]
+  },
+  "rules": [
+    {
+      "type": "in_zone",
+      "failKey": "zone",
+      "params": {
+        "who": "h8",
+        "zone": {
+          "x0": 62,
+          "x1": 80,
+          "y0": 52,
+          "y1": 66
+        }
+      }
+    },
+    {
+      "type": "lane_open",
+      "failKey": "lane",
+      "params": {
+        "from": "h6",
+        "to": "h9"
+      }
+    }
+  ],
+  "solution": {
+    "moves": {
+      "h8": {
+        "at": {
+          "x": 70,
+          "y": 59
+        }
+      }
+    },
+    "tolerance": {
+      "radiusM": 1.8
+    }
+  },
+  "hints": [
+    {
+      "afterWrong": 1,
+      "text": {
+        "ka": "გადი მარჯვენა ნახევარსივრცეში",
+        "en": "Go into the right half-space"
+      }
+    },
+    {
+      "afterWrong": 3,
+      "showZones": true,
+      "pulse": [
+        "a6"
+      ]
+    }
+  ],
+  "outcomes": {
+    "success": {
+      "mode": "sequential",
+      "steps": [
+        {
+          "kind": "wait",
+          "ms": 300
+        }
+      ]
+    },
+    "fail": {
+      "default": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "pass",
+            "from": "h6",
+            "to": "h9",
+            "ms": 800,
+            "interceptedBy": "a6"
+          }
+        ]
+      }
+    }
+  },
+  "text": {
+    "banner": {
+      "ka": "გადაიყვანე #8 მარჯვენა ნახევარსივრცეში",
+      "en": "Move #8 into the right half-space"
+    },
+    "fail": {
+      "zone": {
+        "ka": "ჯერ არა! #8 მარჯვენა ნახევარსივრცეში უნდა იყოს.",
+        "en": "Not yet! #8 belongs in the right half-space."
+      },
+      "lane": {
+        "ka": "ხაზი დაკეტილია! წაიყვანე მისი #6 თან.",
+        "en": "The lane is closed! Take their #6 with you."
+      }
+    },
+    "success": {
+      "ka": "მათი #6 გამოგყვა — #9-თან ხაზი გაიხსნა!",
+      "en": "Their #6 followed you: the lane to #9 is open!"
+    },
+    "lessonLine": {
+      "ka": "მოძრაობა ხსნის ხაზებს, პასი სივრცეში ასრულებს",
+      "en": "Movement opens lanes, passes into space finish them"
+    }
+  },
+  "stages": [
+    {
+      "id": "nine-opens-up",
+      "camera": {
+        "focus": {
+          "x0": 30,
+          "x1": 96,
+          "y0": 34,
+          "y1": 80
+        }
+      },
+      "intro": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "pulse",
+            "who": [
+              "h9"
+            ],
+            "ms": 900
+          }
+        ]
+      },
+      "interaction": {
+        "type": "drag",
+        "who": [
+          "h9"
+        ],
+        "allowRotate": true
+      },
+      "rules": [
+        {
+          "type": "in_zone",
+          "failKey": "spot",
+          "params": {
+            "who": "h9",
+            "zone": {
+              "x0": 36,
+              "x1": 46,
+              "y0": 62,
+              "y1": 72
+            }
+          }
+        },
+        {
+          "type": "sees",
+          "failKey": "body",
+          "params": {
+            "who": "h9",
+            "targets": [
+              "ball",
+              {
+                "x": 74,
+                "y": 78
+              }
+            ]
+          }
+        },
+        {
+          "type": "lane_open",
+          "failKey": "lane",
+          "params": {
+            "from": "h6",
+            "to": "h9"
+          }
+        }
+      ],
+      "solution": {
+        "moves": {
+          "h9": {
+            "at": {
+              "x": 41,
+              "y": 67
+            },
+            "facing": 115
+          }
+        },
+        "tolerance": {
+          "radiusM": 1.5,
+          "facingDeg": 15
+        }
+      },
+      "outcomes": {
+        "success": {
+          "mode": "sequential",
+          "steps": [
+            {
+              "kind": "pass",
+              "from": "h6",
+              "to": "h9",
+              "ms": 800
+            }
+          ]
+        },
+        "fail": {
+          "default": {
+            "mode": "sequential",
+            "steps": [
+              {
+                "kind": "wait",
+                "ms": 400
+              }
+            ]
+          }
+        }
+      },
+      "text": {
+        "banner": {
+          "ka": "#9: ცოტა მარცხნივ და გახსენი სხეული",
+          "en": "#9: drop a little left and open your body"
+        },
+        "fail": {
+          "spot": {
+            "ka": "ცოტა მარცხნივ! #6-ის ხაზი თავისუფალი დატოვე.",
+            "en": "A little to the left, keep the lane from #6 free."
+          },
+          "body": {
+            "ka": "სხეული დაკეტილია! დაინახე ბურთიც და #8-ის სივრცეც.",
+            "en": "Closed body! See the ball and #8's space."
+          },
+          "lane": {
+            "ka": "ხაზი დაკეტე! ისე დადექი, რომ #6-მა მოგაწოდოს.",
+            "en": "You closed the lane! Stand where #6 can reach you."
+          }
+        },
+        "success": {
+          "ka": "ღია სხეული: ყველაფერს ხედავ!",
+          "en": "Open body: you see everything!"
+        }
+      }
+    },
+    {
+      "id": "one-touch",
+      "camera": {
+        "focus": {
+          "x0": 30,
+          "x1": 96,
+          "y0": 40,
+          "y1": 86
+        }
+      },
+      "intro": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "caption",
+            "text": {
+              "ka": "ერთი შეხებით!",
+              "en": "One touch!"
+            },
+            "ms": 900
+          }
+        ]
+      },
+      "interaction": {
+        "type": "pass_space",
+        "who": [
+          "h8"
+        ],
+        "pass": {
+          "maxLengthM": 35
+        }
+      },
+      "rules": [
+        {
+          "type": "lead_pass",
+          "failKey": "feet",
+          "params": {
+            "who": "h8",
+            "minM": 2,
+            "maxM": 60
+          }
+        },
+        {
+          "type": "lead_pass",
+          "failKey": "far",
+          "params": {
+            "who": "h8",
+            "minM": 0,
+            "maxM": 12
+          }
+        },
+        {
+          "type": "pass_clear",
+          "failKey": "cut",
+          "params": {}
+        },
+        {
+          "type": "reaches_first",
+          "failKey": "race",
+          "params": {
+            "who": "h8"
+          }
+        }
+      ],
+      "solution": {
+        "passTo": {
+          "x": 73,
+          "y": 66
+        },
+        "tolerance": {
+          "radiusM": 1.5
+        }
+      },
+      "outcomes": {
+        "success": {
+          "mode": "sequential",
+          "steps": [
+            {
+              "kind": "play_answer"
+            }
+          ]
+        },
+        "fail": {
+          "default": {
+            "mode": "sequential",
+            "steps": [
+              {
+                "kind": "play_answer"
+              },
+              {
+                "kind": "wait",
+                "ms": 400
+              }
+            ]
+          }
+        }
+      },
+      "text": {
+        "banner": {
+          "ka": "მიაწოდე #8-ს სივრცეში, არა ფეხებში",
+          "en": "One touch to #8, into space, not to his feet"
+        },
+        "fail": {
+          "feet": {
+            "ka": "ფეხებში! მიაწოდე მის წინ, რომ გაიქცეს.",
+            "en": "To his feet! Play it in front of him so he runs onto it."
+          },
+          "cut": {
+            "ka": "გადაჭრეს! პასი მეტოქეს გვერდით გაატარე.",
+            "en": "Cut out! Play it past the opponent."
+          },
+          "far": {
+            "ka": "ძალიან შორს! #8 ვერ მიეწევა.",
+            "en": "Too far! #8 can't get there."
+          },
+          "race": {
+            "ka": "#8 ვერ მიუსწრო! ძალიან ახლოს მეტოქესთან.",
+            "en": "#8 didn't get there first! Too near an opponent."
+          }
+        },
+        "success": {
+          "ka": "ზუსტი პასი სივრცეში!",
+          "en": "Perfect pass into space!"
+        }
+      }
+    },
+    {
+      "id": "seven-runs",
+      "camera": {
+        "focus": {
+          "x0": 40,
+          "x1": 100,
+          "y0": 46,
+          "y1": 92
+        }
+      },
+      "intro": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "pulse",
+            "who": [
+              "h7"
+            ],
+            "ms": 900
+          }
+        ]
+      },
+      "interaction": {
+        "type": "path",
+        "who": [
+          "h7"
+        ],
+        "path": {
+          "maxLengthM": 20,
+          "runSpeedMps": 6
+        }
+      },
+      "rules": [
+        {
+          "type": "path_clear",
+          "failKey": "blocked",
+          "params": {
+            "who": "h7",
+            "minM": 1.5
+          }
+        },
+        {
+          "type": "in_zone",
+          "failKey": "gap",
+          "params": {
+            "who": "h7",
+            "zone": {
+              "x0": 75,
+              "x1": 86,
+              "y0": 63,
+              "y1": 71
+            }
+          }
+        }
+      ],
+      "solution": {
+        "moves": {
+          "h7": {
+            "path": [
+              {
+                "x": 93,
+                "y": 63
+              },
+              {
+                "x": 87,
+                "y": 63
+              },
+              {
+                "x": 80,
+                "y": 67
+              }
+            ]
+          }
+        },
+        "tolerance": {
+          "radiusM": 1.5
+        }
+      },
+      "outcomes": {
+        "success": {
+          "mode": "sequential",
+          "steps": [
+            {
+              "kind": "play_answer"
+            }
+          ]
+        },
+        "fail": {
+          "default": {
+            "mode": "sequential",
+            "steps": [
+              {
+                "kind": "play_answer"
+              }
+            ]
+          }
+        }
+      },
+      "text": {
+        "banner": {
+          "ka": "#7: შემოდი და დადექი #5-სა და #3-ს შორის",
+          "en": "#7: come inside, between #5 and #3"
+        },
+        "fail": {
+          "blocked": {
+            "ka": "მცველს შეეჯახე! გაიარე მათ შორის.",
+            "en": "You ran into a defender! Go between them."
+          },
+          "gap": {
+            "ka": "ჯერ არა! დადექი #5-სა და #3-ს შორის, ხაზზე.",
+            "en": "Not yet! Stand between #5 and #3, level with them."
+          }
+        },
+        "success": {
+          "ka": "კარგი პოზიცია: მზად ხარ გასარბენად!",
+          "en": "Good: you're ready to go in behind!"
+        }
+      }
+    },
+    {
+      "id": "through-to-seven",
+      "camera": {
+        "focus": {
+          "x0": 40,
+          "x1": 100,
+          "y0": 52,
+          "y1": 100
+        }
+      },
+      "intro": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      "interaction": {
+        "type": "pass_space",
+        "who": [
+          "h7"
+        ]
+      },
+      "rules": [
+        {
+          "type": "pass_clear",
+          "failKey": "cut",
+          "params": {}
+        },
+        {
+          "type": "breaks_line",
+          "failKey": "line",
+          "params": {
+            "line": [
+              "a3",
+              "a5"
+            ]
+          }
+        },
+        {
+          "type": "lead_pass",
+          "failKey": "feet",
+          "params": {
+            "who": "h7",
+            "minM": 4,
+            "maxM": 25
+          }
+        },
+        {
+          "type": "reaches_first",
+          "failKey": "race",
+          "params": {
+            "who": "h7"
+          }
+        },
+        {
+          "type": "onside_at_pass",
+          "failKey": "offside",
+          "params": {
+            "who": "h7",
+            "passAfterM": 0
+          }
+        }
+      ],
+      "solution": {
+        "passTo": {
+          "x": 80,
+          "y": 82
+        },
+        "tolerance": {
+          "radiusM": 1.5
+        }
+      },
+      "outcomes": {
+        "success": {
+          "mode": "sequential",
+          "steps": [
+            {
+              "kind": "play_answer"
+            }
+          ]
+        },
+        "fail": {
+          "default": {
+            "mode": "sequential",
+            "steps": [
+              {
+                "kind": "play_answer"
+              },
+              {
+                "kind": "wait",
+                "ms": 400
+              }
+            ]
+          }
+        }
+      },
+      "text": {
+        "banner": {
+          "ka": "#8: მიაწოდე #7-ს მცველების უკან",
+          "en": "#8: play #7 in behind the defenders"
+        },
+        "fail": {
+          "cut": {
+            "ka": "გადაჭრეს! მიაწოდე მცველებს შორის.",
+            "en": "Cut out! Play it between the defenders."
+          },
+          "line": {
+            "ka": "ეს მცველების წინაა. მიაწოდე მათ უკან!",
+            "en": "That's in front of them. Play it behind!"
+          },
+          "feet": {
+            "ka": "ფეხებში! მიაწოდე მის წინ, მცველების ზურგს უკან.",
+            "en": "To his feet! Play it in front of him, behind the defenders."
+          },
+          "race": {
+            "ka": "#7 ვერ მიუსწრო! მიაწოდე იქ, სადაც ის პირველია.",
+            "en": "#7 didn't get there first! Play it where he arrives first."
+          },
+          "offside": {
+            "ka": "ოფსაიდი! #7 უნდა იყოს მცველების ხაზზე.",
+            "en": "Offside! #7 must be level with the defenders."
+          }
+        },
+        "success": {
+          "ka": "#7 მარტოა მეკარესთან!",
+          "en": "#7 is through on goal!"
+        }
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 50
+  },
+  "finale": {
+    "mode": "sequential",
+    "steps": [
+      {
+        "kind": "slowmo",
+        "factor": 0.5,
+        "ms": 1200
+      },
+      {
+        "kind": "shoot",
+        "from": "h7",
+        "target": "goal",
+        "ms": 800,
+        "result": "goal"
+      }
+    ]
+  }
+}

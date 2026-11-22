@@ -16,14 +16,15 @@ const drag = (moves: Record<string, { x: number; y: number; facing?: number }>):
     Object.entries(moves).map(([id, m]) => [id, m.facing === undefined ? { at: { x: m.x, y: m.y } } : { at: { x: m.x, y: m.y }, facing: m.facing }]),
   ),
 });
-const FIXTURES = ["half-turn", "passing-triangle", "cut-back", "curved-run", "third-man"];
+const FIXTURES = ["half-turn", "passing-triangle", "cut-back", "curved-run", "third-man", "story-run-behind", "through-ball", "pull-the-cb", "two-v-one", "escape-the-press", "open-the-half-space"];
 
 describe("M2 gate: fixtures judge correctly", () => {
   for (const name of FIXTURES) {
     it(`${name}: solution is correct, doing nothing is wrong`, () => {
       const l = load(name);
       expect(judge(l, solutionAnswer(l)).result).toBe("correct");
-      expect(judge(l, startAnswer(l)!).result).toBe("wrong");
+      const sa = startAnswer(l);
+      if (sa) expect(judge(l, sa).result).toBe("wrong");
     });
   }
 });

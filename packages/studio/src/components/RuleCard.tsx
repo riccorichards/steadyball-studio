@@ -3,7 +3,7 @@ import type { Lesson, Rule } from "@pss/schema";
 import { useEnv, useStudio } from "../context";
 import { moveRule, removeRule, updateRule } from "../lessonOps";
 import { ruleSpec, type FieldSpec } from "../ruleForms";
-import { NumberField, PlayerSelect, ZoneField } from "./fields";
+import { NumberField, PlayerSelect, PlayersPick, ZoneField } from "./fields";
 
 const TARGET_EXTRA = [
   { value: "ball", label: "The ball" },
@@ -169,6 +169,36 @@ function Field({ f, value, lesson, onChange, onDraw }: { f: FieldSpec; value: un
     }
     case "orders":
       return null;
+    case "team":
+      return (
+        <label>
+          {f.label}
+          <select value={(value as string) ?? "home"} onChange={(e) => onChange(e.target.value)}>
+            <option value="home">Ours</option>
+            <option value="away">Opponents</option>
+          </select>
+        </label>
+      );
+    case "players": {
+      const list = (Array.isArray(value) ? value : []) as string[];
+      return (
+        <div style={{ display: "grid", gap: 4 }}>
+          <span className="small muted">{f.label}</span>
+          <PlayersPick lesson={lesson} value={list} {...(f.team ? { team: f.team } : {})} onChange={(v) => v.length >= 2 && onChange(v)} />
+        </div>
+      );
+    }
+    case "optPlayer":
+      return (
+        <PlayerSelect
+          lesson={lesson}
+          label={f.label}
+          value={typeof value === "string" ? value : "_none"}
+          extra={[{ value: "_none", label: f.help ?? "Nobody" }]}
+          onChange={(v) => onChange(v === "_none" ? undefined : v)}
+          {...(f.team ? { team: f.team } : {})}
+        />
+      );
     case "correct": {
       const opts = lesson.interaction.options?.map((o, i) => ({ value: o.id, label: `Option ${"ABCD"[i] ?? o.id}` })) ?? [];
       const v = Array.isArray(value) ? (value[0] as string) : (value as string);

@@ -15,13 +15,15 @@
     "demo": "pnpm --filter @pss/player-demo dev",
     "demo:build": "pnpm --filter @pss/player-demo build",
     "studio": "pnpm --filter @pss/studio-app dev",
-    "studio:build": "pnpm --filter @pss/studio-app build"
+    "studio:build": "pnpm --filter @pss/studio-app build",
+    "bundle:player": "node scripts/build-player-package.mjs"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",
     "@pss/player": "workspace:*",
     "@pss/rules": "workspace:*",
     "@pss/schema": "workspace:*",
+    "@pss/sim": "workspace:*",
     "@resvg/resvg-js": "^2",
     "@types/node": "^22.10.0",
     "@types/react": "^19",

@@ -20,6 +20,9 @@ importers:
       '@pss/schema':
         specifier: workspace:*
         version: link:packages/schema
+      '@pss/sim':
+        specifier: workspace:*
+        version: link:packages/sim
       '@resvg/resvg-js':
         specifier: ^2
         version: 2.6.2

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { LessonSummary, Template } from "@pss/schema";
 import { useDerived, useEnv, useStudio } from "../context";
+import { MAX_STAGES } from "@pss/schema";
+import { addStage, removeStage, renameStage } from "../stageOps";
 import { blankLesson, importLesson, lessonFromTemplate, templateFromLesson } from "../lessonOps";
 import { isDirty, type Mode } from "../store";
 
@@ -26,7 +28,7 @@ export function downloadJson(name: string, data: unknown) {
 
 export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => void }) {
   const { store, onExport } = useEnv();
-  const lesson = useStudio((s) => s.lesson);
+  const lesson = useStudio((s) => s.doc);
   const mode = useStudio((s) => s.mode);
   const canUndo = useStudio((s) => s.past.length > 0);
   const canRedo = useStudio((s) => s.future.length > 0);
@@ -43,14 +45,14 @@ export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => voi
     try {
       const raw = JSON.parse(await f.text());
       if (raw && typeof raw === "object" && "solutionIntent" in raw) {
-        st().load(st().lesson, { notes: ["This is an AI scenario spec. Specs are turned into lessons by the AI intake (M6); import a lesson JSON for now."] });
+        st().load(st().doc, { notes: ["This is an AI scenario spec. Specs are turned into lessons by the AI intake (M6); import a lesson JSON for now."] });
         return;
       }
       const doc = Array.isArray(raw) ? raw[0] : raw && typeof raw === "object" && "lessons" in raw ? (raw as { lessons: unknown[] }).lessons[0] : raw;
       const r = importLesson(doc);
       st().load(r.lesson, { notes: Array.isArray(raw) || (raw && typeof raw === "object" && "lessons" in raw) ? ["Opened the first lesson of the pack.", ...r.notes] : r.notes });
     } catch (e) {
-      st().load(st().lesson, { notes: [`Could not open ${f.name}: ${(e as Error).message}`] });
+      st().load(st().doc, { notes: [`Could not open ${f.name}: ${(e as Error).message}`] });
     }
   };
 
@@ -66,6 +68,7 @@ export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => voi
           </button>
         ))}
       </nav>
+      <StageStrip />
       <button type="button" className="pst-btn sm" disabled={!canUndo} onClick={() => st().undo()} title="Undo (Ctrl+Z)">
         Undo
       </button>
@@ -209,7 +212,7 @@ function NewDialog({ onClose }: { onClose: () => void }) {
     void adapters.storage.listTemplates?.().then(setStored, () => undefined);
   }, [adapters]);
   const all = [...templates, ...stored.filter((t) => !templates.some((x) => x.id === t.id))];
-  const lesson = store.getState().lesson;
+  const lesson = store.getState().doc;
   return (
     <Dialog title="New lesson" onClose={onClose}>
       <div className="pst-pick">
@@ -255,5 +258,84 @@ function NewDialog({ onClose }: { onClose: () => void }) {
         </>
       )}
     </Dialog>
+  );
+}
+
+
+/** Stage 1 | Stage 2 | + | Finale. A story lesson has up to five stages and an optional finale. */
+function StageStrip() {
+  const { store } = useEnv();
+  const doc = useStudio((s) => s.doc);
+  const stage = useStudio((s) => s.stage);
+  const mode = useStudio((s) => s.mode);
+  const key = useStudio((s) => s.scriptKey);
+  const st = store.getState;
+  const n = 1 + (doc.stages?.length ?? 0);
+  const onFinale = mode === "endings" && key === "finale";
+  return (
+    <nav className="pst-stages" aria-label="Stages" data-pst="stages">
+      {Array.from({ length: n }, (_, k) => (
+        <button
+          key={k}
+          type="button"
+          className="pst-tab"
+          aria-selected={stage === k && !onFinale}
+          title={k === 0 ? "Stage 1: the lesson's first task" : `Stage ${k + 1} (${doc.stages![k - 1]!.id}): starts where stage ${k} ends`}
+          onClick={() => {
+            st().setStage(k);
+            if (onFinale) st().setScriptKey("success");
+          }}
+          onDoubleClick={() => {
+            if (k === 0) return;
+            const id = prompt("Stage name (lowercase letters, numbers, dashes)", doc.stages![k - 1]!.id);
+            if (id && /^[a-z0-9][a-z0-9-]*$/.test(id)) st().applyDoc((l) => renameStage(l, k, id));
+          }}
+        >
+          {k + 1}
+        </button>
+      ))}
+      {n < MAX_STAGES && (
+        <button
+          type="button"
+          className="pst-tab"
+          title="Add a stage: the story continues from where the last stage's success ending finishes"
+          onClick={() => {
+            st().applyDoc(addStage);
+            st().setStage(n);
+            st().setMode("task");
+          }}
+        >
+          +
+        </button>
+      )}
+      <button
+        type="button"
+        className="pst-tab"
+        aria-selected={onFinale}
+        title="Finale: plays after the last stage is solved"
+        onClick={() => {
+          st().setStage(n - 1);
+          st().setMode("endings");
+          st().setScriptKey("finale");
+        }}
+      >
+        Finale{doc.finale ? " ★" : ""}
+      </button>
+      {stage > 0 && (
+        <button
+          type="button"
+          className="pst-tab"
+          title={`Remove stage ${stage + 1}`}
+          onClick={() => {
+            if (!confirm(`Remove stage ${stage + 1}?`)) return;
+            const k = stage;
+            st().applyDoc((l) => removeStage(l, k));
+            st().setStage(k - 1);
+          }}
+        >
+          ✕
+        </button>
+      )}
+    </nav>
   );
 }

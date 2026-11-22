@@ -175,3 +175,52 @@ y 18–70.
 Static landmarks are computed from real metre dimensions (e.g. box x 20.35–79.65,
 y 84.29–100) rather than the brief's rounded numbers. `cutBackZone` keeps the brief's
 y 86–94.76.
+
+## D18 — Story lessons (M4.5)
+- **One lesson, several stages.** The lesson's own task is stage 1. `stages[]` adds up to four more (five in all); each has its own camera, intro, task, rules, solution, endings, texts and hints. Players and ball are *not* stored per stage: stage k starts where stage k−1's success ending finishes, played from the stored solution. The checker, judge and player see each stage as an ordinary single-stage lesson (a "stage view"), so all existing checks apply unchanged.
+- **Finale** (`finale`): a script after the last stage is solved, starting where that stage's success ending finishes. The victory card shows when it ends.
+- **Director steps** in any script: `camera` (whole pitch, task view, a rectangle, or follow a player), `spotlight` (an area or players; stays on until switched off, also into the task), `pulse`, `reveal` (stays for the task), `slowmo`, `caption`. They never move players. Camera shots and captions take their time; the others run alongside the next step. A script lasts until its last effect ends.
+- **At the freeze** the camera eases to the stage's task view over 500 ms.
+- **Behaviours** react in endings by default; `when: "always"` makes them run in intros too. `follow` takes an optional speed (so a defender can be slower than the runner).
+- **Hint ladder** per stage: `{ afterWrong, text?, showZones?, reveal?, pulse?, spotlight?, ghost? }`, levels in rising order. All levels reached apply together; the highest level's text shows. Each level used costs 25 % of the XP, never below 25 %.
+- **Mistakes** repeat only the current stage. Between stages, players blend for 300 ms from where the child's answer really left them.
+- No `schemaVersion` bump: every new field is optional, old lessons are unchanged.
+
+## D19 — SteadyBall look (M4.6)
+- The player (and so the Studio's play-test) uses the pilot SteadyBall app's visual language: deep green striped pitch with faint lane guides, sky-blue team and rose opponents with outlined shirts, shadows, facing arrows and role labels, the child's player in yellow with a cyan glow, cyan for interactive things (zones, lanes, runs, pulses), yellow pass arrows, a green offside line, dark cover shadows, glass banner and toasts, gradient Check button, trophy victory card.
+- No instruction badges on the pitch ("DRAG ME", A/B/C): the task text says what to do.
+- Tokens keep a steady size on screen (16 px radius, between 1.1 and 2.4 m). Role labels are hidden where players stand close together.
+- Named areas get short caps labels (COVER SHADOW, HALF-SPACE, ZONE 14…); drawn rectangles and lines don't.
+- A fail message with two or more sentences shows its first sentence as the toast title; otherwise the title is "Not yet!".
+- The Studio's editor keeps its own look; only shared pieces (pitch, tokens) changed with it.
+
+
+## D20 — Passing into space and puzzles (M4.7)
+- **Learning structure.** An idea is taught as a unit: an illustrated explanation (in the app), guided practice (full help, hint ladders), challenges with less help, then puzzles with none. The format serves the last three; the explanation screen is SteadyBall's job (M5).
+- **`pass_space` interaction.** The child drags from the ball carrier to any spot; the answer is `{type:"pass_space", to}`, the solution `passTo`. Options in `interaction.pass`: `lofted`, `speedMps`, `maxLengthM`. The success ending plays the pass and the race winner collects it without any authored steps.
+- **The race is a fixed, simple model** so coaches can predict it: ball 20 m/s on the ground, 13 m/s lofted; reaction 0.15 s + 0.35 s × turn/180° for attackers, 0.5 s + 0.3 s × turn/180° for defenders; the first 5 m at 5.5 m/s from a standstill (skipped for an attacker already running within 45° of the spot), then 7 m/s or the behaviour's slower speed; reach 1 m; the keeper takes part only inside his own box. A ground pass is sampled every 0.5 m for interceptions; a lofted one only over its first 3 m. No randomness: same answer, same result.
+- **New rules:** `reaches_first {who, marginM=1}`, `pass_clear {clearanceM=0.5}`, `breaks_line {line, to?}`, `count_in_zone {zone, team, min?, max?}`, `gap_width {a, b, m}`. The race rules and `breaks_line` get no forgiveness band (the race already has margins); `gap_width` forgives half the position tolerance.
+- **Reaction before judging** (`reaction {ms}`, drag only): moved players run to their spots over `ms` while behaviours run, and the rules judge the state at the end. The outcome replay starts with the same reaction, so what the child sees is what was judged.
+- **`maxMoves`** limits how many of `who` the child may move; extra drags are refused in the player and ignored by the judge. Dropping a player back on his start frees the move.
+- **`assist`** (`full` | `some` | `none`, lesson or stage): `some` hides halos, lane glow and the carried intro spotlight; `none` also hides the yellow child's player and the hint button. The checker's difficulty band counts `none` as four extra players and warns when a ghost hint comes too early.
+- No `schemaVersion` bump: all fields optional, old lessons unchanged.
+
+## D21 — Dribbling (M4.8)
+- **`dribble` interaction.** `who` is the ball carrier (exactly one). The child draws the carry from him; the answer is `{type:"dribble", path, release?}`, the solution `moves[carrier].path` plus `release`. `interaction.dribble`: `release` none / player / space, `to` (teammates for a player release), `maxLengthM` (25), `speedMps` (5).
+- **The carry is simulated, not drawn.** The carrier runs the smoothed path at his speed while every opponent behaviour runs. Any opponent within 1.2 m wins the ball: the carry stops, a `tackle` event fires and, in the replay, the tackler breaks away 5 m with the ball while the other behaviours stop.
+- **Judged at the release.** The rules see the picture at the end of the carry (as with D20's reaction). `keeps_ball` (not tackled, closest opponent ≥ 1.2 m + margin) and `commits` (a defender within m of the carrier at the release, half-position grace) are new; `pass_clear` and `breaks_line` also work for the release, which uses the D20 race model (a release to a teammate is cut out when an opponent reaches its line first).
+- **`engage` behaviour** for 1v1 / 2v1 defending: until the carrier comes within `engageM` (7 m) the defender shades across to cover the pass to `mark` (the nearest point of that lane, 30–70 % along it, at 4 m/s); then he takes a spot 1.8 m goal-side of the carrier at `speedMps` (5) and backs off at most 3 m/s. A carrier who keeps driving at him closes the gap and is tackled; one who releases while he is stepping out finds the partner free. The latch is per simulation.
+- **Playback:** the carry plays first, then the ending from where it finished (`play_answer` plays the release). The player draws the carry as the ball's dotted yellow trail; pressing on the carrier again redraws it.
+- No `schemaVersion` bump: all fields optional.
+
+## D22 — Vision cones and body shape (M4.9)
+- Every outfield player of ours shows a **vision cone**: 60° each side of his facing, 11 m long (longer when the camera is far out), white, fading out, 0.4 opacity, with an eye in the middle. It turns with the player during playback, so the child sees what each player can and cannot see.
+- `scene.vision`: `attackers` (default), `child` (only the child's player) or `none`. Opponents and goalkeepers never show one.
+- The cone is a picture, not a rule: the `sees` rule still judges with 95° each side (peripheral vision). The cone shows where the player is looking.
+- Every token has **shoulders and hands** across its facing, so an open or closed body reads at a glance.
+
+## D23 — Pass in front, calmer races (M4.9)
+- **`lead_pass {who, minM=2, maxM=12}`**: for a pass into space or a dribble release, the ball must go minM–maxM metres in front of the receiver (towards the goal he attacks). It is what tells "into space" from "to his feet". Half-position grace.
+- **Who chases a pass into space:** the winner runs onto it; opponents run only if they were within 0.4 s of winning it, and stop 3 m short; the winner's teammates hold their positions. Before, everyone within 1.6 s ran, which pulled whole lines out of shape in story lessons.
+- Stage views keep `scene.vision`.
+- Fixture `open-the-half-space`: a five-stage story (move #8 so their #6 follows; #9 drops with an open body; one touch into space for #8; #7 comes inside between #5 and #3; #8 plays #7 in behind; finale).

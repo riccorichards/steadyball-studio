@@ -97,3 +97,27 @@ export function TextArea({ label, value, onChange, max, rows = 2, lang }: { labe
     </label>
   );
 }
+
+/** Tick the players that take part. */
+export function PlayersPick({ lesson, value, onChange, team }: { lesson: Lesson; value: readonly string[]; onChange: (v: string[]) => void; team?: "home" | "away" }) {
+  const players = lesson.scene.players.filter((p) => !team || p.team === team);
+  return (
+    <div className="pst-picks" role="group" aria-label="Players">
+      {players.map((p) => {
+        const on = value.includes(p.id);
+        return (
+          <button
+            key={p.id}
+            type="button"
+            className={`pst-chip ${p.isGK ? `gk-${p.team}` : p.team}${on ? " on" : " off"}`}
+            aria-pressed={on}
+            title={`${p.team === "home" ? "Home" : "Away"} #${p.number}`}
+            onClick={() => onChange(on ? value.filter((v) => v !== p.id) : [...value, p.id])}
+          >
+            {p.number}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

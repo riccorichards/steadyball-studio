@@ -29,7 +29,7 @@ const paths = (issues: Issue[]) => issues.map((i) => formatPath(i.path));
 describe("M1 gate: every fixture validates", () => {
   it("has the five reference challenges", () => {
     expect(fixtureFiles.sort()).toEqual(
-      ["curved-run", "cut-back", "half-turn", "passing-triangle", "third-man"].map((n) => `${n}.lesson.json`),
+      ["curved-run", "cut-back", "escape-the-press", "half-turn", "open-the-half-space", "passing-triangle", "pull-the-cb", "story-run-behind", "third-man", "through-ball", "two-v-one"].map((n) => `${n}.lesson.json`),
     );
   });
   for (const f of fixtureFiles) {

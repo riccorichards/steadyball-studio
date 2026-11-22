@@ -7,3 +7,5 @@ export * from "./store";
 export { Studio, AUTOSAVE_MS, type StudioProps } from "./Studio";
 export { STUDIO_CSS, injectStudioCss } from "./css";
 export { downloadJson } from "./components/Toolbar";
+export * from "./stageOps";
+export { viewReport, locateIssue, type StageIssue } from "./context";

@@ -254,6 +254,17 @@
                       "gapM": {
                         "type": "number",
                         "minimum": 0
+                      },
+                      "speedMps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "when": {
+                        "type": "string",
+                        "enum": [
+                          "outcomes",
+                          "always"
+                        ]
                       }
                     },
                     "required": [
@@ -277,6 +288,13 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9_]{0,15}$"
                         }
+                      },
+                      "when": {
+                        "type": "string",
+                        "enum": [
+                          "outcomes",
+                          "always"
+                        ]
                       }
                     },
                     "required": [
@@ -299,6 +317,13 @@
                       "speedMps": {
                         "type": "number",
                         "exclusiveMinimum": 0
+                      },
+                      "when": {
+                        "type": "string",
+                        "enum": [
+                          "outcomes",
+                          "always"
+                        ]
                       }
                     },
                     "required": [
@@ -347,11 +372,57 @@
                             "additionalProperties": false
                           }
                         ]
+                      },
+                      "when": {
+                        "type": "string",
+                        "enum": [
+                          "outcomes",
+                          "always"
+                        ]
                       }
                     },
                     "required": [
                       "kind",
                       "zone"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "engage"
+                      },
+                      "target": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                      },
+                      "engageM": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "speedMps": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 8
+                      },
+                      "mark": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                      },
+                      "when": {
+                        "type": "string",
+                        "enum": [
+                          "outcomes",
+                          "always"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "target"
                     ],
                     "additionalProperties": false
                   }
@@ -494,6 +565,14 @@
             ],
             "additionalProperties": false
           }
+        },
+        "vision": {
+          "type": "string",
+          "enum": [
+            "attackers",
+            "child",
+            "none"
+          ]
         }
       },
       "required": [
@@ -513,7 +592,9 @@
             "path",
             "pass_sequence",
             "choose",
-            "tap_target"
+            "tap_target",
+            "pass_space",
+            "dribble"
           ]
         },
         "who": {
@@ -665,6 +746,59 @@
         "tapRadiusM": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "maxMoves": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 11
+        },
+        "pass": {
+          "type": "object",
+          "properties": {
+            "lofted": {
+              "type": "boolean"
+            },
+            "speedMps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "maxLengthM": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "dribble": {
+          "type": "object",
+          "properties": {
+            "maxLengthM": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 60
+            },
+            "speedMps": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 7
+            },
+            "release": {
+              "type": "string",
+              "enum": [
+                "none",
+                "player",
+                "space"
+              ]
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,15}$"
+              }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1387,6 +1521,393 @@
               "params"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "reaches_first"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "who": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                  },
+                  "marginM": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "who"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "pass_clear"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "clearanceM": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "count_in_zone"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "zone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "x0": {
+                            "type": "number"
+                          },
+                          "x1": {
+                            "type": "number"
+                          },
+                          "y0": {
+                            "type": "number"
+                          },
+                          "y1": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x0",
+                          "x1",
+                          "y0",
+                          "y1"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "team": {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "away"
+                    ]
+                  },
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                },
+                "required": [
+                  "zone",
+                  "team"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "gap_width"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                  },
+                  "b": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                  },
+                  "m": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "a",
+                  "b",
+                  "m"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "breaks_line"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "minItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                    }
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                  }
+                },
+                "required": [
+                  "line"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "keeps_ball"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "marginM": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "commits"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "who": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                  },
+                  "m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "who"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "lead_pass"
+              },
+              "failKey": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$"
+              },
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "soft"
+                ]
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "who": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,15}$"
+                  },
+                  "minM": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "maxM": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "who"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "failKey",
+              "params"
+            ],
+            "additionalProperties": false
           }
         ]
       }
@@ -1459,6 +1980,46 @@
             {
               "type": "string",
               "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "passTo": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "release": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,15}$"
             },
             {
               "type": "object",

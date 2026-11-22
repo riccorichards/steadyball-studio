@@ -23,7 +23,13 @@ export const STUDIO_CSS = `
 .pst-top{grid-area:top;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 .pst-title{font-weight:700;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pst-tabs{display:flex;gap:2px;margin:0 8px;background:#0d1b2d;border-radius:10px;padding:3px}
-.pst-tab{border:0;background:transparent;padding:6px 12px;border-radius:8px;color:var(--muted)}
+.pst-picks{display:flex;flex-wrap:wrap;gap:6px}
+.pst-picks .pst-chip{border:0;cursor:pointer;width:30px;height:30px;font-size:13px}
+.pst-picks .pst-chip.off{opacity:.35}
+.pst-picks .pst-chip.on{outline:2px solid var(--flood);outline-offset:1px}
+.pst-stages{display:flex;gap:2px;margin:0 8px 0 0;background:#0d1b2d;border-radius:10px;padding:3px;align-items:center}
+.pst-stages::before{content:"Stage";font-size:11px;color:var(--muted);padding:0 6px}
+.pst-tab{border:0;background:transparent;padding:6px 10px;white-space:nowrap;border-radius:8px;color:var(--muted)}
 .pst-tab[aria-selected=true]{background:var(--flood);color:#0a1b2e;font-weight:700}
 .pst-spacer{flex:1}
 .pst-btn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:6px 11px;white-space:nowrap}

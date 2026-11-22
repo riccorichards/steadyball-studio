@@ -171,6 +171,9 @@ export function setInteractionType(lesson: Lesson, type: InteractionType): Lesso
   delete it.options;
   delete it.path;
   delete it.tapRadiusM;
+  delete it.pass;
+  delete it.maxMoves;
+  delete it.dribble;
   const tol = l.solution.tolerance;
   switch (type) {
     case "drag":
@@ -200,6 +203,46 @@ export function setInteractionType(lesson: Lesson, type: InteractionType): Lesso
       it.who = [];
       l.solution = { pick: child ?? l.scene.players[0]!.id, tolerance: tol };
       break;
+    case "pass_space": {
+      // Receivers: our players except the one on the ball. The pass goes 8 m ahead of the child's player.
+      it.who = l.scene.players.filter((p) => p.team === "home" && p.id !== holder && !p.isGK).map((p) => p.id);
+      const at = (l.scene.players.find((p) => p.id === (child !== holder ? child : it.who[0]))?.at ?? { x: 50, y: 60 }) as P;
+      l.solution = { passTo: { x: at.x, y: Math.min(98, at.y + 8) }, tolerance: tol };
+      break;
+    }
+    case "dribble": {
+      // The carrier is whoever has the ball; the carry goes 8 m forward until the coach demonstrates it.
+      const carrier = holder ?? child;
+      it.who = carrier ? [carrier] : [];
+      it.dribble = { release: "none" };
+      const at = l.scene.players.find((p) => p.id === carrier)?.at as P | undefined;
+      l.solution = { moves: carrier && at ? { [carrier]: { path: [at, { x: at.x, y: Math.min(98, at.y + 8) }] } } : {}, tolerance: tol };
+      break;
+    }
+  }
+  return l;
+}
+
+/** Dribble settings: what happens at the end of the carry. The stored release is reset to fit. */
+export function setDribble(lesson: Lesson, patch: Partial<NonNullable<Lesson["interaction"]["dribble"]>>): Lesson {
+  const l = clone(lesson);
+  const d = { ...(l.interaction.dribble ?? {}), ...patch };
+  for (const k of Object.keys(d) as (keyof typeof d)[]) if (d[k] === undefined) delete d[k];
+  const rel = d.release ?? "none";
+  if (rel !== "player") delete d.to;
+  else if (!d.to?.length) {
+    const carrier = l.interaction.who[0];
+    d.to = l.scene.players.filter((p) => p.team === "home" && p.id !== carrier && !p.isGK).map((p) => p.id).slice(0, 1);
+  }
+  l.interaction.dribble = d;
+  const cur = l.solution.release;
+  if (rel === "none") delete l.solution.release;
+  else if (rel === "player" && (typeof cur !== "string" || !d.to?.includes(cur))) l.solution.release = d.to![0]!;
+  else if (rel === "space" && (cur === undefined || typeof cur === "string")) {
+    const carrier = l.interaction.who[0];
+    const path = carrier ? l.solution.moves?.[carrier]?.path : undefined;
+    const end = path?.[path.length - 1] ?? { x: 50, y: 60 };
+    l.solution.release = { x: end.x, y: Math.min(98, end.y + 10) };
   }
   return l;
 }
@@ -290,10 +333,11 @@ export function moveRule(lesson: Lesson, index: number, dir: -1 | 1): Lesson {
 // ── Scripts and text ─────────────────────────────────────────
 
 /** "intro", "success", "fail" (one ending for every failure) or "fail:<key>". */
-export type ScriptKey = "intro" | "success" | "fail" | `fail:${string}`;
+export type ScriptKey = "intro" | "success" | "fail" | `fail:${string}` | "finale";
 
 export function getScript(lesson: Lesson, key: ScriptKey): Script {
   if (key === "intro") return lesson.intro;
+  if (key === "finale") return lesson.finale ?? EMPTY_SCRIPT;
   if (key === "success") return lesson.outcomes.success;
   const f = lesson.outcomes.fail;
   const single = "steps" in f && Array.isArray((f as Script).steps);
@@ -304,6 +348,11 @@ export function getScript(lesson: Lesson, key: ScriptKey): Script {
 
 export function setScript(lesson: Lesson, key: ScriptKey, script: Script): Lesson {
   const l = clone(lesson);
+  if (key === "finale") {
+    if (script.steps.length) l.finale = script;
+    else delete l.finale;
+    return l;
+  }
   if (key === "intro") l.intro = script;
   else if (key === "success") l.outcomes.success = script;
   else {
@@ -400,6 +449,27 @@ export function templateFromLesson(l: Lesson, id: string, name: Localized): Temp
   };
 }
 
+/**
+ * Points are strictly {x, y}. Studio versions before M4.9 recorded the first point of a curved
+ * run with the player's facing attached ("Unrecognized key: facing"). Strip it; report how many.
+ */
+export function cleanPoints<T>(doc: T): { doc: T; fixed: number } {
+  let fixed = 0;
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk);
+    if (!v || typeof v !== "object") return v;
+    const o = v as Record<string, unknown>;
+    if (typeof o.x === "number" && typeof o.y === "number" && "facing" in o && !("id" in o)) {
+      fixed++;
+      const { facing: _f, ...rest } = o;
+      return rest;
+    }
+    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, walk(x)]));
+  };
+  const out = walk(doc) as T;
+  return { doc: fixed ? out : doc, fixed };
+}
+
 // ── Lenient import (AI or hand-written JSON) ─────────────────
 
 export interface ImportResult {
@@ -415,7 +485,9 @@ export interface ImportResult {
  */
 export function importLesson(raw: unknown): ImportResult {
   const notes: string[] = [];
-  const m = migrate(raw);
+  const cleaned = cleanPoints(raw);
+  if (cleaned.fixed) notes.push(`Removed a stray "facing" from ${cleaned.fixed} run point(s)`);
+  const m = migrate(cleaned.doc);
   if (!m.ok) throw new Error(m.message);
   const doc = (typeof m.doc === "object" && m.doc !== null ? m.doc : {}) as Record<string, unknown>;
   const full = LessonSchema.safeParse(doc);
@@ -495,4 +567,36 @@ export function importLesson(raw: unknown): ImportResult {
   const final = LessonSchema.safeParse(lesson);
   if (!final.success) throw new Error("This file could not be turned into a lesson");
   return { lesson: final.data, notes };
+}
+
+// ── Hint ladder ──────────────────────────────────────────────
+
+type HintT = NonNullable<Lesson["hints"]>[number];
+
+/** Add the next hint level: one more mistake than the last level, or after 1. */
+export function addHint(lesson: Lesson): Lesson {
+  const hints = lesson.hints ?? [];
+  if (hints.length >= 5) return lesson;
+  const after = Math.min(10, (hints[hints.length - 1]?.afterWrong ?? 0) + (hints.length ? 2 : 1));
+  return { ...lesson, hints: [...hints, { afterWrong: after, text: { ka: "", en: "" } }] };
+}
+
+export function updateHint(lesson: Lesson, i: number, patch: Partial<HintT>): Lesson {
+  if (!lesson.hints?.[i]) return lesson;
+  const next = { ...lesson.hints[i]!, ...patch };
+  for (const k of Object.keys(next) as (keyof HintT)[]) if (next[k] === undefined) delete next[k];
+  return { ...lesson, hints: lesson.hints.map((h, j) => (j === i ? next : h)) };
+}
+
+export function removeHint(lesson: Lesson, i: number): Lesson {
+  const hints = (lesson.hints ?? []).filter((_, j) => j !== i);
+  const { hints: _h, ...rest } = lesson;
+  return hints.length ? { ...rest, hints } : rest;
+}
+
+/** Put a drawn rectangle into a hint: the spotlight area, or one more revealed area. */
+export function setHintRect(lesson: Lesson, i: number, field: "spotlight" | "reveal", r: Rect): Lesson {
+  const h = lesson.hints?.[i];
+  if (!h) return lesson;
+  return updateHint(lesson, i, field === "spotlight" ? { spotlight: { zone: r } } : { reveal: [...(h.reveal ?? []), r] });
 }
