@@ -16,6 +16,8 @@ const LAYERS = {
   "checker-render": { rank: 5, layer: "logic", dom: true },
   player: { rank: 6, layer: "ui", dom: true },
   studio: { rank: 7, layer: "ui", dom: true },
+  // E280: reels use only the app's packages (@steadyball/*, from vendor/), never the Studio's own.
+  reels: { rank: 7, layer: "ui", dom: true, only: [] },
   "adapter-local": { rank: 2, layer: "adapters", only: ["schema"] },
   "adapter-supabase": { rank: 2, layer: "adapters", only: ["schema"] },
 };

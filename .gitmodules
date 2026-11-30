@@ -1,0 +1,3 @@
+[submodule "vendor/steadyball"]
+	path = vendor/steadyball
+	url = https://github.com/riccorichards/steadyball.git

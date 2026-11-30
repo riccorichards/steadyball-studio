@@ -59,3 +59,23 @@ Other commands: `pnpm test`, `pnpm build`, `pnpm --filter @pss/schema json-schem
 | `templates/` | Example templates |
 | `docs/decisions.md` | Decisions that refine the build brief |
 | `TODO.md` | Progress by milestone |
+
+## Reels (E280)
+
+Lesson stories become 9:16 reels, one MP4 per language, played with **the app's own code**: the
+app repo sits in `vendor/steadyball` as a git submodule at a fixed commit, and the reels use its
+`@steadyball/playback` (beats, timeline, drawings, sound timing) and `@steadyball/visuals`
+(stadium, players, ball, arrows, zones), painted as SVG. A reel looks like the app because it is
+the same numbers.
+
+```bash
+git submodule update --init                     # first time, after cloning
+pnpm install
+pnpm reel path/to/lesson.json --lang ka,en,ru   # → out/<lesson-id>.<lang>.mp4
+pnpm reel path/to/lesson.json --voice ./voices  # with the lesson's voice files
+pnpm vendor:update                              # move to the app's latest main
+```
+
+Where the app waits for a tap, the reel holds long enough to read the caption (or hear the
+voice); a question shows its answers, then lights the right one. The sounds are the app's
+(`apps/mobile/assets/sfx`). Remotion is free for teams of up to three people.

@@ -1,0 +1,24 @@
+{
+  "name": "@pss/reels",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lesson stories as 9:16 reels (E280): the app's own playback and visual language, painted as SVG and rendered to MP4 with Remotion, one video per language.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "studio": "remotion studio src/index.tsx"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/fonts": "4.0.547",
+    "@steadyball/content": "workspace:*",
+    "@steadyball/geometry": "workspace:*",
+    "@steadyball/i18n": "workspace:*",
+    "@steadyball/playback": "workspace:*",
+    "@steadyball/sim": "workspace:*",
+    "@steadyball/visuals": "workspace:*",
+    "react": "^19",
+    "react-dom": "^19",
+    "remotion": "4.0.547"
+  }
+}
