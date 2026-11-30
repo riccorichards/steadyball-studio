@@ -16,7 +16,9 @@
     "demo:build": "pnpm --filter @pss/player-demo build",
     "studio": "pnpm --filter @pss/studio-app dev",
     "studio:build": "pnpm --filter @pss/studio-app build",
-    "bundle:player": "node scripts/build-player-package.mjs"
+    "bundle:player": "node scripts/build-player-package.mjs",
+    "reel": "node scripts/reel.mjs",
+    "vendor:update": "git submodule update --init --remote vendor/steadyball && pnpm install"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

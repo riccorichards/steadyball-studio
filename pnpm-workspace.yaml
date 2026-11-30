@@ -1,3 +1,11 @@
 packages:
   - "packages/*"
   - "apps/*"
+  # The app's shared packages (E280), from the git submodule at a fixed commit:
+  # `pnpm vendor:update` moves it to the app's latest main.
+  - "vendor/steadyball/packages/content"
+  - "vendor/steadyball/packages/geometry"
+  - "vendor/steadyball/packages/sim"
+  - "vendor/steadyball/packages/visuals"
+  - "vendor/steadyball/packages/playback"
+  - "vendor/steadyball/packages/i18n"
