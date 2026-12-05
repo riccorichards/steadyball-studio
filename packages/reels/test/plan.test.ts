@@ -10,7 +10,9 @@ describe("a lesson story as a reel (E280, E286: the app's own plan)", () => {
     expect(plan.beats.length).toBeGreaterThan(1);
     expect(plan.introMs).toBeGreaterThan(0);
     expect(plan.beats[0]!.start).toBe(plan.introMs);
-    plan.beats.slice(1).forEach((b, i) => expect(b.start).toBe(plan.beats[i]!.end));
+    plan.beats
+      .slice(1)
+      .forEach((b, i) => expect(b.start).toBe(plan.beats[i]!.end));
     expect(plan.total).toBe(plan.beats.at(-1)!.end + plan.outroMs);
   });
   it("has the same length as the app's reelPlan, so the Studio and the app agree", () => {
@@ -28,11 +30,15 @@ describe("a lesson story as a reel (E280, E286: the app's own plan)", () => {
       expect(b.playStart).toBeGreaterThanOrEqual(b.start);
       expect(b.end).toBeGreaterThanOrEqual(b.playEnd);
     }
-    const withArrow = plan.beats.find((b) => b.overlays.some((o) => o.kind === "arrow"))!;
+    const withArrow = plan.beats.find((b) =>
+      b.overlays.some((o) => o.kind === "arrow"),
+    )!;
     expect(withArrow.playStart).toBeGreaterThan(withArrow.start);
   });
   it("a beat holds for its voice, plus the app's pad", () => {
-    const voiced = planReel(lesson, "ka", { 1: { src: "voice/x.wav", ms: 9000 } });
+    const voiced = planReel(lesson, "ka", {
+      1: { src: "voice/x.wav", ms: 9000 },
+    });
     const b = voiced.beats.find((x) => x.index === 1)!;
     expect(b.voice?.ms).toBe(9000);
     expect(b.end - b.start).toBeGreaterThanOrEqual(9000 + VOICE_PAD_MS);

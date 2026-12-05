@@ -9,7 +9,7 @@ import {
 } from "remotion";
 import { parseCaption } from "@steadyball/content";
 import { STRINGS, pick, type Lang } from "@steadyball/i18n";
-import { STAGE_COLORS, soundCues } from "@steadyball/playback";
+import { STAGE_COLORS, STORY_PACE, soundCues } from "@steadyball/playback";
 import {
   FPS,
   H,
@@ -20,7 +20,7 @@ import {
   type ReelPlan,
   type Voices,
 } from "./plan.ts";
-import { PLAYERS, StageView, frameAt, stageOf } from "./stage.tsx";
+import { StageView, stageOf } from "./stage.tsx";
 
 /**
  * A reel in the reels' look (E311): the 3D stage fills the frame and fades into the violet sky,
@@ -66,8 +66,6 @@ export function planOf(p: ReelProps): ReelPlan {
   let plan = plans.get(key);
   if (!plan) {
     plan = planReel(p.lesson, p.lang, p.voices);
-    PLAYERS.clear();
-    for (const pl of plan.scene.players) PLAYERS.set(pl.id, pl);
     plans.set(key, plan);
   }
   return plan;
@@ -694,10 +692,7 @@ export const Reel: React.FC<ReelProps> = (props) => {
   const outroStart = plan.total - plan.outroMs;
   const outro = t >= outroStart;
   const st = intro ? b.start : t;
-  const dir = b.tl.directorStates[b.tl.director[frameAt(b, st)] ?? 0];
-  const spot = dir?.spot ?? null;
-  const lit = spot && "players" in spot.on ? new Set(spot.on.players) : null;
-  const pic = stageOf(plan, b, st, { pulse: dir?.pulse ?? [], lit });
+  const pic = stageOf(plan, b, st);
   const chapters = chaptersOf(plan, lang);
   const asking = b.askAt !== null && t >= b.askAt;
 
@@ -716,7 +711,9 @@ export const Reel: React.FC<ReelProps> = (props) => {
           ? soundCues(rb.tl).map((c, i) => (
               <Sequence
                 key={`${rb.index}-${i}`}
-                from={Math.round(((rb.playStart + c.w) / 1000) * FPS)}
+                from={Math.round(
+                  ((rb.playStart + c.w * STORY_PACE) / 1000) * FPS,
+                )}
                 durationInFrames={FPS * 3}
               >
                 <Audio

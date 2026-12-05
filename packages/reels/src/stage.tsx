@@ -1,5 +1,4 @@
 import React from "react";
-import type { Overlay } from "@steadyball/content";
 import { pick, type Lang } from "@steadyball/i18n";
 import {
   FIGURE_PARTS,
@@ -8,209 +7,99 @@ import {
   STAGE_H,
   STAGE_KITS,
   STAGE_W,
-  camBetween,
-  cameraFor,
-  keyframeAt,
   liveOverlayFrames,
-  overlayPrims,
+  primsAt,
+  stageArrows,
+  stageBox,
+  stageCam,
   stageCamera,
+  stageCast,
+  stageDirector,
+  stageInput,
   stagePicture,
-  stageYaw,
+  stillPrims,
+  storyFrame,
   type CamKey,
   type Prim,
-  type StageActor,
   type StageItem,
   type StagePicture,
   type Timeline,
 } from "@steadyball/playback";
-import { TICK_MS, snapshot, type SimState } from "@steadyball/sim";
+import type { Scene } from "@steadyball/content";
 import type { ReelBeat, ReelPlan } from "./plan.ts";
 
 /**
  * The stage painter (E311): draws the app's shared stage picture (`stagePicture` in
- * @steadyball/playback) as SVG. Everything about what is where and in which colour is decided
- * there, so the app (Skia) and the reel (this) show the same picture. This file only turns the
- * reel's beats into the stage's input and paints the list.
+ * @steadyball/playback) as SVG. What is where, the camera, the pace and the colours are decided
+ * there (the app's lesson player calls the same helpers), so a lesson and its reel are one
+ * picture. This file only paints the list.
  */
 const FONT_NUM = "'Exo 2', sans-serif";
 const fontFor = (lang: Lang) =>
   lang === "ka" ? "'Noto Sans Georgian', sans-serif" : "'Exo 2', sans-serif";
 
-/** The scene's players by id (set per reel by `planOf`). */
-export const PLAYERS = new Map<
-  string,
-  {
-    team: "home" | "away";
-    number: number;
-    isGK?: boolean | undefined;
-    highlight?: boolean | undefined;
-  }
->();
-
-/* ── the reel's beats as the stage's input ── */
-
-const live = new WeakMap<Timeline, Prim[][] | null>();
-function liveOf(b: ReelBeat): Prim[][] | null {
-  if (!live.has(b.tl)) {
+/** Worked out once per beat: the live drawings, the still ones, the arrows, the camera's box. */
+interface Prepared {
+  live: Prim[][] | null;
+  still: Prim[];
+  arrows: ReturnType<typeof stageArrows>;
+  box: ReturnType<typeof stageBox>;
+}
+const prepared = new WeakMap<Timeline, Prepared>();
+function prep(b: ReelBeat, players: Scene["players"]): Prepared {
+  let p = prepared.get(b.tl);
+  if (!p) {
     const clip = b.played.clip;
-    live.set(
-      b.tl,
-      clip.kind === "play"
-        ? liveOverlayFrames(clip.sim, b.overlays, b.played.final)
-        : null,
-    );
-  }
-  return live.get(b.tl) ?? null;
-}
-
-/** The timeline frame on screen for a beat at reel ms `t`. */
-export function frameAt(b: ReelBeat, t: number): number {
-  const wall = Math.max(0, t - b.playStart);
-  const k = Math.min(b.tl.wallToFrame.length - 1, Math.floor(wall / TICK_MS));
-  return b.tl.wallToFrame[k] ?? 0;
-}
-
-/**
- * The camera for a beat at reel ms `t`: framed on everyone and the ball over the whole beat (the
- * app's director box is the scene's whole focus, far too wide for a camera this low), so it holds
- * still through the beat and glides to the next one. The yaw sways slowly all the time.
- */
-const GLIDE_MS = 700;
-const PAD_M = 2;
-const boxes = new WeakMap<
-  Timeline,
-  { x: number; y: number; w: number; h: number }
->();
-/** Who the beat is about: YOU and every player its own drawings name (the ball is added by the box). */
-function castOf(b: ReelBeat): Set<string> {
-  const ids = new Set<string>();
-  const walk = (v: unknown) => {
-    if (typeof v === "string") {
-      if (PLAYERS.has(v)) ids.add(v);
-    } else if (Array.isArray(v)) v.forEach(walk);
-    else if (v && typeof v === "object") Object.values(v).forEach(walk);
-  };
-  // the beat's own drawings, not the scene's (those often name everyone)
-  walk(b.played.beat.overlays ?? []);
-  for (const [id, p] of PLAYERS)
-    if (p.highlight && p.team === "home") ids.add(id);
-  return ids;
-}
-function beatBox(b: ReelBeat) {
-  let box = boxes.get(b.tl);
-  if (!box) {
-    const cast = castOf(b);
-    const xs = [...b.tl.bx];
-    const ys = [...b.tl.by];
-    b.tl.ids.forEach((id, k) => {
-      if (!cast.has(id)) return;
-      xs.push(...(b.tl.px[k] ?? []));
-      ys.push(...(b.tl.py[k] ?? []));
-    });
-    const x0 = Math.min(...xs) - PAD_M;
-    const y0 = Math.min(...ys) - PAD_M;
-    box = {
-      x: x0,
-      y: y0,
-      w: Math.max(...xs) + PAD_M - x0,
-      h: Math.max(...ys) + PAD_M - y0,
+    p = {
+      live:
+        clip.kind === "play"
+          ? liveOverlayFrames(clip.sim, b.overlays, b.played.final)
+          : null,
+      still: stillPrims(
+        b.overlays,
+        clip.kind === "play" ? (clip.rewindTo ?? clip.sim.final) : clip.state,
+      ),
+      arrows: stageArrows(b.tl, b.overlays),
+      box: stageBox(b.tl, stageCast(players, b.played.beat.overlays ?? [])),
     };
-    boxes.set(b.tl, box);
+    prepared.set(b.tl, p);
   }
-  return box;
+  return p;
 }
-function rawCam(b: ReelBeat, t: number): CamKey {
-  return cameraFor(beatBox(b), stageYaw(t));
-}
+
+/** The timeline frame on screen for a beat at reel ms `t` (the kids' pace). */
+export const frameAt = (b: ReelBeat, t: number): number =>
+  storyFrame(b.tl, t - b.playStart);
+
+/** The camera at reel ms `t`: framed on the beat's cast; a new beat glides in from the last. */
 export function camAt(plan: ReelPlan, b: ReelBeat, t: number): CamKey {
   const i = plan.beats.indexOf(b);
   const prev = i > 0 ? plan.beats[i - 1] : undefined;
-  const now = rawCam(b, t);
-  const since = t - b.start;
-  if (!prev || since >= GLIDE_MS) return now;
-  return camBetween(rawCam(prev, b.start - 1), now, since / GLIDE_MS);
+  return stageCam(
+    prep(b, plan.scene.players).box,
+    prev ? prep(prev, plan.scene.players).box : null,
+    t - b.start,
+    t,
+  );
 }
 
-export function stageOf(
-  plan: ReelPlan,
-  b: ReelBeat,
-  t: number,
-  dir: { pulse?: string[]; lit?: Set<string> | null },
-): StagePicture {
+export function stageOf(plan: ReelPlan, b: ReelBeat, t: number): StagePicture {
+  const p = prep(b, plan.scene.players);
   const f = frameAt(b, t);
-  const clip = b.played.clip;
-  const playing = clip.kind === "play" && t - b.playStart < b.tl.durationMs;
-  let prims: Prim[];
-  const lv = liveOf(b);
-  if (playing && lv && lv.length)
-    prims = lv[Math.min(lv.length - 1, keyframeAt(f, lv.length))] ?? [];
-  else {
-    const final: SimState =
-      clip.kind === "play" ? (clip.rewindTo ?? clip.sim.final) : clip.state;
-    const snap = snapshot(final);
-    prims = b.overlays
-      .filter((o) => o.kind !== "arrow")
-      .flatMap((o) => {
-        try {
-          return overlayPrims(o, snap);
-        } catch {
-          return [];
-        }
-      });
-  }
-  const pulse = new Set(dir.pulse ?? []);
-  const actors: StageActor[] = b.tl.ids.flatMap((id, k) => {
-    const p = PLAYERS.get(id);
-    if (!p) return [];
-    const me = !!p.highlight && p.team === "home";
-    return [
-      {
-        id,
-        x: b.tl.px[k]?.[f] ?? 0,
-        y: b.tl.py[k]?.[f] ?? 0,
-        kit: me ? "you" : p.isGK ? "keeper" : p.team,
-        // the reels show YOU by colour and number, as the captions call him ("the 9")
-        chip: String(p.number),
-        you: me,
-        alpha: dir.lit && !dir.lit.has(id) ? 0.35 : 1,
-        pulse: pulse.has(id),
-      },
-    ];
-  });
-  const at0 = (ref: string | { x: number; y: number }) => {
-    if (typeof ref !== "string")
-      return { x: ref.x * 0.68, y: (100 - ref.y) * 1.05 };
-    const k = b.tl.ids.indexOf(ref);
-    return k < 0 ? null : { x: b.tl.px[k]?.[0] ?? 0, y: b.tl.py[k]?.[0] ?? 0 };
-  };
-  const arrows = b.overlays
-    .filter((o): o is Extract<Overlay, { kind: "arrow" }> => o.kind === "arrow")
-    .flatMap((o) => {
-      const from = at0(o.from);
-      const to = at0(o.to);
-      return from && to
-        ? [
-            {
-              from,
-              to,
-              style: o.style,
-              tone: o.tone,
-              bend: o.bend,
-              order: o.order,
-            },
-          ]
-        : [];
-    });
-  const held = (b.tl.bh[f] ?? 0) * 0.9;
-  const cam = stageCamera(camAt(plan, b, t));
-  return stagePicture(cam, {
-    actors,
-    ball: { x: (b.tl.bx[f] ?? 0) + held, y: (b.tl.by[f] ?? 0) + held * 0.4 },
-    prims,
-    arrows,
-    arrowMs: t - b.start,
-    ms: t,
-  });
+  const playing = b.played.clip.kind === "play" && t < b.playEnd;
+  return stagePicture(
+    stageCamera(camAt(plan, b, t)),
+    stageInput({
+      tl: b.tl,
+      f,
+      players: plan.scene.players,
+      prims: primsAt(f, playing, p.live, p.still),
+      arrows: p.arrows,
+      arrowMs: t - b.start,
+      ms: t,
+      dir: stageDirector(b.tl, f),
+    }),
+  );
 }
 
 /* ── the painter ── */

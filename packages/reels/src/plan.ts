@@ -9,12 +9,12 @@ import {
 import { pick, type Lang } from "@steadyball/i18n";
 import {
   reelPlan,
+  storyFrame,
   timelineOf,
   stillOf,
   type PlayedBeat,
   type Timeline,
 } from "@steadyball/playback";
-import { TICK_MS } from "@steadyball/sim";
 
 /**
  * A lesson story as a reel (E280, E286): the timing is the app's own `reelPlan` from
@@ -145,14 +145,13 @@ export function beatAt(plan: ReelPlan, t: number): ReelBeat | null {
   return plan.beats[plan.beats.length - 1] ?? null;
 }
 
-/** The timeline frame to show for a beat at reel ms `t`, and the beat's own wall clock. */
+/** The timeline frame to show for a beat at reel ms `t` (the kids' pace, E311), and the beat's own wall clock. */
 export function frameOf(
   b: ReelBeat,
   t: number,
 ): { frame: number; wall: number } {
   const wall = Math.max(0, t - b.playStart);
-  const k = Math.min(b.tl.wallToFrame.length - 1, Math.floor(wall / TICK_MS));
-  return { frame: b.tl.wallToFrame[k] ?? 0, wall };
+  return { frame: storyFrame(b.tl, wall), wall };
 }
 
 export const framesOf = (ms: number) => Math.ceil((ms / 1000) * FPS);
