@@ -18,6 +18,7 @@ import {
   planReel,
   type ReelBeat,
   type ReelPlan,
+  type AskVoices,
   type Voices,
 } from "./plan.ts";
 import { StageView, stageOf } from "./stage.tsx";
@@ -46,7 +47,12 @@ for (const [family, file, weight, style] of [
   void loadFont({ family, url: staticFile(`fonts/${file}`), weight, style });
 
 /** The props a reel is rendered from: the lesson file as it is, the language, its voices. */
-export type ReelProps = { lesson: unknown; lang: Lang; voices?: Voices };
+export type ReelProps = {
+  lesson: unknown;
+  lang: Lang;
+  voices?: Voices;
+  asks?: AskVoices;
+};
 
 const C = {
   ...STAGE_COLORS,
@@ -62,10 +68,10 @@ const body = (lang: Lang) =>
 
 const plans = new Map<string, ReelPlan>();
 export function planOf(p: ReelProps): ReelPlan {
-  const key = `${p.lang}:${JSON.stringify(p.voices ?? {})}:${String((p.lesson as { id?: string }).id)}`;
+  const key = `${p.lang}:${JSON.stringify(p.voices ?? {})}:${JSON.stringify(p.asks ?? {})}:${String((p.lesson as { id?: string }).id)}`;
   let plan = plans.get(key);
   if (!plan) {
-    plan = planReel(p.lesson, p.lang, p.voices);
+    plan = planReel(p.lesson, p.lang, p.voices, p.asks);
     plans.set(key, plan);
   }
   return plan;
@@ -742,6 +748,16 @@ export const Reel: React.FC<ReelProps> = (props) => {
             from={Math.round((rb.start / 1000) * FPS)}
           >
             <Audio src={staticFile(rb.voice.src)} />
+          </Sequence>
+        ) : null,
+      )}
+      {plan.beats.map((rb) =>
+        rb.askVoice && rb.askAt !== null ? (
+          <Sequence
+            key={`ask-${rb.index}`}
+            from={Math.round((rb.askAt / 1000) * FPS)}
+          >
+            <Audio src={staticFile(rb.askVoice.src)} />
           </Sequence>
         ) : null,
       )}

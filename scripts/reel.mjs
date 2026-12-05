@@ -95,8 +95,22 @@ for (const lang of langs) {
       };
     });
   }
+  // E315: each question's own voice, played when the question appears
+  const asks = {};
+  if (voiceDir)
+    story.forEach((beat, i) => {
+      const ref = beat.predict?.voice?.[lang];
+      const path = typeof ref === "string" ? ref : ref?.file;
+      if (!path) return;
+      const src = join(resolve(voiceDir), path);
+      if (!existsSync(src))
+        return console.warn(`no question voice for beat ${i + 1}: ${path}`);
+      const name = `${lang}-${i}-q-${basename(path)}`;
+      copyFileSync(src, join(pkg, "public/voice", name));
+      asks[i] = { src: `voice/${name}` };
+    });
   const props = join(out, `.props-${lang}.json`);
-  writeFileSync(props, JSON.stringify({ lesson, lang, voices }));
+  writeFileSync(props, JSON.stringify({ lesson, lang, voices, asks }));
   const dest = join(out, `${lesson.id}.${lang}.mp4`);
   const tmp = join(out, `.${lesson.id}.${lang}.tmp.mp4`);
   const browser = process.env.REMOTION_BROWSER

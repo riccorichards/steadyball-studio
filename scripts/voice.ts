@@ -72,6 +72,10 @@ if (!step) {
 const story = step.story as (Json & {
   say: Record<string, string>;
   voice?: Record<string, unknown>;
+  predict?: {
+    question: Record<string, string>;
+    voice?: Record<string, unknown>;
+  };
 })[];
 const dir = resolve(opt("out", join(root, "voices"))!, lesson.id);
 mkdirSync(dir, { recursive: true });
@@ -150,6 +154,8 @@ interface Job {
   key: { start: number; end: number } | null;
   path: string;
   rel: string;
+  /** E315: the question's voice, not the caption's. */
+  ask?: boolean;
 }
 const jobs: Job[] = [];
 story.forEach((beat, i) => {
@@ -167,6 +173,18 @@ story.forEach((beat, i) => {
       path: join(dir, `${String(i)}.${lang}.wav`),
       rel,
     });
+    // E315: the question is read aloud too (no key word, so nothing to align)
+    const q = beat.predict?.question[lang];
+    if (q)
+      jobs.push({
+        beat: i,
+        lang,
+        text: q,
+        key: null,
+        path: join(dir, `${String(i)}.q.${lang}.wav`),
+        rel: `${lesson.id}/${String(i)}.q.${lang}.wav`,
+        ask: true,
+      });
   }
 });
 
@@ -178,7 +196,9 @@ for (const j of jobs) {
     .slice(0, 16);
   const have = manifest[j.rel];
   if (!flag("force") && have?.hash === hash && existsSync(j.path)) continue;
-  process.stdout.write(`speaking beat ${String(j.beat)} ${j.lang} … `);
+  process.stdout.write(
+    `speaking beat ${String(j.beat)}${j.ask ? " question" : ""} ${j.lang} … `,
+  );
   const wav = await speak(j.text);
   writeFileSync(j.path, wav);
   manifest[j.rel] = { hash, ms: wavMs(wav) };
@@ -251,10 +271,16 @@ for (const j of jobs) {
   const beat = story[j.beat]!;
   const keyMs = m.keyMs !== undefined && m.keyMs < m.ms ? m.keyMs : undefined;
   const file = j.rel.replace(/\.wav$/, ".m4a");
-  beat.voice = {
-    ...(beat.voice ?? {}),
-    [j.lang]: { file, ms: m.ms, ...(keyMs !== undefined ? { keyMs } : {}) },
-  };
+  if (j.ask && beat.predict)
+    beat.predict.voice = {
+      ...(beat.predict.voice ?? {}),
+      [j.lang]: { file, ms: m.ms },
+    };
+  else
+    beat.voice = {
+      ...(beat.voice ?? {}),
+      [j.lang]: { file, ms: m.ms, ...(keyMs !== undefined ? { keyMs } : {}) },
+    };
 }
 const outLesson = join(dir, `${lesson.id}.json`);
 writeFileSync(outLesson, JSON.stringify(lesson, null, 2) + "\n");

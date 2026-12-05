@@ -47,6 +47,8 @@ export interface ReelBeat {
   end: number;
   /** The voice file for this beat in public/, and how long it is. */
   voice: { src: string; ms: number } | null;
+  /** The question's voice (E315), from `askAt`. */
+  askVoice: { src: string } | null;
 }
 
 export interface ReelPlan {
@@ -65,6 +67,11 @@ export interface Voices {
   [beat: number]: { src: string; ms: number; keyMs?: number } | undefined;
 }
 
+/** Per beat index: the question's own voice (E315), played when the question appears. */
+export interface AskVoices {
+  [beat: number]: { src: string } | undefined;
+}
+
 export function storyStep(lesson: Lesson) {
   const step = lesson.steps.find(
     (s) => s.kind === "animation" && s.story && s.story.length > 0,
@@ -78,6 +85,7 @@ export function planReel(
   raw: unknown,
   lang: Lang,
   voices: Voices = {},
+  asks: AskVoices = {},
 ): ReelPlan {
   const lesson = LessonSchema.parse(raw);
   const step = storyStep(lesson);
@@ -125,6 +133,7 @@ export function planReel(
       revealAt: q ? q.from + q.revealAt : null,
       end: q ? q.from + q.ms : seg.from + seg.ms,
       voice: voices[seg.beat] ?? null,
+      askVoice: q ? (asks[seg.beat] ?? null) : null,
     });
   });
   return {
