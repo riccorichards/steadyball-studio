@@ -5,7 +5,7 @@ import { STRINGS, pick, type Lang } from "@steadyball/i18n";
 import { chatterAt, soundCues, tagOf, wordsShown, type BeatTag } from "@steadyball/playback";
 import { TICK_MS } from "@steadyball/sim";
 import { INK } from "@steadyball/visuals";
-import { FPS, H, INTRO_MS, PITCH, W, beatAt, planReel, type ReelPlan, type Voices } from "./plan.ts";
+import { FPS, H, PITCH, W, beatAt, planReel, type ReelPlan, type Voices } from "./plan.ts";
 import { PLAYERS, PitchPicture } from "./paint.tsx";
 
 for (const [family, file, weight] of [
@@ -25,23 +25,20 @@ export type ReelProps = { lesson: unknown; lang: Lang; voices?: Voices };
 const FONT = "'Exo 2', 'Noto Sans Georgian', sans-serif";
 const HEAD = "'Exo 2', 'Georgian Condensed', sans-serif";
 const TAG_KEY: Record<BeatTag, string> = {
+  hook: "story.hook",
+  rule: "story.rule",
   situation: "story.situation",
   wrong: "story.wrongWay",
   call: "story.yourCall",
   right: "story.rightWay",
 };
-const TAG_BG: Record<BeatTag, string> = { situation: INK.card, wrong: INK.red, call: INK.gold, right: INK.cyan };
-const TAG_INK: Record<BeatTag, string> = { situation: INK.white, wrong: INK.white, call: INK.bg, right: INK.bg };
+const TAG_BG: Record<BeatTag, string> = { hook: INK.gold, rule: INK.cyan, situation: INK.card, wrong: INK.red, call: INK.gold, right: INK.cyan };
+const TAG_INK: Record<BeatTag, string> = { hook: INK.bg, rule: INK.bg, situation: INK.white, wrong: INK.white, call: INK.bg, right: INK.bg };
 const BANNER = {
   attack: { bg: INK.cyan, ink: INK.bg, key: "story.phase.attack" },
   defend: { bg: INK.red, ink: INK.white, key: "story.phase.defend" },
   transition: { bg: INK.gold, ink: INK.bg, key: "story.phase.transition" },
 } as const;
-const TAGLINE: Record<Lang, string> = {
-  ka: "გაავარჯიშე შენი ფეხბურთის ტვინი.",
-  en: "Train your football brain.",
-  ru: "Тренируй свой футбольный мозг.",
-};
 const s = (lang: Lang, key: string) => (STRINGS[lang] as Record<string, string>)[key] ?? key;
 const caps = (lang: Lang, t: string) => (lang === "ka" ? t : t.toUpperCase());
 
@@ -84,8 +81,8 @@ export const Reel: React.FC<ReelProps> = (props) => {
   const lang = props.lang;
   const t = (useCurrentFrame() / FPS) * 1000;
   const b = beatAt(plan, t) ?? plan.beats[0]!;
-  const intro = t < INTRO_MS;
-  const outroStart = plan.total - 2400;
+  const intro = t < plan.introMs;
+  const outroStart = plan.total - plan.outroMs;
   const outro = t >= outroStart;
   const beatT = t - b.start;
   const tag = tagOf(b.played.beat);
@@ -160,7 +157,7 @@ export const Reel: React.FC<ReelProps> = (props) => {
       {outro && (
         <AbsoluteFill style={{ background: INK.bg, opacity: fadeOut, justifyContent: "center", alignItems: "center", gap: 30 }}>
           <div style={{ color: INK.cyan, fontWeight: 900, fontStyle: "italic", fontSize: 120 }}>STEADYBALL</div>
-          <div style={{ color: "#fff", fontFamily: HEAD, fontWeight: 800, fontSize: 50, textAlign: "center", padding: "0 80px" }}>{TAGLINE[lang]}</div>
+          <div style={{ color: "#fff", fontFamily: HEAD, fontWeight: 800, fontSize: 50, textAlign: "center", padding: "0 80px" }}>{s(lang, "reel.cta")}</div>
         </AbsoluteFill>
       )}
       {/* sound: the pitch's own cues, answers, voices */}

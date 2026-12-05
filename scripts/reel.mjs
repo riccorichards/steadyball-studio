@@ -9,12 +9,14 @@
  * lesson-audio bucket); beats without a file are silent and hold long enough to read.
  */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = join(root, "packages/reels");
+// Remotion's CLI run with this Node (no npx: spawning npx.cmd without a shell fails on Windows).
+const remotionCli = join(pkg, "node_modules/@remotion/cli/remotion-cli.js");
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
   const i = args.indexOf(`--${name}`);
@@ -61,10 +63,10 @@ for (const lang of langs) {
   const browser = process.env.REMOTION_BROWSER ? ["--browser-executable", process.env.REMOTION_BROWSER] : [];
   console.log(`rendering ${basename(dest)} …`);
   execFileSync(
-    "npx",
-    ["remotion", "render", "src/index.tsx", "Reel", tmp, `--props=${props}`, "--crf=20", "--x264-preset=veryfast", ...browser],
+    process.execPath,
+    [remotionCli, "render", "src/index.tsx", "Reel", tmp, `--props=${props}`, "--crf=20", "--x264-preset=veryfast", ...browser],
     { cwd: pkg, stdio: "inherit" },
   );
-  execFileSync("mv", [tmp, dest]);
+  renameSync(tmp, dest);
   console.log(`✓ ${dest}`);
 }
