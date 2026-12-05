@@ -1,9 +1,11 @@
-"""When does a caption's key word start in its voice file? (E314)
+"""Cut one recorded script into its lines, and find each line's key word (E314, E316).
 
-    python scripts/align.py <requests.json>
+    python scripts/align.py <request.json>
 
-requests.json: [{ "id", "wav", "text", "lang", "keyStart" }], text without stars, keyStart the key's
-first character in it. Prints { id: keyMs | null } as JSON on stdout (logs go to stderr).
+request.json: { "wav", "lang", "lines": [{ "text", "keyStart" | null }] }: the lines in the order
+they were read, text without stars, keyStart the key's first character in its line. Prints
+[{ "startMs", "endMs", "keyMs" | null } | null] per line as JSON on stdout (logs go to stderr);
+keyMs counts from the line's own start.
 
 Forced alignment with Meta's MMS aligner (torchaudio.pipelines.MMS_FA): we know every word, so the
 model only has to find where each one is in the audio. Georgian and Russian are romanised first
@@ -27,6 +29,8 @@ NUMBERS = {
     "ka": ["ნული", "ერთი", "ორი", "სამი", "ოთხი", "ხუთი", "ექვსი", "შვიდი", "რვა", "ცხრა", "ათი", "თერთმეტი"],
 }
 UROMAN_LANG = {"ka": "kat", "ru": "rus", "en": "eng"}
+LEAD_MS = 120  # kept before a line's first sound
+TAIL_MS = 300  # kept after its last
 
 
 def log(*a):
@@ -42,7 +46,7 @@ def read_wav(path):
     a = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
     if ch > 1:
         a = a.reshape(-1, ch).mean(axis=1)
-    return torch.from_numpy(a.copy()).unsqueeze(0), rate
+    return torch.from_numpy(a.copy()).unsqueeze(0), rate, len(a) / rate * 1000
 
 
 def spell_digits(word, lang):
@@ -50,8 +54,22 @@ def spell_digits(word, lang):
     return re.sub(r"\d+", lambda m: " " + (names[int(m.group())] if int(m.group()) < len(names) else m.group()) + " ", word)
 
 
+def tokens_of(text, lang, roman, dictionary):
+    """A line's words, and its words as the aligner's letters: [(token, word index)]."""
+    words = [(m.start(), m.group()) for m in re.finditer(r"\S+", text)]
+    out = []
+    for i, (_, w) in enumerate(words):
+        rom = roman.romanize_string(spell_digits(w, lang), lcode=UROMAN_LANG.get(lang)).lower()
+        # "-" is the aligner's blank symbol, so a hyphen splits the word (მე-9 → me cxra)
+        for part in rom.replace("-", " ").split():
+            clean = "".join(c for c in part if c in dictionary and c != "-")
+            if clean:
+                out.append((clean, i))
+    return words, out
+
+
 def main():
-    reqs = json.load(open(sys.argv[1], encoding="utf8"))
+    req = json.load(open(sys.argv[1], encoding="utf8"))
     bundle = torchaudio.pipelines.MMS_FA
     log("loading the aligner …")
     model = bundle.get_model(with_star=False, dl_kwargs={"progress": False})
@@ -59,51 +77,55 @@ def main():
     dictionary = bundle.get_dict(star=None)
     aligner = bundle.get_aligner()
     roman = ur.Uroman()
-    out = {}
-    for r in reqs:
-        try:
-            out[r["id"]] = key_ms(r, bundle, model, dictionary, aligner, roman)
-        except Exception as e:  # one bad file doesn't stop the rest
-            log(f"{r['id']}: {e}")
-            out[r["id"]] = None
-    print(json.dumps(out))
 
+    lang = req["lang"]
+    tokens, where, key_word = [], [], []
+    for li, line in enumerate(req["lines"]):
+        words, toks = tokens_of(line["text"], lang, roman, dictionary)
+        kw = None
+        ks = line.get("keyStart")
+        if ks is not None and words:
+            kw = next((i for i, (s, w) in enumerate(words) if s <= ks < s + len(w)), None)
+            if kw is None:
+                kw = next((i for i, (s, _) in enumerate(words) if s >= ks), len(words) - 1)
+        key_word.append(kw)
+        for t, wi in toks:
+            tokens.append(t)
+            where.append((li, wi))
 
-def key_ms(r, bundle, model, dictionary, aligner, roman):
-    text, lang = r["text"], r["lang"]
-    # words with where they start in the caption
-    words = [(m.start(), m.group()) for m in re.finditer(r"\S+", text)]
-    key_i = next((i for i, (s, w) in enumerate(words) if s <= r["keyStart"] < s + len(w)), None)
-    if key_i is None:
-        key_i = next((i for i, (s, _) in enumerate(words) if s >= r["keyStart"]), len(words) - 1)
-    # each caption word → the letters the aligner knows (a word can become several, or none)
-    tokens, owner = [], []
-    for i, (_, w) in enumerate(words):
-        spoken = spell_digits(w, lang)
-        rom = roman.romanize_string(spoken, lcode=UROMAN_LANG.get(lang)).lower()
-        # "-" is the aligner's blank symbol, so a hyphen splits the word (მე-9 → me cxra)
-        for part in rom.replace("-", " ").split():
-            clean = "".join(c for c in part if c in dictionary and c != "-")
-            if clean:
-                tokens.append(clean)
-                owner.append(i)
-    if not tokens:
-        return None
-    wav, rate = read_wav(r["wav"])
+    wav, rate, total_ms = read_wav(req["wav"])
     if rate != bundle.sample_rate:
         wav = torchaudio.functional.resample(wav, rate, bundle.sample_rate)
     with torch.inference_mode():
         emission, _ = model(wav)
     spans = aligner(emission[0], [[dictionary[c] for c in t] for t in tokens])
-    sec_per_frame = wav.size(1) / emission.size(1) / bundle.sample_rate
-    # the first aligned piece of the key word; else the end of the word before it
-    for t, i in enumerate(owner):
-        if i == key_i:
-            return round(spans[t][0].start * sec_per_frame * 1000)
-    before = [t for t, i in enumerate(owner) if i < key_i]
-    if before:
-        return round(spans[before[-1]][-1].end * sec_per_frame * 1000)
-    return 0
+    ms_per_frame = wav.size(1) / emission.size(1) / bundle.sample_rate * 1000
+
+    first, last, key = {}, {}, {}
+    for (li, wi), sp in zip(where, spans):
+        s, e = sp[0].start * ms_per_frame, sp[-1].end * ms_per_frame
+        first.setdefault(li, s)
+        last[li] = e
+        if wi == key_word[li] and li not in key:
+            key[li] = s
+
+    out = []
+    for li in range(len(req["lines"])):
+        if li not in first:
+            out.append(None)
+            continue
+        prev_end = last.get(li - 1, 0.0)
+        next_start = first.get(li + 1, total_ms)
+        # a little air either side, never into the neighbouring line
+        start = max(first[li] - LEAD_MS, (prev_end + first[li]) / 2, 0.0)
+        end = min(last[li] + TAIL_MS, (last[li] + next_start) / 2, total_ms)
+        k = key.get(li)
+        out.append({
+            "startMs": round(start),
+            "endMs": round(end),
+            "keyMs": round(k - start) if k is not None else None,
+        })
+    print(json.dumps(out))
 
 
 if __name__ == "__main__":

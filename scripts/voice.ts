@@ -1,29 +1,29 @@
-// Make a lesson story's voices with Gemini TTS (E314 in the app's decisions):
+// Make a lesson story's voices with Gemini TTS (E314, E316 in the app's decisions):
 //
 //   pnpm voice <lesson.json> [--lang ka,en,ru] [--voice Achird] [--model gemini-3.8-flash-tts]
-//                            [--out voices/] [--only 0,3] [--no-align] [--force]
+//                            [--out voices/] [--force]
 //
-// For each beat and language it speaks the caption (without its key stars), saves a WAV under
-// voices/<lesson id>/<beat>.<lang>.wav, measures its length, and finds when the key word starts
-// (scripts/align.py, forced alignment). It writes voices/<lesson id>/<lesson id>.json: the lesson
-// with `voice: { <lang>: { file, ms, keyMs } }` on every beat, ready for `pnpm reel --voice` and
-// for the app's lesson-audio bucket (the file paths are the bucket paths).
+// Per language, ONE call reads the whole story as one script (every caption, and each question
+// after its beat's caption), so the coach sounds the same from the first line to the last; line by
+// line, every call came out a little different. scripts/align.py then finds every word in the
+// recording (forced alignment: we know the text), cuts it into lines and finds when each line's
+// key word starts. Each line becomes voices/<lesson id>/<beat>[.q].<lang>.<hash>.m4a, and the
+// lesson is written with `voice: { <lang>: { file, ms, keyMs } }` on every beat (and on every
+// question), ready for `pnpm reel --voice` and for the app's lesson-audio bucket.
+//
+// Georgian ordinals written with digits (მე-9, მე-6-ს) are read out in words (მეცხრე, მეექვსეს):
+// the caption keeps the digits, the voice says the word (Gemini read "მე-9" as a number).
 //
 // The key comes only from the GEMINI_API_KEY environment variable and is sent only in the request
-// header; it is never printed, logged or written to a file. Files already made with the same text,
-// voice, model and style are kept (no second charge); --force makes them again.
+// header; it is never printed, logged or written to a file. A language whose script, voice, model
+// and style haven't changed is not recorded again (no second charge); --force records it again.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCaption } from "../vendor/steadyball/packages/content/src/caption.ts";
+import { spokenKa } from "./spoken-ka.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -37,7 +37,7 @@ const file = args.find(
 );
 if (!file) {
   console.error(
-    "usage: pnpm voice <lesson.json> [--lang ka,en,ru] [--voice Achird] [--model …] [--out voices/] [--only 0,3] [--no-align] [--force]",
+    "usage: pnpm voice <lesson.json> [--lang ka,en,ru] [--voice Achird] [--model …] [--out voices/] [--force]",
   );
   process.exit(2);
 }
@@ -52,12 +52,12 @@ if (!KEY) {
 const langs = (opt("lang", "ka,en,ru") ?? "ka").split(",");
 const voiceName = opt("voice", "Achird")!;
 const model = opt("model", "gemini-3.8-flash-tts")!;
-const only = opt("only")?.split(",").map(Number) ?? null;
-/** How the coach sounds: the same direction in every language. */
+/** How the coach sounds: the same direction in every language, for the whole script. */
 const STYLE =
-  "a warm, encouraging youth football coach talking to 9 to 13 year olds: clear, friendly, upbeat, a little slow";
+  "one warm, encouraging youth football coach explaining a move to 9 to 13 year olds: clear, friendly, calm and steady, a little slow, the same voice and energy from the first line to the last, a short pause between lines";
 
 type Json = Record<string, unknown>;
+type VoiceSet = Record<string, unknown>;
 const lesson = JSON.parse(readFileSync(resolve(file), "utf8")) as Json & {
   id: string;
   steps: Json[];
@@ -71,22 +71,25 @@ if (!step) {
 }
 const story = step.story as (Json & {
   say: Record<string, string>;
-  voice?: Record<string, unknown>;
-  predict?: {
-    question: Record<string, string>;
-    voice?: Record<string, unknown>;
-  };
+  voice?: VoiceSet;
+  predict?: { question: Record<string, string>; voice?: VoiceSet };
 })[];
 const dir = resolve(opt("out", join(root, "voices"))!, lesson.id);
 mkdirSync(dir, { recursive: true });
+
+interface Cut {
+  startMs: number;
+  endMs: number;
+  keyMs: number | null;
+}
+interface LangTake {
+  hash: string;
+  cuts: (Cut | null)[];
+}
 const manifestPath = join(dir, "manifest.json");
-const manifest: Record<string, { hash: string; ms: number; keyMs?: number }> =
-  existsSync(manifestPath)
-    ? (JSON.parse(readFileSync(manifestPath, "utf8")) as Record<
-        string,
-        { hash: string; ms: number; keyMs?: number }
-      >)
-    : {};
+const manifest = (
+  existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : {}
+) as Record<string, LangTake | undefined>;
 
 /** A WAV's length from its header (the data chunk's size over the byte rate). */
 function wavMs(buf: Buffer): number {
@@ -123,9 +126,7 @@ async function speak(text: string): Promise<Buffer> {
     });
     const body = (await res.json().catch(() => ({}))) as {
       candidates?: {
-        content?: {
-          parts?: { inlineData?: { data?: string; mimeType?: string } }[];
-        };
+        content?: { parts?: { inlineData?: { data?: string } }[] };
       }[];
       error?: { message?: string; status?: string };
     };
@@ -147,146 +148,122 @@ async function speak(text: string): Promise<Buffer> {
   }
 }
 
-interface Job {
+interface Line {
   beat: number;
-  lang: string;
+  ask: boolean;
+  /** What the voice says (stars gone; Georgian ordinals in words). */
   text: string;
-  key: { start: number; end: number } | null;
-  path: string;
-  rel: string;
-  /** E315: the question's voice, not the caption's. */
-  ask?: boolean;
+  keyStart: number | null;
 }
-const jobs: Job[] = [];
-story.forEach((beat, i) => {
-  if (only && !only.includes(i)) return;
-  for (const lang of langs) {
+
+for (const lang of langs) {
+  const lines: Line[] = [];
+  story.forEach((beat, i) => {
     const raw = beat.say[lang];
-    if (!raw) continue;
-    const cap = parseCaption(raw);
-    const rel = `${lesson.id}/${String(i)}.${lang}.wav`;
-    jobs.push({
-      beat: i,
-      lang,
-      text: cap.text,
-      key: cap.key,
-      path: join(dir, `${String(i)}.${lang}.wav`),
-      rel,
-    });
-    // E315: the question is read aloud too (no key word, so nothing to align)
+    if (raw) {
+      const cap = parseCaption(lang === "ka" ? spokenKa(raw) : raw);
+      lines.push({
+        beat: i,
+        ask: false,
+        text: cap.text,
+        keyStart: cap.key?.start ?? null,
+      });
+    }
     const q = beat.predict?.question[lang];
     if (q)
-      jobs.push({
+      lines.push({
         beat: i,
-        lang,
-        text: q,
-        key: null,
-        path: join(dir, `${String(i)}.q.${lang}.wav`),
-        rel: `${lesson.id}/${String(i)}.q.${lang}.wav`,
         ask: true,
+        text: lang === "ka" ? spokenKa(q) : q,
+        keyStart: null,
       });
-  }
-});
-
-let made = 0;
-for (const j of jobs) {
+  });
+  if (!lines.length) continue;
+  const script = lines.map((l) => l.text).join("\n\n");
   const hash = createHash("sha256")
-    .update(JSON.stringify([j.text, voiceName, model, STYLE]))
+    .update(JSON.stringify([script, voiceName, model, STYLE]))
     .digest("hex")
-    .slice(0, 16);
-  const have = manifest[j.rel];
-  if (!flag("force") && have?.hash === hash && existsSync(j.path)) continue;
-  process.stdout.write(
-    `speaking beat ${String(j.beat)}${j.ask ? " question" : ""} ${j.lang} … `,
-  );
-  const wav = await speak(j.text);
-  writeFileSync(j.path, wav);
-  manifest[j.rel] = { hash, ms: wavMs(wav) };
-  made += 1;
-  console.log(`${String(manifest[j.rel]!.ms)} ms`);
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-}
-console.log(
-  `${String(made)} new voice file(s), ${String(jobs.length - made)} kept.`,
-);
+    .slice(0, 10);
+  const master = join(dir, `script.${lang}.${hash}.wav`);
+  let take = manifest[lang];
 
-// When does the key word start? Forced alignment of the known caption against the audio.
-if (!flag("no-align")) {
-  const todo = jobs.filter(
-    (j) => j.key && manifest[j.rel]?.keyMs === undefined,
-  );
-  if (todo.length) {
-    const req = join(dir, ".align.json");
+  if (flag("force") || take?.hash !== hash || !existsSync(master)) {
+    process.stdout.write(
+      `recording the ${lang} script (${String(lines.length)} lines) … `,
+    );
+    const wav = await speak(script);
+    writeFileSync(master, wav);
+    console.log(`${String(wavMs(wav))} ms`);
+    const req = join(dir, `.align.${lang}.json`);
     writeFileSync(
       req,
-      JSON.stringify(
-        todo.map((j) => ({
-          id: j.rel,
-          wav: j.path,
-          text: j.text,
-          lang: j.lang,
-          keyStart: j.key!.start,
-        })),
-      ),
+      JSON.stringify({
+        wav: master,
+        lang,
+        lines: lines.map((l) => ({ text: l.text, keyStart: l.keyStart })),
+      }),
     );
-    console.log(`finding the key word in ${String(todo.length)} file(s) …`);
+    console.log("cutting it into lines …");
     const out = execFileSync("python", [join(root, "scripts/align.py"), req], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "inherit"],
       env: { ...process.env, PYTHONIOENCODING: "utf-8" },
     });
-    const found = JSON.parse(out) as Record<string, number | null>;
-    for (const [id, ms] of Object.entries(found))
-      if (ms !== null && manifest[id]) manifest[id].keyMs = ms;
+    take = { hash, cuts: JSON.parse(out) as (Cut | null)[] };
+    manifest[lang] = take;
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-  }
+  } else console.log(`${lang}: script unchanged, kept`);
+  const cuts = take.cuts;
+
+  // Each line: cut from the recording with a soft edge, AAC for the app (the WAV stays as master).
+  lines.forEach((l, k) => {
+    const cut = cuts[k];
+    const where = l.ask ? story[l.beat]!.predict! : story[l.beat]!;
+    if (!cut) {
+      console.warn(
+        `${lang} beat ${String(l.beat + 1)}${l.ask ? " question" : ""}: not found in the recording`,
+      );
+      return;
+    }
+    const name = `${String(l.beat)}${l.ask ? ".q" : ""}.${lang}.${hash}.m4a`;
+    const dest = join(dir, name);
+    const ms = cut.endMs - cut.startMs;
+    if (!existsSync(dest))
+      execFileSync("ffmpeg", [
+        "-y",
+        "-loglevel",
+        "error",
+        "-ss",
+        (cut.startMs / 1000).toFixed(3),
+        "-t",
+        (ms / 1000).toFixed(3),
+        "-i",
+        master,
+        "-af",
+        `afade=t=in:d=0.02,afade=t=out:st=${Math.max(0, ms / 1000 - 0.08).toFixed(3)}:d=0.08`,
+        "-c:a",
+        "aac",
+        "-b:a",
+        "64k",
+        dest,
+      ]);
+    const keyMs =
+      cut.keyMs !== null && cut.keyMs >= 0 && cut.keyMs < ms
+        ? cut.keyMs
+        : undefined;
+    where.voice = {
+      ...(where.voice ?? {}),
+      [lang]: {
+        file: `${lesson.id}/${name}`,
+        ms,
+        ...(keyMs !== undefined ? { keyMs } : {}),
+      },
+    };
+    if (l.keyStart !== null && keyMs === undefined)
+      console.warn(`${lang} beat ${String(l.beat + 1)}: no key timing`);
+  });
 }
 
-// The app gets AAC (.m4a, about a tenth of the WAV's size); the WAV stays here as the master.
-const m4a = (j: Job) => j.path.replace(/\.wav$/, ".m4a");
-for (const j of jobs) {
-  if (
-    !manifest[j.rel] ||
-    (existsSync(m4a(j)) && statSync(m4a(j)).mtimeMs >= statSync(j.path).mtimeMs)
-  )
-    continue;
-  execFileSync("ffmpeg", [
-    "-y",
-    "-loglevel",
-    "error",
-    "-i",
-    j.path,
-    "-c:a",
-    "aac",
-    "-b:a",
-    "64k",
-    m4a(j),
-  ]);
-}
-
-// The lesson with its voices, ready for the reel and the app.
-for (const j of jobs) {
-  const m = manifest[j.rel];
-  if (!m) continue;
-  const beat = story[j.beat]!;
-  const keyMs = m.keyMs !== undefined && m.keyMs < m.ms ? m.keyMs : undefined;
-  const file = j.rel.replace(/\.wav$/, ".m4a");
-  if (j.ask && beat.predict)
-    beat.predict.voice = {
-      ...(beat.predict.voice ?? {}),
-      [j.lang]: { file, ms: m.ms },
-    };
-  else
-    beat.voice = {
-      ...(beat.voice ?? {}),
-      [j.lang]: { file, ms: m.ms, ...(keyMs !== undefined ? { keyMs } : {}) },
-    };
-}
 const outLesson = join(dir, `${lesson.id}.json`);
 writeFileSync(outLesson, JSON.stringify(lesson, null, 2) + "\n");
 console.log(`✓ ${outLesson}`);
-const missing = jobs.filter(
-  (j) => j.key && manifest[j.rel]?.keyMs === undefined,
-);
-if (missing.length && !flag("no-align"))
-  console.warn(`no key timing for: ${missing.map((j) => j.rel).join(", ")}`);
