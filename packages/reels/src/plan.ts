@@ -46,7 +46,7 @@ export interface ReelBeat {
   revealAt: number | null;
   end: number;
   /** The voice file for this beat in public/, and how long it is. */
-  voice: { src: string; ms: number } | null;
+  voice: { src: string; ms: number; keyMs?: number } | null;
   /** The question's voice (E315), from `askAt`. */
   askVoice: { src: string } | null;
 }

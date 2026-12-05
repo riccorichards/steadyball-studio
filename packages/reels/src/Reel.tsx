@@ -273,6 +273,24 @@ function Title({ c, t, lang }: { c: Chapter; t: number; lang: Lang }) {
 
 /* ── the caption: one box under the action, the key word in cyan ── */
 
+/** Text with every "მე-6-ს" / "9-й" kept on one line (a line never breaks at its hyphens). */
+function Unbroken({ text }: { text: string }) {
+  const parts = text.split(/(\S*\d\S*)/);
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <span key={i} style={{ whiteSpace: "nowrap" }}>
+            {p}
+          </span>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+
 function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
   const from = b.start + 150;
   const to = b.askAt ?? b.end;
@@ -282,6 +300,11 @@ function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
   const cap = parseCaption(pick(b.played.beat.say, lang));
   const k = cap.key;
   const ka = lang === "ka";
+  // E317: the key word lights as the voice says it: a cyan marker wipes across it (left to right,
+  // 220 ms) and the word turns dark on it. Without a timed voice it is simply cyan, as in the app.
+  const keyAt = b.voice?.keyMs !== undefined ? b.start + b.voice.keyMs : null;
+  const lit = keyAt === null ? 1 : expoOut(prog(t, keyAt - 40, 220));
+  const pop = keyAt === null ? 0 : Math.sin(Math.PI * prog(t, keyAt - 40, 260));
   return (
     <div
       style={{
@@ -310,14 +333,33 @@ function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
       >
         {k ? (
           <>
-            {cap.text.slice(0, k.start)}
-            <span style={{ color: C.cyan }}>
-              {cap.text.slice(k.start, k.end)}
-            </span>
-            {cap.text.slice(k.end)}
+            <Unbroken text={cap.text.slice(0, k.start)} />
+            {keyAt === null ? (
+              <span style={{ color: C.cyan }}>
+                {cap.text.slice(k.start, k.end)}
+              </span>
+            ) : (
+              <span
+                style={{
+                  color: lit > 0.5 ? C.deep : C.ink,
+                  backgroundImage: `linear-gradient(${C.cyan}, ${C.cyan})`,
+                  backgroundRepeat: "no-repeat",
+                  backgroundSize: `${(lit * 100).toFixed(1)}% 100%`,
+                  padding: "0 6px",
+                  margin: "0 1px",
+                  boxDecorationBreak: "clone",
+                  WebkitBoxDecorationBreak: "clone",
+                  display: "inline-block",
+                  transform: `scale(${(1 + pop * 0.06).toFixed(3)}) skewX(-6deg)`,
+                }}
+              >
+                {cap.text.slice(k.start, k.end)}
+              </span>
+            )}
+            <Unbroken text={cap.text.slice(k.end)} />
           </>
         ) : (
-          cap.text
+          <Unbroken text={cap.text} />
         )}
       </div>
     </div>
