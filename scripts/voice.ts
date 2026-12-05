@@ -156,7 +156,10 @@ interface Line {
   keyStart: number | null;
 }
 
-for (const lang of langs) {
+// Every language: the ticked ones are recorded if their script changed; the others keep a saved
+// take whose script is unchanged, so making one language never drops another's voices.
+for (const lang of ["ka", "en", "ru"]) {
+  const wanted = langs.includes(lang);
   const lines: Line[] = [];
   story.forEach((beat, i) => {
     const raw = beat.say[lang];
@@ -187,7 +190,9 @@ for (const lang of langs) {
   const master = join(dir, `script.${lang}.${hash}.wav`);
   let take = manifest[lang];
 
-  if (flag("force") || take?.hash !== hash || !existsSync(master)) {
+  const saved = take?.hash === hash && existsSync(master);
+  if (!wanted && !saved) continue;
+  if (wanted && (flag("force") || !saved)) {
     process.stdout.write(
       `recording the ${lang} script (${String(lines.length)} lines) … `,
     );
@@ -213,6 +218,7 @@ for (const lang of langs) {
     manifest[lang] = take;
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   } else console.log(`${lang}: script unchanged, kept`);
+  if (!take) continue;
   const cuts = take.cuts;
 
   // Each line: cut from the recording with a soft edge, AAC for the app (the WAV stays as master).
