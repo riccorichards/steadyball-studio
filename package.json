@@ -19,7 +19,8 @@
     "bundle:player": "node scripts/build-player-package.mjs",
     "reel": "node scripts/reel.mjs",
     "vendor:update": "git submodule update --init --remote vendor/steadyball && pnpm install",
-    "voice": "tsx scripts/voice.ts"
+    "voice": "tsx scripts/voice.ts",
+    "create-reel": "node scripts/create.mjs"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

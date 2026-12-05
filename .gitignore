@@ -11,3 +11,6 @@ out/
 
 # generated voices (made locally from GEMINI_API_KEY; uploaded to lesson-audio, never committed)
 voices/
+
+# lesson files opened on the Reels page
+lessons-in/

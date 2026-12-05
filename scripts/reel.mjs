@@ -20,6 +20,7 @@ import {
 } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findChrome } from "./find-chrome.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = join(root, "packages/reels");
@@ -69,6 +70,14 @@ const seconds = (p) =>
       .trim(),
   );
 
+// A Chrome already on this machine (Remotion's own download stalls here, E318).
+const chrome = findChrome();
+console.log(
+  chrome
+    ? `rendering with ${chrome}`
+    : "no Chrome found: Remotion will try to download one",
+);
+
 for (const lang of langs) {
   const voices = {};
   if (voiceDir) {
@@ -113,9 +122,7 @@ for (const lang of langs) {
   writeFileSync(props, JSON.stringify({ lesson, lang, voices, asks }));
   const dest = join(out, `${lesson.id}.${lang}.mp4`);
   const tmp = join(out, `.${lesson.id}.${lang}.tmp.mp4`);
-  const browser = process.env.REMOTION_BROWSER
-    ? ["--browser-executable", process.env.REMOTION_BROWSER]
-    : [];
+  const browser = chrome ? ["--browser-executable", chrome] : [];
   console.log(`rendering ${basename(dest)} …`);
   execFileSync(
     process.execPath,
