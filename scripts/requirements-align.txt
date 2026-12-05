@@ -1,0 +1,6 @@
+# For scripts/align.py (finding the key word in a voice file). CPU is enough.
+#   python -m pip install -r scripts/requirements-align.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+torch==2.3.1
+torchaudio==2.3.1
+numpy<2
+uroman

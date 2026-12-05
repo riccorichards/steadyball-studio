@@ -23,7 +23,7 @@ import {
 import { StageView, stageOf } from "./stage.tsx";
 
 /**
- * A reel in the reels' look (E311): the 3D stage fills the frame and fades into the violet sky,
+ * A reel in the reels' look (E312): the 3D stage fills the frame and fades into the violet sky,
  * chapter titles above it, one caption box under the action, the question as a chapter of its own,
  * and the logo end card. Same fonts, sizes and motion as the HyperFrames reels.
  */

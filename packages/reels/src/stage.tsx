@@ -29,7 +29,7 @@ import type { Scene } from "@steadyball/content";
 import type { ReelBeat, ReelPlan } from "./plan.ts";
 
 /**
- * The stage painter (E311): draws the app's shared stage picture (`stagePicture` in
+ * The stage painter (E312): draws the app's shared stage picture (`stagePicture` in
  * @steadyball/playback) as SVG. What is where, the camera, the pace and the colours are decided
  * there (the app's lesson player calls the same helpers), so a lesson and its reel are one
  * picture. This file only paints the list.

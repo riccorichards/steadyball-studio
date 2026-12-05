@@ -61,8 +61,8 @@ export interface ReelPlan {
 }
 
 export interface Voices {
-  /** Per beat index: the file (relative to public/) and its length. */
-  [beat: number]: { src: string; ms: number } | undefined;
+  /** Per beat index: the file (relative to public/), its length, and when the key word is said. */
+  [beat: number]: { src: string; ms: number; keyMs?: number } | undefined;
 }
 
 export function storyStep(lesson: Lesson) {
@@ -145,7 +145,7 @@ export function beatAt(plan: ReelPlan, t: number): ReelBeat | null {
   return plan.beats[plan.beats.length - 1] ?? null;
 }
 
-/** The timeline frame to show for a beat at reel ms `t` (the kids' pace, E311), and the beat's own wall clock. */
+/** The timeline frame to show for a beat at reel ms `t` (the kids' pace, E312), and the beat's own wall clock. */
 export function frameOf(
   b: ReelBeat,
   t: number,
