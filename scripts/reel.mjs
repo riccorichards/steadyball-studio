@@ -16,6 +16,7 @@ import {
   readFileSync,
   readdirSync,
   renameSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -139,6 +140,28 @@ for (const lang of langs) {
     ],
     { cwd: pkg, stdio: "inherit" },
   );
-  renameSync(tmp, dest);
-  console.log(`✓ ${dest}`);
+  console.log(`✓ ${place(tmp, dest)}`);
+}
+
+/**
+ * Put the finished reel in place. On Windows a file open in a video player can't be replaced: try
+ * for a few seconds, then keep the new reel beside it ("<name> (new).mp4") and say so.
+ */
+function place(from, to) {
+  for (let i = 0; i < 10; i++) {
+    try {
+      renameSync(from, to);
+      return to;
+    } catch (e) {
+      if (!["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+    }
+  }
+  const alt = to.replace(/\.mp4$/, " (new).mp4");
+  rmSync(alt, { force: true });
+  renameSync(from, alt);
+  console.warn(
+    `${basename(to)} is open in another program, so the new reel is ${basename(alt)}`,
+  );
+  return alt;
 }

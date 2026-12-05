@@ -7,9 +7,9 @@
  *   1. voices: one Gemini take per language, cut into lines (scripts/voice.ts; a take whose script
  *      hasn't changed is reused from voices/, so running it again costs nothing);
  *   2. the reels: one MP4 per language (scripts/reel.mjs);
- *   3. the app's files: out/<id>/<id>.json (the lesson with its voices, for the admin import) and
- *      out/<id>/lesson-audio/<id>/*.m4a (the voice files, under their paths in the lesson-audio
- *      bucket).
+ *   3. the app's files: out/<id>/<id>.zip (the lesson and its voices: drop it into Admin → Content
+ *      → Import, E319), and the same unpacked: out/<id>/<id>.json and
+ *      out/<id>/lesson-audio/<id>/*.m4a (under their paths in the lesson-audio bucket).
  *
  * Progress lines start with "▸ " (a step) so the Studio's Reels page can show them; the last line
  * is "✓ done <folder>" or "✗ <reason>".
@@ -21,9 +21,11 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { zipSync } from "fflate";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -103,14 +105,26 @@ try {
     ...Object.values(b.predict?.voice ?? {}),
   ]);
   let n = 0;
+  // E319: one zip for the admin's Content import: the lesson and its voices (already AAC, so stored)
+  const zip = { [`${id}.json`]: [readFileSync(voiced), { level: 6 }] };
   for (const ref of refs) {
     const path = typeof ref === "string" ? ref : ref?.file;
     if (!path || !existsSync(join(cache, path))) continue;
     mkdirSync(dirname(join(audio, path)), { recursive: true });
     copyFileSync(join(cache, path), join(audio, path));
+    zip[`lesson-audio/${path}`] = [
+      readFileSync(join(cache, path)),
+      { level: 0 },
+    ];
     n += 1;
   }
   console.log(`  ${String(n)} voice files in lesson-audio/${id}/`);
+  writeFileSync(join(out, `${id}.zip`), zipSync(zip));
+  for (const l of langs.split(","))
+    rmSync(join(out, `.props-${l}.json`), { force: true });
+  console.log(
+    `  ${id}.zip: the lesson and its voices, for Admin → Content → Import`,
+  );
   console.log(`✓ done ${out}`);
 } catch (e) {
   console.log(`✗ ${e instanceof Error ? e.message : String(e)}`);
