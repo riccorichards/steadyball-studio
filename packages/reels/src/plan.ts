@@ -1,6 +1,19 @@
-import { LessonSchema, plainCaption, type Lesson, type Overlay, type Scene, type StoryBeat } from "@steadyball/content";
+import {
+  LessonSchema,
+  plainCaption,
+  type Lesson,
+  type Overlay,
+  type Scene,
+  type StoryBeat,
+} from "@steadyball/content";
 import { pick, type Lang } from "@steadyball/i18n";
-import { reelPlan, timelineOf, stillOf, type PlayedBeat, type Timeline } from "@steadyball/playback";
+import {
+  reelPlan,
+  timelineOf,
+  stillOf,
+  type PlayedBeat,
+  type Timeline,
+} from "@steadyball/playback";
 import { TICK_MS } from "@steadyball/sim";
 
 /**
@@ -53,12 +66,19 @@ export interface Voices {
 }
 
 export function storyStep(lesson: Lesson) {
-  const step = lesson.steps.find((s) => s.kind === "animation" && s.story && s.story.length > 0);
-  if (step?.kind !== "animation" || !step.story) throw new Error(`${lesson.id}: no story to film`);
+  const step = lesson.steps.find(
+    (s) => s.kind === "animation" && s.story && s.story.length > 0,
+  );
+  if (step?.kind !== "animation" || !step.story)
+    throw new Error(`${lesson.id}: no story to film`);
   return step as typeof step & { story: StoryBeat[] };
 }
 
-export function planReel(raw: unknown, lang: Lang, voices: Voices = {}): ReelPlan {
+export function planReel(
+  raw: unknown,
+  lang: Lang,
+  voices: Voices = {},
+): ReelPlan {
   const lesson = LessonSchema.parse(raw);
   const step = storyStep(lesson);
   const scene = step.scene;
@@ -80,7 +100,13 @@ export function planReel(raw: unknown, lang: Lang, voices: Voices = {}): ReelPla
     const clip = pb.clip;
     const tl =
       clip.kind === "play"
-        ? timelineOf(clip.sim, scene.camera.focus, size, order, clip.rewindTo !== undefined)
+        ? timelineOf(
+            clip.sim,
+            scene.camera.focus,
+            size,
+            order,
+            clip.rewindTo !== undefined,
+          )
         : stillOf(clip.state, scene.camera.focus, size, order);
     const playStart = seg.from + seg.leadMs;
     const next = app.segments[k + 1];
@@ -120,7 +146,10 @@ export function beatAt(plan: ReelPlan, t: number): ReelBeat | null {
 }
 
 /** The timeline frame to show for a beat at reel ms `t`, and the beat's own wall clock. */
-export function frameOf(b: ReelBeat, t: number): { frame: number; wall: number } {
+export function frameOf(
+  b: ReelBeat,
+  t: number,
+): { frame: number; wall: number } {
   const wall = Math.max(0, t - b.playStart);
   const k = Math.min(b.tl.wallToFrame.length - 1, Math.floor(wall / TICK_MS));
   return { frame: b.tl.wallToFrame[k] ?? 0, wall };

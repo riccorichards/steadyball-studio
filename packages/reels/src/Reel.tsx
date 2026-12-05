@@ -1,46 +1,64 @@
 import { loadFont } from "@remotion/fonts";
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import {
+  AbsoluteFill,
+  Audio,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
+import { parseCaption } from "@steadyball/content";
 import { STRINGS, pick, type Lang } from "@steadyball/i18n";
-import { chatterAt, soundCues, tagOf, wordsShown, type BeatTag } from "@steadyball/playback";
-import { TICK_MS } from "@steadyball/sim";
-import { INK } from "@steadyball/visuals";
-import { FPS, H, PITCH, W, beatAt, planReel, type ReelPlan, type Voices } from "./plan.ts";
-import { PLAYERS, PitchPicture } from "./paint.tsx";
+import { STAGE_COLORS, soundCues } from "@steadyball/playback";
+import {
+  FPS,
+  H,
+  W,
+  beatAt,
+  planReel,
+  type ReelBeat,
+  type ReelPlan,
+  type Voices,
+} from "./plan.ts";
+import { PLAYERS, StageView, frameAt, stageOf } from "./stage.tsx";
 
-for (const [family, file, weight] of [
-  ["Exo 2", "exo-2-latin-600-normal.woff2", "600"],
-  ["Exo 2", "exo-2-latin-800-normal.woff2", "800"],
-  ["Noto Sans Georgian", "noto-sans-georgian-georgian-600-normal.woff2", "600"],
-  ["Noto Sans Georgian", "noto-sans-georgian-georgian-800-normal.woff2", "800"],
-  ["Georgian Condensed", "NotoSansGeorgianSemiCondensed-ExtraBold.ttf", "800"],
-  ["Georgian Condensed", "NotoSansGeorgianSemiCondensed-Black.ttf", "900"],
+/**
+ * A reel in the reels' look (E311): the 3D stage fills the frame and fades into the violet sky,
+ * chapter titles above it, one caption box under the action, the question as a chapter of its own,
+ * and the logo end card. Same fonts, sizes and motion as the HyperFrames reels.
+ */
+for (const [family, file, weight, style] of [
+  ["Exo 2", "Exo2_600SemiBold.ttf", "600", "normal"],
+  ["Exo 2", "Exo2_700Bold.ttf", "700", "normal"],
+  ["Exo 2", "Exo2_900Black.ttf", "900", "normal"],
+  ["Exo 2", "Exo2_800ExtraBold_Italic.ttf", "800", "italic"],
+  ["Exo 2", "Exo2_900Black_Italic.ttf", "900", "italic"],
+  ["Noto Sans Georgian", "NotoSansGeorgian_600SemiBold.ttf", "600", "normal"],
+  ["Noto Sans Georgian", "NotoSansGeorgian_700Bold.ttf", "700", "normal"],
+  ["Noto Sans Georgian", "NotoSansGeorgian_800ExtraBold.ttf", "800", "normal"],
+  [
+    "Noto Sans Georgian SC",
+    "NotoSansGeorgianSemiCondensed-Black.ttf",
+    "900",
+    "normal",
+  ],
 ] as const)
-  void loadFont({ family, url: staticFile(`fonts/${file}`), weight });
-void loadFont({ family: "Exo 2", url: staticFile("fonts/exo-2-latin-900-italic.woff2"), weight: "900", style: "italic" });
+  void loadFont({ family, url: staticFile(`fonts/${file}`), weight, style });
 
 /** The props a reel is rendered from: the lesson file as it is, the language, its voices. */
 export type ReelProps = { lesson: unknown; lang: Lang; voices?: Voices };
 
-const FONT = "'Exo 2', 'Noto Sans Georgian', sans-serif";
-const HEAD = "'Exo 2', 'Georgian Condensed', sans-serif";
-const TAG_KEY: Record<BeatTag, string> = {
-  hook: "story.hook",
-  rule: "story.rule",
-  situation: "story.situation",
-  wrong: "story.wrongWay",
-  call: "story.yourCall",
-  right: "story.rightWay",
-};
-const TAG_BG: Record<BeatTag, string> = { hook: INK.gold, rule: INK.cyan, situation: INK.card, wrong: INK.red, call: INK.gold, right: INK.cyan };
-const TAG_INK: Record<BeatTag, string> = { hook: INK.bg, rule: INK.bg, situation: INK.white, wrong: INK.white, call: INK.bg, right: INK.bg };
-const BANNER = {
-  attack: { bg: INK.cyan, ink: INK.bg, key: "story.phase.attack" },
-  defend: { bg: INK.red, ink: INK.white, key: "story.phase.defend" },
-  transition: { bg: INK.gold, ink: INK.bg, key: "story.phase.transition" },
+const C = {
+  ...STAGE_COLORS,
+  ink: "#FFFFFF",
+  muted: "#B8AEE8",
+  ghost: "#4B3F94",
 } as const;
-const s = (lang: Lang, key: string) => (STRINGS[lang] as Record<string, string>)[key] ?? key;
+const s = (lang: Lang, key: string) =>
+  (STRINGS[lang] as Record<string, string>)[key] ?? key;
 const caps = (lang: Lang, t: string) => (lang === "ka" ? t : t.toUpperCase());
+const body = (lang: Lang) =>
+  lang === "ka" ? "'Noto Sans Georgian', sans-serif" : "'Exo 2', sans-serif";
 
 const plans = new Map<string, ReelPlan>();
 export function planOf(p: ReelProps): ReelPlan {
@@ -55,26 +73,617 @@ export function planOf(p: ReelProps): ReelPlan {
   return plan;
 }
 
-/** Mentor portrait from the app (E272), mouth 0–1. */
-function Mentor({ size, mouth }: { size: number; mouth: number }) {
-  const m = 1.6 + Math.max(0, Math.min(1, mouth)) * 6.4;
+/* ── motion: the eases the HyperFrames reels use ── */
+const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
+const prog = (t: number, at: number, ms: number) => clamp01((t - at) / ms);
+const expoOut = (u: number) => (u >= 1 ? 1 : 1 - 2 ** (-10 * u));
+const p2Out = (u: number) => 1 - (1 - u) ** 2;
+const p3Out = (u: number) => 1 - (1 - u) ** 3;
+const p2In = (u: number) => u * u;
+const p3InOut = (u: number) =>
+  u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
+const p2InOut = (u: number) =>
+  u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+const backOut = (k: number) => (u: number) =>
+  1 + (k + 1) * (u - 1) ** 3 + k * (u - 1) ** 2;
+const mix = (a: string, b: string, u: number) => {
+  const h = (c: string, i: number) =>
+    parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+  const ch = [0, 1, 2].map((i) =>
+    Math.round(h(a, i) + (h(b, i) - h(a, i)) * clamp01(u)),
+  );
+  return `rgb(${ch.join(",")})`;
+};
+
+/* ── chapter titles ── */
+
+interface Chapter {
+  from: number;
+  to: number;
+  first: boolean;
+  last: boolean;
+  label: string;
+  l1: string;
+  l2: string;
+  sub: string;
+  bad: boolean;
+}
+function chaptersOf(plan: ReelPlan, lang: Lang): Chapter[] {
+  const titled = plan.beats.filter((b) => b.played.beat.title);
+  const outro = plan.total - plan.outroMs;
+  return titled.map((b, i) => {
+    const tt = b.played.beat.title!;
+    const next = titled[i + 1];
+    return {
+      from: i === 0 ? 0 : b.start,
+      to: next ? next.start : outro,
+      first: i === 0,
+      last: !next,
+      label: caps(lang, tt.label ? pick(tt.label, lang) : plan.title),
+      l1: caps(lang, pick(tt.l1, lang)),
+      l2: caps(lang, pick(tt.l2, lang)),
+      sub: tt.sub ? caps(lang, pick(tt.sub, lang)) : "",
+      bad: tt.tone === "bad",
+    };
+  });
+}
+/** One size per chapter, both lines inside 730 px (an estimate of the glyphs' widths). */
+const fitSize = (lang: Lang, lines: string[]) => {
+  const base = lang === "ka" ? 104 : 112;
+  const em = lang === "ka" ? 0.6 : 0.56;
+  const longest = Math.max(...lines.map((l) => l.length), 1);
+  return Math.min(base, Math.floor(730 / (longest * em)));
+};
+
+function Title({ c, t, lang }: { c: Chapter; t: number; lang: Lang }) {
+  if (t < c.from || t >= c.to) return null;
+  const st = c.first ? c.from : c.from + 80;
+  const out = c.last ? 0 : p2In(prog(t, c.to - 220, 200));
+  const size = fitSize(lang, [c.l1, c.l2]);
+  const ka = lang === "ka";
+  const head = ka
+    ? "'Noto Sans Georgian SC', sans-serif"
+    : "'Exo 2', sans-serif";
+  const lineStyle: React.CSSProperties = {
+    fontFamily: head,
+    fontWeight: 900,
+    fontStyle: ka ? "normal" : "italic",
+    fontSize: size,
+    lineHeight: ka ? 1.18 : 1.02,
+    letterSpacing: ka ? 0 : "-0.01em",
+    whiteSpace: "nowrap",
+    position: "relative",
+  };
+  const shown = (from: number) => (c.first ? 1 : from);
+  const label = shown(expoOut(prog(t, st, 300)));
+  const bar = c.first ? 1 : expoOut(prog(t, st + 300, 380));
+  const subU = shown(p2Out(prog(t, st + 550, 200)));
+  const w1 = c.l1.split(" ");
+  const w2 = c.l2.split(" ");
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <circle cx={50} cy={50} r={48} fill={INK.cyan} />
-      <circle cx={50} cy={50} r={44} fill="#5B3FD9" />
-      <path d="M22 100 Q 24 74 50 72 Q 76 74 78 100 Z" fill="#2F6BFF" />
-      <path d="M42 72 L 50 84 L 58 72 Z" fill="#fff" />
-      <circle cx={50} cy={48} r={19} fill="#E8B98F" />
-      <path d="M30 44 Q 30 22 50 22 Q 70 22 70 44 L 70 40 Q 60 36 50 36 Q 40 36 30 40 Z" fill={INK.bg} />
-      <path d="M28 40 Q 50 30 76 38 L 80 42 Q 52 36 28 44 Z" fill={INK.cyan} />
-      <circle cx={43} cy={49} r={2.2} fill={INK.bg} />
-      <circle cx={57} cy={49} r={2.2} fill={INK.bg} />
-      <ellipse cx={50} cy={58} rx={5} ry={m / 2} fill="#7A2E3B" />
-      <path d="M38 72 Q 44 82 47 86" stroke={INK.gold} strokeWidth={1.6} fill="none" />
-      <circle cx={47.5} cy={87} r={2.6} fill={INK.gold} />
-    </svg>
+    <div
+      style={{
+        position: "absolute",
+        left: 120,
+        top: 300,
+        width: 768,
+        opacity: 1 - out,
+        filter: `blur(${out * 8}px)`,
+      }}
+    >
+      <div
+        style={{
+          display: "inline-block",
+          padding: ka ? "8px 16px 7px" : "6px 16px 7px",
+          background: C.cyan,
+          color: C.sky,
+          fontFamily: body(lang),
+          fontWeight: 800,
+          fontStyle: ka ? "normal" : "italic",
+          fontSize: 28,
+          letterSpacing: ka ? "0.02em" : "0.08em",
+          lineHeight: 1,
+          opacity: label,
+          transform: `translateX(${(1 - label) * -14}px)`,
+        }}
+      >
+        {c.label}
+      </div>
+      <div style={{ ...lineStyle, marginTop: 18 }}>
+        {w1.map((w, i) => {
+          const u = shown(p2Out(prog(t, st + 50 + i * 80, 180)));
+          return (
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                opacity: u,
+                color: mix(C.ghost, C.ink, u),
+                marginRight: "0.25em",
+              }}
+            >
+              {w}
+            </span>
+          );
+        })}
+      </div>
+      <div
+        style={{
+          ...lineStyle,
+          display: "inline-block",
+          padding: "0 22px 4px 12px",
+          marginLeft: -12,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: "6%",
+            width: "100%",
+            height: "92%",
+            background: c.bad ? C.bad : C.cyan,
+            transformOrigin: "0 50%",
+            transform: `skewX(-10deg) scaleX(${bar})`,
+          }}
+        />
+        <span style={{ position: "relative" }}>
+          {w2.map((w, i) => {
+            const o = shown(p2Out(prog(t, st + 120 + i * 80, 120)));
+            const dark = c.first ? 1 : prog(t, st + 360 + i * 60, 100);
+            return (
+              <span
+                key={i}
+                style={{
+                  display: "inline-block",
+                  opacity: o,
+                  color: mix(C.ghost, C.sky, dark),
+                  marginRight: i < w2.length - 1 ? "0.25em" : 0,
+                }}
+              >
+                {w}
+              </span>
+            );
+          })}
+        </span>
+      </div>
+      {c.sub && (
+        <div
+          style={{
+            marginTop: 16,
+            fontFamily: body(lang),
+            fontWeight: 600,
+            fontSize: 28,
+            letterSpacing: ka ? "0.02em" : "0.12em",
+            color: C.muted,
+            opacity: subU,
+            filter: `blur(${(1 - subU) * 6}px)`,
+          }}
+        >
+          {c.sub}
+        </div>
+      )}
+    </div>
   );
 }
+
+/* ── the caption: one box under the action, the key word in cyan ── */
+
+function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
+  const from = b.start + 150;
+  const to = b.askAt ?? b.end;
+  if (t < from || t >= to) return null;
+  const u = p3Out(prog(t, from, 160));
+  const out = prog(t, to - 140, 120);
+  const cap = parseCaption(pick(b.played.beat.say, lang));
+  const k = cap.key;
+  const ka = lang === "ka";
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 120,
+        width: 660,
+        bottom: 680,
+        textAlign: "center",
+      }}
+    >
+      <div
+        style={{
+          display: "inline-block",
+          maxWidth: 660,
+          padding: "14px 28px 16px",
+          background: C.deep,
+          color: C.ink,
+          fontFamily: body(lang),
+          fontWeight: 700,
+          fontSize: ka ? 38 : 42,
+          lineHeight: ka ? 1.32 : 1.18,
+          opacity: u * (1 - out),
+          filter: `blur(${(1 - u) * 6}px)`,
+          transform: `skewX(${(1 - u) * -6}deg)`,
+        }}
+      >
+        {k ? (
+          <>
+            {cap.text.slice(0, k.start)}
+            <span style={{ color: C.cyan }}>
+              {cap.text.slice(k.start, k.end)}
+            </span>
+            {cap.text.slice(k.end)}
+          </>
+        ) : (
+          cap.text
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── the question: a chapter of its own, three answers, a 5…1 countdown, the right one lights ── */
+
+function Question({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
+  const q = b.played.beat.predict;
+  if (!q || b.askAt === null || t < b.askAt || t >= b.end) return null;
+  const ka = lang === "ka";
+  const st = b.askAt;
+  const label = expoOut(prog(t, st, 300));
+  const head = caps(lang, pick(q.question, lang));
+  const words = head.split(" ");
+  // two lines at most: split the question near its middle
+  const cut = Math.max(1, Math.round(words.length / 2));
+  const lines =
+    words.length > 3
+      ? [words.slice(0, cut).join(" "), words.slice(cut).join(" ")]
+      : [head];
+  const size = Math.min(84, fitSize(lang, lines));
+  const revealed = b.revealAt !== null && t >= b.revealAt;
+  const left = b.revealAt !== null ? Math.ceil((b.revealAt - t) / 1000) : 0;
+  const counting =
+    b.countdownAt !== null && t >= b.countdownAt && !revealed && left > 0;
+  const tick = (b.revealAt ?? 0) - left * 1000;
+  const out = p2In(prog(t, b.end - 220, 200));
+  return (
+    <div style={{ opacity: 1 - out }}>
+      <div style={{ position: "absolute", left: 120, top: 300, width: 768 }}>
+        <div
+          style={{
+            display: "inline-block",
+            padding: ka ? "8px 16px 7px" : "6px 16px 7px",
+            background: C.gold,
+            color: C.sky,
+            fontFamily: body(lang),
+            fontWeight: 800,
+            fontStyle: ka ? "normal" : "italic",
+            fontSize: 28,
+            letterSpacing: ka ? "0.02em" : "0.08em",
+            lineHeight: 1,
+            opacity: label,
+            transform: `translateX(${(1 - label) * -14}px)`,
+          }}
+        >
+          {caps(lang, s(lang, "story.yourCall"))}
+        </div>
+        {lines.map((ln, i) => {
+          const u = p2Out(prog(t, st + 50 + i * 120, 220));
+          return (
+            <div
+              key={i}
+              style={{
+                marginTop: i ? 0 : 18,
+                fontFamily: ka
+                  ? "'Noto Sans Georgian SC', sans-serif"
+                  : "'Exo 2', sans-serif",
+                fontWeight: 900,
+                fontStyle: ka ? "normal" : "italic",
+                fontSize: size,
+                lineHeight: ka ? 1.18 : 1.04,
+                whiteSpace: "nowrap",
+                color: mix(C.ghost, C.ink, u),
+                opacity: u,
+              }}
+            >
+              {ln}
+            </div>
+          );
+        })}
+      </div>
+      {/* the answers, stacked where the caption sits */}
+      <div
+        style={{
+          position: "absolute",
+          left: 120,
+          width: 660,
+          bottom: 680,
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+        }}
+      >
+        {q.options.map((o, i) => {
+          const u = backOut(2)(prog(t, st + 300 + i * 110, 320));
+          const lit = revealed && o.right;
+          const dim = revealed && !o.right;
+          const pop = lit
+            ? 1 + 0.04 * Math.sin(prog(t, b.revealAt ?? 0, 300) * Math.PI)
+            : 1;
+          return (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 18,
+                background: lit ? C.cyan : C.deep,
+                color: lit ? C.sky : C.ink,
+                padding: "12px 22px 14px 12px",
+                fontFamily: body(lang),
+                fontWeight: 700,
+                fontSize: ka ? 34 : 38,
+                lineHeight: 1.15,
+                opacity: clamp01(u) * (dim ? 0.4 : 1),
+                transform: `translateX(${(1 - Math.min(1, u)) * -30}px) scale(${pop})`,
+                transformOrigin: "0 50%",
+              }}
+            >
+              <span
+                style={{
+                  display: "inline-block",
+                  minWidth: 52,
+                  textAlign: "center",
+                  padding: "4px 0 6px",
+                  background: lit ? C.sky : C.cyan,
+                  color: lit ? C.cyan : C.sky,
+                  fontFamily: "'Exo 2', sans-serif",
+                  fontWeight: 800,
+                  fontStyle: "italic",
+                  transform: "skewX(-10deg)",
+                }}
+              >
+                {"ABC"[i]}
+              </span>
+              <span>{pick(o.text, lang)}</span>
+            </div>
+          );
+        })}
+      </div>
+      {counting && (
+        <div
+          style={{
+            position: "absolute",
+            left: 120,
+            width: 660,
+            top: 850,
+            textAlign: "center",
+            fontFamily: "'Exo 2', sans-serif",
+            fontWeight: 900,
+            fontStyle: "italic",
+            fontSize: 150,
+            lineHeight: 1,
+            color: C.gold,
+            WebkitTextStroke: `8px ${C.sky}`,
+            paintOrder: "stroke",
+            opacity: 1 - p2In(prog(t, tick + 700, 300)),
+            transform: `scale(${backOut(2)(prog(t, tick, 260))})`,
+          }}
+        >
+          {left}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── the end card: a sheet rises, the logo draws itself, the slogan and the call to action ── */
+
+const SHEET_TOP = (() => {
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const top: [number, number][] = [];
+  for (let i = 0; i <= 40; i++)
+    top.push([(1160 * i) / 40, 60 + (rnd() - 0.5) * 40 + (i % 2 ? 14 : -14)]);
+  return (grow: number) =>
+    "M" +
+    top.map(([x, y]) => `${x.toFixed(1)} ${(y - grow).toFixed(1)}`).join("L") +
+    "L1160 2200L0 2200Z";
+})();
+
+function EndCard({ t, lang }: { t: number; lang: Lang }) {
+  const ka = lang === "ka";
+  const slogan = s(lang, "start.tagline");
+  const full = s(lang, "reel.cta");
+  const rest = full.startsWith(slogan)
+    ? full.slice(slogan.length).trim()
+    : full;
+  const [cta = "", sub = ""] = rest.split(" · ");
+  const y = 1980 + (-120 - 1980) * p3InOut(prog(t, 0, 500));
+  const line = p2InOut(prog(t, 420, 400));
+  const ring = p2InOut(prog(t, 580, 500));
+  const spot = backOut(3)(prog(t, 980, 300));
+  const kick = p3Out(prog(t, 1200, 450));
+  const trail =
+    t < 1220
+      ? 0
+      : t < 1340
+        ? (t - 1220) / 120
+        : t < 1750
+          ? 1
+          : 1 - p2In(prog(t, 1750, 400));
+  const word = "SteadyBall".split("");
+  const sloganU = p2Out(prog(t, 1950, 300));
+  const ctaU = backOut(2)(prog(t, 2300, 350));
+  const subU = p2Out(prog(t, 2600, 300));
+  const font = body(lang);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <svg
+        width={1160}
+        height={2200}
+        viewBox="0 0 1160 2200"
+        style={{
+          position: "absolute",
+          left: -40,
+          top: 0,
+          transform: `translateY(${y}px)`,
+        }}
+      >
+        <path d={SHEET_TOP(18)} fill={C.cyan} />
+        <path d={SHEET_TOP(0)} fill={C.sky} />
+      </svg>
+      {t >= 420 && (
+        <svg
+          viewBox="0 0 100 100"
+          width={320}
+          height={320}
+          style={{ position: "absolute", left: 290, top: 452 }}
+        >
+          <g transform="translate(50 50) translate(-50 -47.5)">
+            <path
+              d="M42 60 L80 22"
+              fill="none"
+              stroke={C.cyan}
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeDasharray="3.5 3.5"
+              opacity={trail * 0.9}
+            />
+            <path
+              d="M8 60 H92"
+              pathLength={100}
+              stroke="#fff"
+              strokeWidth={9}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray="100 200"
+              strokeDashoffset={100 - 100 * line}
+            />
+            {t >= 580 && (
+              <path
+                d="M42 39 A21 21 0 1 1 42 81 A21 21 0 1 1 42 39 A21 21 0 0 1 49 40.2"
+                pathLength={104}
+                stroke="#fff"
+                strokeWidth={9}
+                fill="none"
+                strokeDasharray="104 200"
+                strokeDashoffset={104 - 104 * ring}
+              />
+            )}
+            <circle cx={42} cy={60} r={6 * Math.max(0, spot)} fill="#fff" />
+            {t >= 1180 && (
+              <circle
+                cx={42 + 38 * kick}
+                cy={60 - 38 * kick}
+                r={6 + 4 * kick}
+                fill={C.cyan}
+              />
+            )}
+          </g>
+        </svg>
+      )}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          width: 900,
+          top: 800,
+          textAlign: "center",
+          fontFamily: "'Exo 2', sans-serif",
+          fontWeight: 900,
+          fontSize: 112,
+          lineHeight: 1,
+          letterSpacing: "-0.01em",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {word.map((ch, i) => {
+          const u = expoOut(prog(t, 1450 + i * 45, 220));
+          return (
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                color: i >= 6 ? C.cyan : C.ink,
+                opacity: u,
+                filter: `blur(${(1 - u) * 10}px)`,
+                transform: `translateY(${(1 - u) * 24}px)`,
+              }}
+            >
+              {ch}
+            </span>
+          );
+        })}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          width: 900,
+          top: 958,
+          textAlign: "center",
+          fontFamily: font,
+          fontWeight: 700,
+          fontSize: ka ? 42 : 46,
+          lineHeight: ka ? 1.32 : 1.2,
+          color: C.ink,
+          opacity: sloganU,
+          filter: `blur(${(1 - sloganU) * 6}px)`,
+        }}
+      >
+        {slogan}
+      </div>
+      {cta && (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            width: 900,
+            top: 1052,
+            textAlign: "center",
+          }}
+        >
+          <span
+            style={{
+              display: "inline-block",
+              padding: ka ? "15px 28px 17px" : "14px 30px 16px",
+              borderRadius: 40,
+              background: C.cyan,
+              color: C.sky,
+              fontFamily: font,
+              fontWeight: 700,
+              fontSize: ka ? 27 : 32,
+              lineHeight: 1.15,
+              whiteSpace: "nowrap",
+              opacity: clamp01(ctaU),
+              transform: `scale(${0.8 + 0.2 * ctaU})`,
+            }}
+          >
+            {cta}
+          </span>
+        </div>
+      )}
+      {sub && (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            width: 900,
+            top: 1138,
+            textAlign: "center",
+            fontFamily: font,
+            fontWeight: 700,
+            fontSize: ka ? 26 : 28,
+            color: C.muted,
+            opacity: subU,
+          }}
+        >
+          {sub}
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+}
+
+/* ── the reel ── */
 
 export const Reel: React.FC<ReelProps> = (props) => {
   const plan = planOf(props);
@@ -84,102 +693,57 @@ export const Reel: React.FC<ReelProps> = (props) => {
   const intro = t < plan.introMs;
   const outroStart = plan.total - plan.outroMs;
   const outro = t >= outroStart;
-  const beatT = t - b.start;
-  const tag = tagOf(b.played.beat);
-  const words = b.text.split(" ");
-  const shown = intro ? 0 : wordsShown(beatT, words.length);
-  const wordsDone = beatT > 150 + words.length * 170;
-  const mouth = intro || outro ? 0 : b.voice ? (t - b.start < b.voice.ms ? chatterAt(beatT) : 0) : wordsDone ? 0 : chatterAt(beatT);
-  const wall = Math.max(0, t - b.playStart);
-  const k = Math.min(b.tl.wallToFrame.length - 1, Math.floor(wall / TICK_MS));
-  const dir = b.tl.directorStates[b.tl.director[b.tl.wallToFrame[k] ?? 0] ?? 0];
-  const banner = dir?.banner ?? null;
-  const fadeOut = outro ? Math.min(1, (t - outroStart) / 400) : 0;
+  const st = intro ? b.start : t;
+  const dir = b.tl.directorStates[b.tl.director[frameAt(b, st)] ?? 0];
+  const spot = dir?.spot ?? null;
+  const lit = spot && "players" in spot.on ? new Set(spot.on.players) : null;
+  const pic = stageOf(plan, b, st, { pulse: dir?.pulse ?? [], lit });
+  const chapters = chaptersOf(plan, lang);
+  const asking = b.askAt !== null && t >= b.askAt;
 
   return (
-    <AbsoluteFill style={{ background: INK.bg, fontFamily: FONT }}>
-      {/* header: lesson title */}
-      <div style={{ position: "absolute", left: 60, right: 60, top: 60 }}>
-        <div style={{ color: INK.muted, fontWeight: 800, fontSize: 28, letterSpacing: 4 }}>STEADYBALL</div>
-        <div style={{ color: "#fff", fontFamily: HEAD, fontWeight: 900, fontSize: 56, lineHeight: 1.1, marginTop: 10 }}>{plan.title}</div>
-      </div>
-      {/* the pitch */}
-      <div style={{ position: "absolute", left: PITCH.x, top: PITCH.y, width: PITCH.w, height: PITCH.h, overflow: "hidden" }}>
-        <PitchPicture b={b} t={intro ? b.start : t} lang={lang} you={s(lang, "story.you")} />
-        {!intro && !outro && (
-          <div style={{ position: "absolute", top: 28, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-            <div style={{ background: TAG_BG[tag], color: TAG_INK[tag], fontFamily: HEAD, fontWeight: 900, fontSize: 40, padding: "10px 34px", borderRadius: 8, transform: "skewX(-12deg)" }}>
-              {caps(lang, s(lang, TAG_KEY[tag]))}
-            </div>
-          </div>
-        )}
-        {banner && !intro && !outro && (
-          <div style={{ position: "absolute", top: 110, left: 40, right: 40, background: BANNER[banner].bg, color: BANNER[banner].ink, fontFamily: HEAD, fontWeight: 900, fontStyle: "italic", fontSize: 50, textAlign: "center", padding: "14px 0", borderRadius: 10, transform: "skewX(-12deg)" }}>
-            {s(lang, BANNER[banner].key)}
-          </div>
-        )}
-      </div>
-      {/* mentor and caption */}
-      {!outro && (
-        <div style={{ position: "absolute", left: 40, right: 40, top: PITCH.y + PITCH.h + 30, background: INK.card, border: `3px solid ${INK.edge}`, borderRadius: 28, padding: "26px 30px", display: "flex", gap: 26, alignItems: "center", minHeight: 170 }}>
-          <Mentor size={130} mouth={mouth} />
-          <div style={{ flex: 1, color: "#fff", fontWeight: 800, fontSize: 40, lineHeight: 1.25 }}>
-            {words.map((w, i) => (
-              <span key={i} style={{ opacity: i < shown ? 1 : 0.15 }}>
-                {w}{" "}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-      {/* a question: the answers, then the right one lights */}
-      {b.played.beat.predict && b.askAt !== null && t >= b.askAt && !outro && (
-        <div style={{ position: "absolute", left: 40, right: 40, top: PITCH.y + 220, display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ color: INK.gold, fontFamily: HEAD, fontWeight: 900, fontSize: 48, textAlign: "center", textShadow: "0 3px 0 #1B1446" }}>
-            {pick(b.played.beat.predict.question, lang)}
-          </div>
-          {b.played.beat.predict.options.map((o, i) => {
-            const lit = b.revealAt !== null && t >= b.revealAt && o.right;
-            return (
-              <div key={i} style={{ background: lit ? INK.cyan : INK.card, color: lit ? INK.bg : "#fff", border: `4px solid ${lit ? INK.cyan : INK.edge}`, borderRadius: 18, padding: "22px 28px", fontWeight: 800, fontSize: 38 }}>
-                {"ABC"[i]}. {pick(o.text, lang)}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {/* intro and outro */}
-      {intro && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: PITCH.y + PITCH.h / 2 - 90, display: "flex", justifyContent: "center", opacity: Math.min(1, t / 300) }}>
-          <div style={{ background: INK.gold, color: INK.bg, fontFamily: HEAD, fontWeight: 900, fontStyle: "italic", fontSize: 64, padding: "18px 44px", borderRadius: 14, transform: "skewX(-12deg)" }}>{plan.title}</div>
-        </div>
-      )}
-      {outro && (
-        <AbsoluteFill style={{ background: INK.bg, opacity: fadeOut, justifyContent: "center", alignItems: "center", gap: 30 }}>
-          <div style={{ color: INK.cyan, fontWeight: 900, fontStyle: "italic", fontSize: 120 }}>STEADYBALL</div>
-          <div style={{ color: "#fff", fontFamily: HEAD, fontWeight: 800, fontSize: 50, textAlign: "center", padding: "0 80px" }}>{s(lang, "reel.cta")}</div>
-        </AbsoluteFill>
-      )}
+    <AbsoluteFill style={{ background: C.sky }}>
+      {t < outroStart + 600 && <StageView pic={pic} lang={lang} />}
+      {!outro &&
+        !asking &&
+        chapters.map((c, i) => <Title key={i} c={c} t={t} lang={lang} />)}
+      {!outro && !intro && <Caption b={b} t={t} lang={lang} />}
+      {!outro && <Question b={b} t={t} lang={lang} />}
+      {outro && <EndCard t={t - outroStart} lang={lang} />}
       {/* sound: the pitch's own cues, answers, voices */}
       {plan.beats.flatMap((rb) =>
         rb.played.clip.kind === "play"
           ? soundCues(rb.tl).map((c, i) => (
-              <Sequence key={`${rb.index}-${i}`} from={Math.round(((rb.playStart + c.w) / 1000) * FPS)} durationInFrames={FPS * 3}>
-                <Audio src={staticFile(`sfx/${c.name}.mp3`)} volume={c.name === "whistle" ? 0.45 : 0.8} />
+              <Sequence
+                key={`${rb.index}-${i}`}
+                from={Math.round(((rb.playStart + c.w) / 1000) * FPS)}
+                durationInFrames={FPS * 3}
+              >
+                <Audio
+                  src={staticFile(`sfx/${c.name}.mp3`)}
+                  volume={c.name === "whistle" ? 0.45 : 0.8}
+                />
               </Sequence>
             ))
           : [],
       )}
       {plan.beats.map((rb) =>
         rb.revealAt !== null ? (
-          <Sequence key={`ding-${rb.index}`} from={Math.round((rb.revealAt / 1000) * FPS)} durationInFrames={FPS * 2}>
+          <Sequence
+            key={`ding-${rb.index}`}
+            from={Math.round((rb.revealAt / 1000) * FPS)}
+            durationInFrames={FPS * 2}
+          >
             <Audio src={staticFile("sfx/ding.mp3")} volume={0.8} />
           </Sequence>
         ) : null,
       )}
       {plan.beats.map((rb) =>
         rb.voice ? (
-          <Sequence key={`voice-${rb.index}`} from={Math.round((rb.start / 1000) * FPS)}>
+          <Sequence
+            key={`voice-${rb.index}`}
+            from={Math.round((rb.start / 1000) * FPS)}
+          >
             <Audio src={staticFile(rb.voice.src)} />
           </Sequence>
         ) : null,

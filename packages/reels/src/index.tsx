@@ -14,7 +14,9 @@ const Root: React.FC = () => (
     height={H}
     durationInFrames={30}
     defaultProps={{ lesson: sample, lang: "ka" } as Record<string, unknown>}
-    calculateMetadata={({ props }) => ({ durationInFrames: framesOf(planOf(props as unknown as ReelProps).total) })}
+    calculateMetadata={({ props }) => ({
+      durationInFrames: framesOf(planOf(props as unknown as ReelProps).total),
+    })}
   />
 );
 
