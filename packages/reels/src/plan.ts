@@ -1,4 +1,4 @@
-import { LessonSchema, type Lesson, type Overlay, type Scene, type StoryBeat } from "@steadyball/content";
+import { LessonSchema, plainCaption, type Lesson, type Overlay, type Scene, type StoryBeat } from "@steadyball/content";
 import { pick, type Lang } from "@steadyball/i18n";
 import { reelPlan, timelineOf, stillOf, type PlayedBeat, type Timeline } from "@steadyball/playback";
 import { TICK_MS } from "@steadyball/sim";
@@ -90,7 +90,7 @@ export function planReel(raw: unknown, lang: Lang, voices: Voices = {}): ReelPla
       played: pb,
       tl,
       overlays: [...base, ...(pb.beat.overlays ?? [])],
-      text: pick(pb.beat.say, lang),
+      text: plainCaption(pick(pb.beat.say, lang)),
       start: seg.from,
       playStart,
       playEnd: playStart + seg.playMs,
