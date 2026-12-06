@@ -14,3 +14,7 @@ voices/
 
 # lesson files opened on the Reels page
 lessons-in/
+
+# /brag launch video: sources and output (335 MB, includes a Chrome profile)
+brag-assets/
+brag-output/

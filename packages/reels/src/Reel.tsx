@@ -9,7 +9,13 @@ import {
 } from "remotion";
 import { parseCaption } from "@steadyball/content";
 import { STRINGS, pick, type Lang } from "@steadyball/i18n";
-import { STAGE_COLORS, STORY_PACE, soundCues } from "@steadyball/playback";
+import {
+  STAGE_COLORS,
+  STAGE_H,
+  STAGE_LAYOUT,
+  STORY_PACE,
+  soundCues,
+} from "@steadyball/playback";
 import {
   FPS,
   H,
@@ -311,7 +317,7 @@ function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
         position: "absolute",
         left: 120,
         width: 660,
-        bottom: 680,
+        bottom: STAGE_H - STAGE_LAYOUT.captionBottom,
         textAlign: "center",
       }}
     >
@@ -440,7 +446,7 @@ function Question({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
           position: "absolute",
           left: 120,
           width: 660,
-          bottom: 680,
+          bottom: STAGE_H - STAGE_LAYOUT.captionBottom,
           display: "flex",
           flexDirection: "column",
           gap: 14,
