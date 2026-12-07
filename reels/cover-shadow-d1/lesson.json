@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "cover-shadow-d1",
-  "version": 14,
+  "version": 15,
   "concept": "cover-shadow",
   "depth": 1,
   "ageBand": [
@@ -105,12 +105,67 @@
               "ru": "Ты десятый"
             }
           },
+          "script": [
+            {
+              "kind": "group",
+              "script": {
+                "mode": "parallel",
+                "steps": [
+                  {
+                    "kind": "pass",
+                    "from": "a4",
+                    "to": "a6",
+                    "ms": 1200
+                  },
+                  {
+                    "kind": "run_path",
+                    "who": "h10",
+                    "path": [
+                      {
+                        "x": 46,
+                        "y": 52
+                      },
+                      {
+                        "x": 52,
+                        "y": 53
+                      },
+                      {
+                        "x": 55.5,
+                        "y": 56.5
+                      },
+                      {
+                        "x": 54,
+                        "y": 58
+                      }
+                    ],
+                    "ms": 2100
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "freeze",
+              "ms": 1200
+            },
+            {
+              "kind": "pulse",
+              "who": [
+                "a8"
+              ],
+              "ms": 900
+            }
+          ],
           "overlays": [
             {
               "kind": "shadow",
               "from": "h10",
               "source": "ball",
-              "lengthM": 15
+              "lengthM": 11
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
             }
           ],
           "say": {
@@ -142,6 +197,7 @@
               "ru": "Шестой хочет отдать ему"
             }
           },
+          "reset": true,
           "script": [
             {
               "kind": "banner",
@@ -290,6 +346,11 @@
               "kind": "lane",
               "from": "a4",
               "to": "a6"
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
             }
           ],
           "predict": {
@@ -421,7 +482,7 @@
               "kind": "shadow",
               "from": "h10",
               "source": "ball",
-              "lengthM": 15
+              "lengthM": 11
             },
             {
               "kind": "lane",
@@ -480,7 +541,7 @@
               "kind": "shadow",
               "from": "h10",
               "source": "ball",
-              "lengthM": 15
+              "lengthM": 11
             },
             {
               "kind": "tag",
@@ -523,52 +584,31 @@
               "ru": "Твоя тень решает, куда пойдёт мяч"
             }
           },
-          "reset": true,
-          "script": [
-            {
-              "kind": "group",
-              "script": {
-                "mode": "parallel",
-                "steps": [
-                  {
-                    "kind": "pass",
-                    "from": "a4",
-                    "to": "a6",
-                    "ms": 1200
-                  },
-                  {
-                    "kind": "run_path",
-                    "who": "h10",
-                    "path": [
-                      {
-                        "x": 46,
-                        "y": 52
-                      },
-                      {
-                        "x": 52,
-                        "y": 53
-                      },
-                      {
-                        "x": 55.5,
-                        "y": 56.5
-                      },
-                      {
-                        "x": 54,
-                        "y": 58
-                      }
-                    ],
-                    "ms": 2100
-                  }
-                ]
-              }
-            }
-          ],
           "overlays": [
+            {
+              "kind": "arrow",
+              "from": {
+                "x": 46,
+                "y": 52
+              },
+              "to": {
+                "x": 54,
+                "y": 58
+              },
+              "style": "run",
+              "bend": 4.5,
+              "tone": "good"
+            },
             {
               "kind": "shadow",
               "from": "h10",
               "source": "ball",
-              "lengthM": 15
+              "lengthM": 11
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
             }
           ],
           "say": {

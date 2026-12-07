@@ -29,6 +29,8 @@ Look at every English frame, and enough ka and ru frames to check every caption 
 
 ## Checklist
 1. **The hook works in the first 1.5 s:** something on screen makes a 9–13-year-old stop.
+   The reel opens with the app's 1.8 s topic card (E291), so the hook's spoken line starts at about
+   2 s: that timing is the engine's, not a lesson problem. Judge what the first picture shows.
 2. **The play is right:** what moves matches the playbook page's section for this level; nothing
    on its Never list happens; a coach would say "that's right".
 3. **Captions:** every caption fits on screen, is readable on a phone, and its key word is lit
@@ -43,7 +45,9 @@ Look at every English frame, and enough ka and ru frames to check every caption 
 ## Output
 Write `reels/<id>/reviews/critic-<n>.md` (next free n), starting with `PASS` or `REJECT`. For
 each problem: the checklist item, the language, the time in the video, the frame file, what is
-wrong, and the **owner** who must fix it: Tactics designer (the play), Hook writer (the hook),
+wrong, and the **owner** who must fix it. Before calling something the engine's, check whether
+the lesson controls it: the camera (`scene.camera.focus`), an overlay's size (e.g. a shadow's
+`lengthM`), what each beat shows and when are all the Tactics designer's. The owners: Tactics designer (the play), Hook writer (the hook),
 Scriptwriter (English words), Localizer (ka/ru), or **engine** (the look, layout or rendering,
 which no agent can fix in the lesson: it goes to Ricco).
 
