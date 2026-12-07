@@ -68,7 +68,9 @@ Ideas from the page that would be a second idea here. Each can be its own reel.
 - **Nothing beyond the page.** Every player job, mistake and kid word comes from the playbook
   page. If the reel needs something the page doesn't say, stop and ask Ricco instead of inventing
   it.
-- **Fit the depth.** Depth 1 shows and names the idea; it doesn't ask the child to time a run.
+- **Fit the depth.** Use the page's situation marked for this depth, and name it in the brief.
+  Depth 1 shows and names the idea with the fewest players; it doesn't ask the child to time a
+  run. Never take a busier situation than the depth needs.
 - **No known error** from `reels/known-errors.md`, not even in the wrong way: the wrong way shows
   a kid mistake from the page, never a move no coach would allow in the right way.
 - Set `Status: draft`. Only Ricco sets `approved`.

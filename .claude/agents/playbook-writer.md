@@ -20,6 +20,8 @@ A concept slug (e.g. `cover-shadow`). Paths below are from the repo root
 
 ## Before writing
 1. If `playbook/<slug>.md` exists, stop and report it. Pages are reused, never rewritten per reel.
+   The one exception: Ricco asks for changes to the page (his notes come with your input). Then
+   revise it, keep what he didn't question, leave `Status` as it is, and list what changed.
 2. Read:
    - `playbook/README.md`: the template. Follow it exactly.
    - the topic's row in `vendor/steadyball/docs/taxonomy.md`, and its entry in
@@ -32,9 +34,18 @@ A concept slug (e.g. `cover-shadow`). Paths below are from the repo root
      applies to this topic.
 
 ## Writing the page
+- **Situations, simple first.** A topic is taught at many depths (the "Depth ladder" in
+  `vendor/steadyball/docs/taxonomy.md`), so the page holds the principle once, then situations
+  from simple to complex, each marked with the depths that use it (see `playbook/README.md`).
+  The first situation (depth 1–2) is the simplest picture that shows the idea: a calm phase,
+  usually midfield, with only the players the idea needs, typically three to five. No
+  goalkeeper, no back line, no second idea. A child must see the idea at a glance, and it must
+  look good. Ricco: "You don't need seven players to show how the concept works at level 1."
+  Busy scenes with many variations (a press on the build-up from the back, for example) belong to
+  higher depths, one situation per variation.
 - **Playbook:** core principles, or the system it belongs to. The same move can be right in one
   system and wrong in another; if the topic depends on the system, say which one this page is.
-- **Jobs by number:** every involved player, by shirt number and role: where he starts, how he
+- **Jobs by number** (in each situation): every involved player, by shirt number and role: where he starts, how he
   runs (straight or curved, and why), his body shape, and what he blocks or opens. Include the
   players who don't move and why they stay.
 - **Measurable rules:** in pitch coordinates (x 0–100 across 68 m, y 0–100 along 105 m; our team
@@ -55,5 +66,6 @@ A concept slug (e.g. `cover-shadow`). Paths below are from the repo root
 Write in plain, short sentences. Set `Status: draft`. Only Ricco sets `approved`.
 
 ## Done
-Return the path and, in at most eight lines: the playbook it belongs to, the key jobs in one line
-each, and the open questions for Ricco.
+Return the path and, in at most eight lines: the playbook it belongs to, each situation in one
+line (depths, phase, players), and the open questions for Ricco. When revising, also say what
+changed.
