@@ -85,24 +85,24 @@
           "tag": "hook",
           "title": {
             "label": {
-              "ka": "[draft] Cover shadow",
+              "ka": "დაფარვის ჩრდილი",
               "en": "Cover shadow",
-              "ru": "[draft] Cover shadow"
+              "ru": "Теневое прикрытие"
             },
             "l1": {
-              "ka": "[draft] Ball is torch.",
+              "ka": "შენს ჩრდილში",
               "en": "A pass can't go",
-              "ru": "[draft] Ball is torch."
+              "ru": "Пас не пройдёт"
             },
             "l2": {
-              "ka": "[draft] Body makes shadow.",
+              "ka": "პასი ვერ გაივლის.",
               "en": "through your shadow.",
-              "ru": "[draft] Body makes shadow."
+              "ru": "через твою тень."
             },
             "sub": {
-              "ka": "[draft] You're the 10",
+              "ka": "შენ მე-10 ხარ",
               "en": "You're the 10",
-              "ru": "[draft] You're the 10"
+              "ru": "Ты десятый"
             }
           },
           "overlays": [
@@ -114,32 +114,32 @@
             }
           ],
           "say": {
-            "ka": "[draft] The ball is a torch. A pass can't cross your *shadow*.",
+            "ka": "ნახე, როგორ კეტავს შენი *ჩრდილი* პასს.",
             "en": "Watch your *shadow* block a pass.",
-            "ru": "[draft] The ball is a torch. A pass can't cross your *shadow*."
+            "ru": "Смотри, как твоя *тень* закрывает пас."
           }
         },
         {
           "title": {
             "label": {
-              "ka": "[draft] The play",
+              "ka": "ეპიზოდი",
               "en": "The play",
-              "ru": "[draft] The play"
+              "ru": "Игровой момент"
             },
             "l1": {
-              "ka": "[draft] Their 4 passes",
+              "ka": "მათი მე-8",
               "en": "Their 8",
-              "ru": "[draft] Their 4 passes"
+              "ru": "Их восьмой"
             },
             "l2": {
-              "ka": "[draft] to their 6.",
+              "ka": "თავისუფალია.",
               "en": "is free.",
-              "ru": "[draft] to their 6."
+              "ru": "свободен."
             },
             "sub": {
-              "ka": "[draft] Their 8 is free",
+              "ka": "მე-6 მას ეძებს",
               "en": "The 6 wants to find him",
-              "ru": "[draft] Their 8 is free"
+              "ru": "Шестой хочет отдать ему"
             }
           },
           "script": [
@@ -159,41 +159,41 @@
               "kind": "tag",
               "on": "a8",
               "text": {
-                "ka": "[draft] Free",
+                "ka": "თავისუფალი",
                 "en": "Free",
-                "ru": "[draft] Free"
+                "ru": "Свободен"
               },
               "tone": "bad"
             }
           ],
           "say": {
-            "ka": "[draft] Their 4 passes to their 6. Their *8* is free in front of us.",
+            "ka": "ბურთი მათ მე-4-ს აქვს. მათი *მე-8* თავისუფალია: მე-6-ს შეუძლია ერთი პასით მიაწოდოს.",
             "en": "Their 4 has the ball. Their *8* is free, and the 6 can find him with one pass.",
-            "ru": "[draft] Their 4 passes to their 6. Their *8* is free in front of us."
+            "ru": "Мяч у их четвёртого. Их *восьмой* свободен, и шестой может найти его одним пасом."
           }
         },
         {
           "tag": "wrong",
           "title": {
             "label": {
-              "ka": "[draft] Wrong move",
+              "ka": "არასწორი სვლა",
               "en": "Wrong move",
-              "ru": "[draft] Wrong move"
+              "ru": "Неверный ход"
             },
             "l1": {
-              "ka": "[draft] You run",
+              "ka": "შენ გარბიხარ",
               "en": "You run",
-              "ru": "[draft] You run"
+              "ru": "Ты бежишь"
             },
             "l2": {
-              "ka": "[draft] straight.",
+              "ka": "პირდაპირ.",
               "en": "straight.",
-              "ru": "[draft] straight."
+              "ru": "прямо."
             },
             "sub": {
-              "ka": "[draft] The 8 stays free",
+              "ka": "ბურთს მე-8 იღებს",
               "en": "The 8 gets the ball",
-              "ru": "[draft] The 8 stays free"
+              "ru": "Мяч получает восьмой"
             },
             "tone": "bad"
           },
@@ -256,32 +256,32 @@
             }
           ],
           "say": {
-            "ka": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you.",
+            "ka": "მე-6-ისკენ *პირდაპირ* გარბიხარ და ბურთი შენს გვერდით მე-8-ს მიდის.",
             "en": "You run *straight* at the 6, so the ball goes past you to the 8.",
-            "ru": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you."
+            "ru": "Ты бежишь *прямо* на шестого, и мяч уходит мимо тебя к восьмому."
           }
         },
         {
           "title": {
             "label": {
-              "ka": "[draft] Your call",
+              "ka": "შენი არჩევანი",
               "en": "Your call",
-              "ru": "[draft] Your call"
+              "ru": "Твой выбор"
             },
             "l1": {
-              "ka": "[draft] How do",
+              "ka": "როგორ",
               "en": "How do",
-              "ru": "[draft] How do"
+              "ru": "Как"
             },
             "l2": {
-              "ka": "[draft] you run?",
+              "ka": "გაიქცევი?",
               "en": "you run?",
-              "ru": "[draft] you run?"
+              "ru": "побежишь?"
             },
             "sub": {
-              "ka": "[draft] The 4 has the ball again",
+              "ka": "მე-4-ს ისევ ბურთი აქვს",
               "en": "The 4 has the ball again",
-              "ru": "[draft] The 4 has the ball again"
+              "ru": "Мяч снова у четвёртого"
             }
           },
           "reset": true,
@@ -294,65 +294,65 @@
           ],
           "predict": {
             "question": {
-              "ka": "[draft] How do you run at their 6?",
+              "ka": "როგორ გაიქცევი მათი მე-6-ისკენ?",
               "en": "How do you run at their 6?",
-              "ru": "[draft] How do you run at their 6?"
+              "ru": "Как побежишь на их шестого?"
             },
             "options": [
               {
                 "text": {
-                  "ka": "[draft] Curve onto the line to the 8",
+                  "ka": "რკალით გაიქეცი, რომ მე-8 დამალო",
                   "en": "Curve your run to hide the 8",
-                  "ru": "[draft] Curve onto the line to the 8"
+                  "ru": "Беги по дуге, чтобы спрятать восьмого"
                 },
                 "right": true
               },
               {
                 "text": {
-                  "ka": "[draft] Straight at the ball",
+                  "ka": "პირდაპირ ბურთზე გაიქეცი",
                   "en": "Run straight at the ball",
-                  "ru": "[draft] Straight at the ball"
+                  "ru": "Беги прямо на мяч"
                 },
                 "right": false
               },
               {
                 "text": {
-                  "ka": "[draft] Hide the 4 instead",
+                  "ka": "დამალე მე-4 შენს ჩრდილში",
                   "en": "Hide the 4 in your shadow",
-                  "ru": "[draft] Hide the 4 instead"
+                  "ru": "Спрячь четвёртого в своей тени"
                 },
                 "right": false
               }
             ]
           },
           "say": {
-            "ka": "[draft] *Again.* Now you choose.",
+            "ka": "*ისევ* თავიდან. ბურთი მე-4-ს აქვს, ახლა შენ აირჩიე.",
             "en": "*Again.* The 4 has the ball, and now it's your call.",
-            "ru": "[draft] *Again.* Now you choose."
+            "ru": "*Ещё раз.* Мяч у четвёртого, теперь выбирай ты."
           }
         },
         {
           "tag": "right",
           "title": {
             "label": {
-              "ka": "[draft] Smart move",
+              "ka": "სწორი სვლა",
               "en": "Smart move",
-              "ru": "[draft] Smart move"
+              "ru": "Верный ход"
             },
             "l1": {
-              "ka": "[draft] Curve",
+              "ka": "რკალით",
               "en": "Curve",
-              "ru": "[draft] Curve"
+              "ru": "Беги"
             },
             "l2": {
-              "ka": "[draft] your run.",
+              "ka": "გაიქეცი.",
               "en": "your run.",
-              "ru": "[draft] your run."
+              "ru": "по дуге."
             },
             "sub": {
-              "ka": "[draft] Ball · you · their 8",
+              "ka": "ბურთი, შენ, მათი მე-8 ერთ ხაზზე",
               "en": "Ball, you, their 8 in one line",
-              "ru": "[draft] Ball · you · their 8"
+              "ru": "Мяч, ты, их восьмой на одной линии"
             }
           },
           "script": [
@@ -430,33 +430,33 @@
             }
           ],
           "say": {
-            "ka": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8.",
+            "ka": "რკალით გაიქეცი და ხაზზე დადექი. შენი *ჩრდილი* მე-8-ს მალავს.",
             "en": "Curve your run onto the line. Your *shadow* hides the 8.",
-            "ru": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8."
+            "ru": "По дуге выйди на линию. Твоя *тень* прячет восьмого."
           }
         },
         {
           "tag": "right",
           "title": {
             "label": {
-              "ka": "[draft] The payoff",
+              "ka": "შედეგი",
               "en": "The result",
-              "ru": "[draft] The payoff"
+              "ru": "Результат"
             },
             "l1": {
-              "ka": "[draft] The ball",
+              "ka": "შენი ჩრდილი",
               "en": "Your shadow sends",
-              "ru": "[draft] The ball"
+              "ru": "Твоя тень"
             },
             "l2": {
-              "ka": "[draft] goes back.",
+              "ka": "ბურთს უკან აბრუნებს.",
               "en": "the ball back.",
-              "ru": "[draft] goes back."
+              "ru": "отправляет мяч назад."
             },
             "sub": {
-              "ka": "[draft] The 8 is hidden",
+              "ka": "მე-8 დამალულია",
               "en": "The 8 is hidden",
-              "ru": "[draft] The 8 is hidden"
+              "ru": "Восьмой спрятан"
             }
           },
           "script": [
@@ -486,41 +486,41 @@
               "kind": "tag",
               "on": "a8",
               "text": {
-                "ka": "[draft] Hidden",
+                "ka": "დამალულია",
                 "en": "Hidden",
-                "ru": "[draft] Hidden"
+                "ru": "Спрятан"
               },
               "tone": "good"
             }
           ],
           "say": {
-            "ka": "[draft] The 6 can't find the 8. He passes *back* to the 4.",
+            "ka": "მე-6 მე-8-ს ვერ პოულობს და ბურთს *უკან*, მე-4-ს აწვდის.",
             "en": "The 6 can't find the 8, so he passes *back* to the 4.",
-            "ru": "[draft] The 6 can't find the 8. He passes *back* to the 4."
+            "ru": "Шестой не может найти восьмого и отдаёт *назад* четвёртому."
           }
         },
         {
           "tag": "rule",
           "title": {
             "label": {
-              "ka": "[draft] The rule",
+              "ka": "წესი",
               "en": "The rule",
-              "ru": "[draft] The rule"
+              "ru": "Правило"
             },
             "l1": {
-              "ka": "[draft] Curve your run,",
+              "ka": "რკალით გაიქეცი.",
               "en": "Curve your run.",
-              "ru": "[draft] Curve your run,"
+              "ru": "Беги по дуге."
             },
             "l2": {
-              "ka": "[draft] hide the 8.",
+              "ka": "დამალე მე-8.",
               "en": "Hide the 8.",
-              "ru": "[draft] hide the 8."
+              "ru": "Спрячь восьмого."
             },
             "sub": {
-              "ka": "[draft] Your shadow sends the ball back",
+              "ka": "შენი ჩრდილი წყვეტს, საით წავა ბურთი",
               "en": "Your shadow decides where the ball goes",
-              "ru": "[draft] Your shadow sends the ball back"
+              "ru": "Твоя тень решает, куда пойдёт мяч"
             }
           },
           "reset": true,
@@ -572,9 +572,9 @@
             }
           ],
           "say": {
-            "ka": "[draft] Curve your run and hide the 8 in your *shadow*.",
+            "ka": "რკალით გაიქეცი და დამალე მე-8 შენს *ჩრდილში*.",
             "en": "Curve your run and hide the 8 in your *shadow*.",
-            "ru": "[draft] Curve your run and hide the 8 in your *shadow*."
+            "ru": "Беги по дуге и спрячь восьмого в своей *тени*."
           }
         }
       ]
