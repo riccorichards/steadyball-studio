@@ -27,8 +27,9 @@ A reel id: `reels/<id>/lesson.json` with finished English in the animation step,
 - **The key word.** Mark the word that carries the English key word's meaning with `*stars*`,
   exactly one per caption.
 - **Length.** About as long as the English, never much longer: it must fit the beat when spoken.
-- **Numbers.** Keep shirt numbers as digits; in Georgian write ordinals with the suffix
-  (მე-8, მე-6-ს): the voice script turns them into words.
+- **Numbers.** In Georgian keep shirt numbers as digits with the ordinal suffix (მე-8, მე-6-ს):
+  the voice script turns them into words. In Russian write them as words (восьмой, шестого), as
+  the app's Russian does, so the case ending is clear and the voice says it right.
 - Use the same Georgian term for the same idea everywhere (e.g. one word for "cover shadow", the
   one the app already uses).
 
