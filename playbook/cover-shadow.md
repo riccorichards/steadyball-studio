@@ -1,6 +1,6 @@
 # Cover shadow
 
-Status: draft
+Status: approved
 Concept: cover-shadow
 Playbook: core. No system or strategy: the concept works in any zone of the pitch, so the beta
 teaches it with only the players the idea needs.
@@ -16,16 +16,17 @@ Ids in the rules: h = ours, a = theirs (h10 is our 10, a8 is their 8). Pitch coo
 across (68 m), y 0–100 along (105 m), our team attacks towards y = 100 (`ai/PITCH_GUIDE.md`).
 
 ## Introduction (cover-shadow-d1): hide the forward pass in midfield
-- **Phase:** middle third, calm. Their 4 has just passed into their 6, just inside their half. No
+- **Phase:** middle third, calm. Their 4 is passing into their 6, just inside their half. No
   goalkeeper, no back line, no other players.
 - **Players (4):** their 6 with the ball (50, 62), facing 180. Their 8, the player we hide, in the
   pocket in front of our midfield (62, 50). Their 4, the open back pass (40, 74). Our 10, the
-  presser, starts in midfield (46, 52), about 10 m in front of the 6 and to his left.
+  presser, starts in midfield (46, 52), about 10 m in front of the 6, on the side away from the 8 (x 46).
 - **Why these players:** in midfield the dangerous pass is the forward pass into a player between
   our lines. Here that is their 8. The
   open pass is the safe one backwards, so the child sees the reward: the ball goes back, not
   forward. Four players, and nothing else to look at.
-- **Trigger:** the ball reaches their 6.
+- **Trigger:** their 4 passes to their 6. Our 10 starts the curved run while the ball is
+  travelling, so the 8 is hidden just after the 6 receives.
 - **Jobs by number:**
   - **Our 10 (presser):** curved run. From (46, 52) he bends right first, towards the 8's side,
     then comes in along the line from the 6 to the 8. Example path (46, 52) → (52, 53) →
@@ -34,7 +35,7 @@ across (68 m), y 0–100 along (105 m), our team attacks towards y = 100 (`ai/PI
     at the very end, so the pass to the 8 is open all the way in. The arc puts him on the line at
     (55.5, 56.5), and he comes in along it with the 8 hidden. Ends about 5 m from the 6, at (54, 58),
     on the 6–8 line. Slows down in the last 2–3 m and stays on his feet. Faces the 6 (facing about
-    −35), standing on the 8's side of him, so the 6 can only play back or to his left. Blocks
+    −35), standing on the 8's side of him, so the 6 can only play back, away from the 8's side. Blocks
     6 → 8. Leaves 6 → 4 open on purpose.
   - **Their 8:** stays where he is (62, 50). He does not step out of the shadow in this
     situation: in the Introduction the child looks at one idea only.
