@@ -20,7 +20,8 @@
     "reel": "node scripts/reel.mjs",
     "vendor:update": "git submodule update --init --remote vendor/steadyball && pnpm install",
     "voice": "tsx scripts/voice.ts",
-    "create-reel": "node scripts/create.mjs"
+    "create-reel": "node scripts/create.mjs",
+    "measure-story": "tsx scripts/measure-story.ts"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",
