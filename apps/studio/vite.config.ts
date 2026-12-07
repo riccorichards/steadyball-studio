@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { reelRunner } from "./reel-runner";
 import { fileURLToPath } from "node:url";
 import { existsSync, readdirSync } from "node:fs";
 
@@ -12,8 +13,22 @@ const alias = Object.fromEntries(
 );
 
 export default defineConfig({
-  plugins: [react()],
-  build: { chunkSizeWarningLimit: 900 },
+  // reelRunner: the Reels page's "Create MP4" (local dev server only, E318)
+  plugins: [
+    react(),
+    reelRunner(fileURLToPath(new URL("../../", import.meta.url))),
+  ],
+  build: {
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        reels: fileURLToPath(new URL("./reels.html", import.meta.url)),
+      },
+    },
+  },
   resolve: { alias },
-  server: { fs: { allow: [fileURLToPath(new URL("../../", import.meta.url))] } },
+  server: {
+    fs: { allow: [fileURLToPath(new URL("../../", import.meta.url))] },
+  },
 });

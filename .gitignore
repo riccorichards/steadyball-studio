@@ -5,3 +5,16 @@ coverage
 .DS_Store
 snapshots
 dist-player/
+
+# rendered reels
+out/
+
+# generated voices (made locally from GEMINI_API_KEY; uploaded to lesson-audio, never committed)
+voices/
+
+# lesson files opened on the Reels page
+lessons-in/
+
+# /brag launch video: sources and output (335 MB, includes a Chrome profile)
+brag-assets/
+brag-output/

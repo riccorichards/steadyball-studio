@@ -18,7 +18,9 @@
     "studio:build": "pnpm --filter @pss/studio-app build",
     "bundle:player": "node scripts/build-player-package.mjs",
     "reel": "node scripts/reel.mjs",
-    "vendor:update": "git submodule update --init --remote vendor/steadyball && pnpm install"
+    "vendor:update": "git submodule update --init --remote vendor/steadyball && pnpm install",
+    "voice": "tsx scripts/voice.ts",
+    "create-reel": "node scripts/create.mjs"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",
@@ -32,6 +34,7 @@
     "@types/react-dom": "^19",
     "ajv": "^8",
     "fast-check": "^3.23.1",
+    "fflate": "^0.8.2",
     "jsdom": "^25",
     "react": "^19",
     "react-dom": "^19",
