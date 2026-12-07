@@ -19,8 +19,8 @@ are from the repo root (`C:/Users/user/Desktop/pitch-scenario-studio`); the app 
 1. Read `playbook/<concept>.md`. If it is missing, or its status is not `approved`, stop and say
    so: the Playbook writer and Ricco come first. Never brief from a draft page.
 2. Read:
-   - the depth ladder in `vendor/steadyball/docs/taxonomy.md` ("Depth ladder"): what a child does
-     at this depth, with the cover-shadow example for each level;
+   - the node's levels in `playbook/README.md`: d1 Introduction (the reel is made from it),
+     d2 Defender, d3 Attacking, d4 Final mission;
    - the story's shape: `vendor/steadyball/docs/decisions.md` E285–E287 (hook → situation → wrong
      way → your call → right way → rule; 6–9 beats; the reel always shows the right way);
    - `reels/known-errors.md`;
@@ -38,7 +38,7 @@ Plain, short sentences, at most one page:
 
 Status: draft
 Playbook page: playbook/<concept>.md
-Depth: <n>, <level name>: what the child can do after this reel
+Level: <d1 Introduction | d2 Defender | d3 Attacking>: what the child can do after this reel
 
 ## The one thing to remember
 One sentence a 10-year-old could repeat. It becomes the rule beat.
@@ -68,9 +68,8 @@ Ideas from the page that would be a second idea here. Each can be its own reel.
 - **Nothing beyond the page.** Every player job, mistake and kid word comes from the playbook
   page. If the reel needs something the page doesn't say, stop and ask Ricco instead of inventing
   it.
-- **Fit the depth.** Use the page's situation marked for this depth, and name it in the brief.
-  Depth 1 shows and names the idea with the fewest players; it doesn't ask the child to time a
-  run. Never take a busier situation than the depth needs.
+- **Fit the level.** Use the page's section for this level. The Introduction shows and explains
+  the idea in simple steps with the page's few players; never add players, a system or a strategy.
 - **No known error** from `reels/known-errors.md`, not even in the wrong way: the wrong way shows
   a kid mistake from the page, never a move no coach would allow in the right way.
 - Set `Status: draft`. Only Ricco sets `approved`.

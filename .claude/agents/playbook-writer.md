@@ -34,18 +34,19 @@ A concept slug (e.g. `cover-shadow`). Paths below are from the repo root
      applies to this topic.
 
 ## Writing the page
-- **Situations, simple first.** A topic is taught at many depths (the "Depth ladder" in
-  `vendor/steadyball/docs/taxonomy.md`), so the page holds the principle once, then situations
-  from simple to complex, each marked with the depths that use it (see `playbook/README.md`).
-  The first situation (depth 1–2) is the simplest picture that shows the idea: a calm phase,
-  usually midfield, with only the players the idea needs, typically three to five. No
+- **The node's levels.** Every beta node has the same flow (see `playbook/README.md`):
+  Introduction (`-d1`), Defender (`-d2`), Attacking (`-d3`), Final mission (`-d4`, mixing
+  several concepts the child knows). The page follows these levels. Write the Introduction in
+  full; write Defender and Attacking only when asked, otherwise leave "to write when those
+  lessons are made".
+- **Concept, not strategy.** A concept works in any zone. Never use a system, formation or team
+  strategy (no build-up press, no "in a 4-3-3 our 8…"): such a scene would have to tell the viewer
+  which strategy is used, and the beta doesn't. `Playbook:` is always `core`.
+- **The fewest players.** The Introduction is a calm moment, usually midfield, with typically three
+  or four players: the ball carrier, the player we hide, our player, at most one more. No
   goalkeeper, no back line, no second idea. A child must see the idea at a glance, and it must
   look good. Ricco: "You don't need seven players to show how the concept works at level 1."
-  Busy scenes with many variations (a press on the build-up from the back, for example) belong to
-  higher depths, one situation per variation.
-- **Playbook:** core principles, or the system it belongs to. The same move can be right in one
-  system and wrong in another; if the topic depends on the system, say which one this page is.
-- **Jobs by number** (in each situation): every involved player, by shirt number and role: where he starts, how he
+- **Jobs by number** (in each level): every involved player, by shirt number: where he starts, how he
   runs (straight or curved, and why), his body shape, and what he blocks or opens. Include the
   players who don't move and why they stay.
 - **Measurable rules:** in pitch coordinates (x 0–100 across 68 m, y 0–100 along 105 m; our team
@@ -66,6 +67,6 @@ A concept slug (e.g. `cover-shadow`). Paths below are from the repo root
 Write in plain, short sentences. Set `Status: draft`. Only Ricco sets `approved`.
 
 ## Done
-Return the path and, in at most eight lines: the playbook it belongs to, each situation in one
-line (depths, phase, players), and the open questions for Ricco. When revising, also say what
+Return the path and, in at most eight lines: each level written, in one line
+(phase, players), and the open questions for Ricco. When revising, also say what
 changed.

@@ -68,8 +68,9 @@ him the production work, not the decisions.
 - Write the rules so the engine can measure them (positions, lines, distances), not only describe
   them.
 - List the moves that are never allowed and the mistakes kids usually make.
-- Say which playbook the page belongs to: core principles, or a system such as 4-4-2 or positional
-  play. The same move can be right in one system and wrong in another.
+- Follow the node's levels: Introduction, Defender, Attacking, Final mission (`playbook/README.md`).
+  The beta teaches concepts, not strategy: no system or formation, and the Introduction uses only
+  the few players the idea needs, usually in midfield.
 
 **Why:** the reel went wrong because nothing told the agent where the 9 belongs. Writing it down once,
 with Ricco's approval, means every reel and challenge on that topic agrees and is correct. One topic
@@ -79,7 +80,7 @@ at a time keeps it small: the beta needs one page per beta topic, not a full boo
 
 | Part | What it holds |
 | --- | --- |
-| Playbook | Core, or the system it belongs to (4-4-2, positional play, …) |
+| Levels | Introduction, Defender, Attacking, Final mission: the principle shown at each (no strategy in the beta) |
 | Trigger | When the principle applies (e.g. the goalkeeper has the ball and we press) |
 | Jobs by number | Each involved player: position, run, body shape, what he blocks or opens |
 | Measurable rules | e.g. "at the press, the 9 is on the line between the GK and the far CB" |
@@ -91,7 +92,7 @@ at a time keeps it small: the beta needs one page per beta topic, not a full boo
 
 **Input:** Ricco's topic and its approved playbook page.
 **Output:** a one-page brief: the mistake kids make, the moment that shows the right way, the one
-thing to remember, and the depth level (1–4 in the beta).
+thing to remember, and the level (d1 Introduction, d2 Defender, d3 Attacking).
 **Responsibilities:**
 - One idea per reel. If a second idea appears, it becomes its own reel.
 - Explain the topic naturally, following the playbook and SteadyBall's teaching approach (hook,
