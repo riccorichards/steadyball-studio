@@ -86,22 +86,22 @@
           "title": {
             "label": {
               "ka": "[draft] Cover shadow",
-              "en": "[draft] Cover shadow",
+              "en": "Cover shadow",
               "ru": "[draft] Cover shadow"
             },
             "l1": {
               "ka": "[draft] Ball is torch.",
-              "en": "[draft] Ball is torch.",
+              "en": "A pass can't go",
               "ru": "[draft] Ball is torch."
             },
             "l2": {
               "ka": "[draft] Body makes shadow.",
-              "en": "[draft] Body makes shadow.",
+              "en": "through your shadow.",
               "ru": "[draft] Body makes shadow."
             },
             "sub": {
               "ka": "[draft] You're the 10",
-              "en": "[draft] You're the 10",
+              "en": "You're the 10",
               "ru": "[draft] You're the 10"
             }
           },
@@ -115,7 +115,7 @@
           ],
           "say": {
             "ka": "[draft] The ball is a torch. A pass can't cross your *shadow*.",
-            "en": "[draft] The ball is a torch. A pass can't cross your *shadow*.",
+            "en": "Watch your *shadow* block a pass.",
             "ru": "[draft] The ball is a torch. A pass can't cross your *shadow*."
           }
         },
@@ -123,22 +123,22 @@
           "title": {
             "label": {
               "ka": "[draft] The play",
-              "en": "[draft] The play",
+              "en": "The play",
               "ru": "[draft] The play"
             },
             "l1": {
               "ka": "[draft] Their 4 passes",
-              "en": "[draft] Their 4 passes",
+              "en": "Their 8",
               "ru": "[draft] Their 4 passes"
             },
             "l2": {
               "ka": "[draft] to their 6.",
-              "en": "[draft] to their 6.",
+              "en": "is free.",
               "ru": "[draft] to their 6."
             },
             "sub": {
               "ka": "[draft] Their 8 is free",
-              "en": "[draft] Their 8 is free",
+              "en": "The 6 wants to find him",
               "ru": "[draft] Their 8 is free"
             }
           },
@@ -160,7 +160,7 @@
               "on": "a8",
               "text": {
                 "ka": "[draft] Free",
-                "en": "[draft] Free",
+                "en": "Free",
                 "ru": "[draft] Free"
               },
               "tone": "bad"
@@ -168,7 +168,7 @@
           ],
           "say": {
             "ka": "[draft] Their 4 passes to their 6. Their *8* is free in front of us.",
-            "en": "[draft] Their 4 passes to their 6. Their *8* is free in front of us.",
+            "en": "Their 4 has the ball. Their *8* is free, and the 6 can find him with one pass.",
             "ru": "[draft] Their 4 passes to their 6. Their *8* is free in front of us."
           }
         },
@@ -177,22 +177,22 @@
           "title": {
             "label": {
               "ka": "[draft] Wrong move",
-              "en": "[draft] Wrong move",
+              "en": "Wrong move",
               "ru": "[draft] Wrong move"
             },
             "l1": {
               "ka": "[draft] You run",
-              "en": "[draft] You run",
+              "en": "You run",
               "ru": "[draft] You run"
             },
             "l2": {
               "ka": "[draft] straight.",
-              "en": "[draft] straight.",
+              "en": "straight.",
               "ru": "[draft] straight."
             },
             "sub": {
               "ka": "[draft] The 8 stays free",
-              "en": "[draft] The 8 stays free",
+              "en": "The 8 gets the ball",
               "ru": "[draft] The 8 stays free"
             },
             "tone": "bad"
@@ -257,7 +257,7 @@
           ],
           "say": {
             "ka": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you.",
-            "en": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you.",
+            "en": "You run *straight* at the 6, so the ball goes past you to the 8.",
             "ru": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you."
           }
         },
@@ -265,22 +265,22 @@
           "title": {
             "label": {
               "ka": "[draft] Your call",
-              "en": "[draft] Your call",
+              "en": "Your call",
               "ru": "[draft] Your call"
             },
             "l1": {
               "ka": "[draft] How do",
-              "en": "[draft] How do",
+              "en": "How do",
               "ru": "[draft] How do"
             },
             "l2": {
               "ka": "[draft] you run?",
-              "en": "[draft] you run?",
+              "en": "you run?",
               "ru": "[draft] you run?"
             },
             "sub": {
               "ka": "[draft] The 4 has the ball again",
-              "en": "[draft] The 4 has the ball again",
+              "en": "The 4 has the ball again",
               "ru": "[draft] The 4 has the ball again"
             }
           },
@@ -295,14 +295,14 @@
           "predict": {
             "question": {
               "ka": "[draft] How do you run at their 6?",
-              "en": "[draft] How do you run at their 6?",
+              "en": "How do you run at their 6?",
               "ru": "[draft] How do you run at their 6?"
             },
             "options": [
               {
                 "text": {
                   "ka": "[draft] Curve onto the line to the 8",
-                  "en": "[draft] Curve onto the line to the 8",
+                  "en": "Curve your run to hide the 8",
                   "ru": "[draft] Curve onto the line to the 8"
                 },
                 "right": true
@@ -310,7 +310,7 @@
               {
                 "text": {
                   "ka": "[draft] Straight at the ball",
-                  "en": "[draft] Straight at the ball",
+                  "en": "Run straight at the ball",
                   "ru": "[draft] Straight at the ball"
                 },
                 "right": false
@@ -318,7 +318,7 @@
               {
                 "text": {
                   "ka": "[draft] Hide the 4 instead",
-                  "en": "[draft] Hide the 4 instead",
+                  "en": "Hide the 4 in your shadow",
                   "ru": "[draft] Hide the 4 instead"
                 },
                 "right": false
@@ -327,7 +327,7 @@
           },
           "say": {
             "ka": "[draft] *Again.* Now you choose.",
-            "en": "[draft] *Again.* Now you choose.",
+            "en": "*Again.* The 4 has the ball, and now it's your call.",
             "ru": "[draft] *Again.* Now you choose."
           }
         },
@@ -336,22 +336,22 @@
           "title": {
             "label": {
               "ka": "[draft] Smart move",
-              "en": "[draft] Smart move",
+              "en": "Smart move",
               "ru": "[draft] Smart move"
             },
             "l1": {
               "ka": "[draft] Curve",
-              "en": "[draft] Curve",
+              "en": "Curve",
               "ru": "[draft] Curve"
             },
             "l2": {
               "ka": "[draft] your run.",
-              "en": "[draft] your run.",
+              "en": "your run.",
               "ru": "[draft] your run."
             },
             "sub": {
               "ka": "[draft] Ball · you · their 8",
-              "en": "[draft] Ball · you · their 8",
+              "en": "Ball, you, their 8 in one line",
               "ru": "[draft] Ball · you · their 8"
             }
           },
@@ -431,7 +431,7 @@
           ],
           "say": {
             "ka": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8.",
-            "en": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8.",
+            "en": "Curve your run onto the line. Your *shadow* hides the 8.",
             "ru": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8."
           }
         },
@@ -440,22 +440,22 @@
           "title": {
             "label": {
               "ka": "[draft] The payoff",
-              "en": "[draft] The payoff",
+              "en": "The result",
               "ru": "[draft] The payoff"
             },
             "l1": {
               "ka": "[draft] The ball",
-              "en": "[draft] The ball",
+              "en": "Your shadow sends",
               "ru": "[draft] The ball"
             },
             "l2": {
               "ka": "[draft] goes back.",
-              "en": "[draft] goes back.",
+              "en": "the ball back.",
               "ru": "[draft] goes back."
             },
             "sub": {
               "ka": "[draft] The 8 is hidden",
-              "en": "[draft] The 8 is hidden",
+              "en": "The 8 is hidden",
               "ru": "[draft] The 8 is hidden"
             }
           },
@@ -487,7 +487,7 @@
               "on": "a8",
               "text": {
                 "ka": "[draft] Hidden",
-                "en": "[draft] Hidden",
+                "en": "Hidden",
                 "ru": "[draft] Hidden"
               },
               "tone": "good"
@@ -495,7 +495,7 @@
           ],
           "say": {
             "ka": "[draft] The 6 can't find the 8. He passes *back* to the 4.",
-            "en": "[draft] The 6 can't find the 8. He passes *back* to the 4.",
+            "en": "The 6 can't find the 8, so he passes *back* to the 4.",
             "ru": "[draft] The 6 can't find the 8. He passes *back* to the 4."
           }
         },
@@ -504,22 +504,22 @@
           "title": {
             "label": {
               "ka": "[draft] The rule",
-              "en": "[draft] The rule",
+              "en": "The rule",
               "ru": "[draft] The rule"
             },
             "l1": {
               "ka": "[draft] Curve your run,",
-              "en": "[draft] Curve your run,",
+              "en": "Curve your run.",
               "ru": "[draft] Curve your run,"
             },
             "l2": {
               "ka": "[draft] hide the 8.",
-              "en": "[draft] hide the 8.",
+              "en": "Hide the 8.",
               "ru": "[draft] hide the 8."
             },
             "sub": {
               "ka": "[draft] Your shadow sends the ball back",
-              "en": "[draft] Your shadow sends the ball back",
+              "en": "Your shadow decides where the ball goes",
               "ru": "[draft] Your shadow sends the ball back"
             }
           },
@@ -573,7 +573,7 @@
           ],
           "say": {
             "ka": "[draft] Curve your run and hide the 8 in your *shadow*.",
-            "en": "[draft] Curve your run and hide the 8 in your *shadow*.",
+            "en": "Curve your run and hide the 8 in your *shadow*.",
             "ru": "[draft] Curve your run and hide the 8 in your *shadow*."
           }
         }
