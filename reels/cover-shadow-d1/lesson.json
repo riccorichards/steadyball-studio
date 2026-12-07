@@ -1,0 +1,619 @@
+{
+  "schemaVersion": 2,
+  "id": "cover-shadow-d1",
+  "version": 14,
+  "concept": "cover-shadow",
+  "depth": 1,
+  "ageBand": [
+    "junior",
+    "senior"
+  ],
+  "title": {
+    "ka": "დაფარვის ჩრდილი: დაინახე",
+    "en": "Cover shadow: see it",
+    "ru": "Теневое прикрытие: увидеть"
+  },
+  "status": "review",
+  "testOut": true,
+  "steps": [
+    {
+      "kind": "animation",
+      "scene": {
+        "view": "top",
+        "camera": {
+          "focus": {
+            "x0": 34,
+            "x1": 68,
+            "y0": 44,
+            "y1": 80
+          }
+        },
+        "players": [
+          {
+            "id": "a4",
+            "team": "away",
+            "number": 4,
+            "role": "CB",
+            "at": {
+              "x": 40,
+              "y": 74
+            },
+            "facing": 152
+          },
+          {
+            "id": "a6",
+            "team": "away",
+            "number": 6,
+            "role": "DM",
+            "at": {
+              "x": 50,
+              "y": 62
+            },
+            "facing": 180
+          },
+          {
+            "id": "a8",
+            "team": "away",
+            "number": 8,
+            "role": "CM",
+            "at": {
+              "x": 62,
+              "y": 50
+            },
+            "facing": -33
+          },
+          {
+            "id": "h10",
+            "team": "home",
+            "number": 10,
+            "role": "AM",
+            "at": {
+              "x": 46,
+              "y": 52
+            },
+            "facing": 0,
+            "highlight": true
+          }
+        ],
+        "ball": {
+          "holder": "a4"
+        }
+      },
+      "steps": [],
+      "story": [
+        {
+          "tag": "hook",
+          "title": {
+            "label": {
+              "ka": "[draft] Cover shadow",
+              "en": "[draft] Cover shadow",
+              "ru": "[draft] Cover shadow"
+            },
+            "l1": {
+              "ka": "[draft] Ball is torch.",
+              "en": "[draft] Ball is torch.",
+              "ru": "[draft] Ball is torch."
+            },
+            "l2": {
+              "ka": "[draft] Body makes shadow.",
+              "en": "[draft] Body makes shadow.",
+              "ru": "[draft] Body makes shadow."
+            },
+            "sub": {
+              "ka": "[draft] You're the 10",
+              "en": "[draft] You're the 10",
+              "ru": "[draft] You're the 10"
+            }
+          },
+          "overlays": [
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 15
+            }
+          ],
+          "say": {
+            "ka": "[draft] The ball is a torch. A pass can't cross your *shadow*.",
+            "en": "[draft] The ball is a torch. A pass can't cross your *shadow*.",
+            "ru": "[draft] The ball is a torch. A pass can't cross your *shadow*."
+          }
+        },
+        {
+          "title": {
+            "label": {
+              "ka": "[draft] The play",
+              "en": "[draft] The play",
+              "ru": "[draft] The play"
+            },
+            "l1": {
+              "ka": "[draft] Their 4 passes",
+              "en": "[draft] Their 4 passes",
+              "ru": "[draft] Their 4 passes"
+            },
+            "l2": {
+              "ka": "[draft] to their 6.",
+              "en": "[draft] to their 6.",
+              "ru": "[draft] to their 6."
+            },
+            "sub": {
+              "ka": "[draft] Their 8 is free",
+              "en": "[draft] Their 8 is free",
+              "ru": "[draft] Their 8 is free"
+            }
+          },
+          "script": [
+            {
+              "kind": "banner",
+              "phase": "defend",
+              "ms": 1400
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            },
+            {
+              "kind": "tag",
+              "on": "a8",
+              "text": {
+                "ka": "[draft] Free",
+                "en": "[draft] Free",
+                "ru": "[draft] Free"
+              },
+              "tone": "bad"
+            }
+          ],
+          "say": {
+            "ka": "[draft] Their 4 passes to their 6. Their *8* is free in front of us.",
+            "en": "[draft] Their 4 passes to their 6. Their *8* is free in front of us.",
+            "ru": "[draft] Their 4 passes to their 6. Their *8* is free in front of us."
+          }
+        },
+        {
+          "tag": "wrong",
+          "title": {
+            "label": {
+              "ka": "[draft] Wrong move",
+              "en": "[draft] Wrong move",
+              "ru": "[draft] Wrong move"
+            },
+            "l1": {
+              "ka": "[draft] You run",
+              "en": "[draft] You run",
+              "ru": "[draft] You run"
+            },
+            "l2": {
+              "ka": "[draft] straight.",
+              "en": "[draft] straight.",
+              "ru": "[draft] straight."
+            },
+            "sub": {
+              "ka": "[draft] The 8 stays free",
+              "en": "[draft] The 8 stays free",
+              "ru": "[draft] The 8 stays free"
+            },
+            "tone": "bad"
+          },
+          "script": [
+            {
+              "kind": "group",
+              "script": {
+                "mode": "parallel",
+                "steps": [
+                  {
+                    "kind": "pass",
+                    "from": "a4",
+                    "to": "a6",
+                    "ms": 1200
+                  },
+                  {
+                    "kind": "move",
+                    "who": "h10",
+                    "to": {
+                      "x": 48.2,
+                      "y": 57.4
+                    },
+                    "ms": 1300,
+                    "face": "ball"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "wait",
+              "ms": 500
+            },
+            {
+              "kind": "pass",
+              "from": "a6",
+              "to": "a8",
+              "ms": 1150
+            },
+            {
+              "kind": "wait",
+              "ms": 400
+            }
+          ],
+          "rewind": true,
+          "overlays": [
+            {
+              "kind": "arrow",
+              "from": "h10",
+              "to": {
+                "x": 48.2,
+                "y": 57.4
+              },
+              "style": "run",
+              "tone": "bad"
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            }
+          ],
+          "say": {
+            "ka": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you.",
+            "en": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you.",
+            "ru": "[draft] You run *straight* at the 6. The 8 is free, and the ball goes past you."
+          }
+        },
+        {
+          "title": {
+            "label": {
+              "ka": "[draft] Your call",
+              "en": "[draft] Your call",
+              "ru": "[draft] Your call"
+            },
+            "l1": {
+              "ka": "[draft] How do",
+              "en": "[draft] How do",
+              "ru": "[draft] How do"
+            },
+            "l2": {
+              "ka": "[draft] you run?",
+              "en": "[draft] you run?",
+              "ru": "[draft] you run?"
+            },
+            "sub": {
+              "ka": "[draft] The 4 has the ball again",
+              "en": "[draft] The 4 has the ball again",
+              "ru": "[draft] The 4 has the ball again"
+            }
+          },
+          "reset": true,
+          "overlays": [
+            {
+              "kind": "lane",
+              "from": "a4",
+              "to": "a6"
+            }
+          ],
+          "predict": {
+            "question": {
+              "ka": "[draft] How do you run at their 6?",
+              "en": "[draft] How do you run at their 6?",
+              "ru": "[draft] How do you run at their 6?"
+            },
+            "options": [
+              {
+                "text": {
+                  "ka": "[draft] Curve onto the line to the 8",
+                  "en": "[draft] Curve onto the line to the 8",
+                  "ru": "[draft] Curve onto the line to the 8"
+                },
+                "right": true
+              },
+              {
+                "text": {
+                  "ka": "[draft] Straight at the ball",
+                  "en": "[draft] Straight at the ball",
+                  "ru": "[draft] Straight at the ball"
+                },
+                "right": false
+              },
+              {
+                "text": {
+                  "ka": "[draft] Hide the 4 instead",
+                  "en": "[draft] Hide the 4 instead",
+                  "ru": "[draft] Hide the 4 instead"
+                },
+                "right": false
+              }
+            ]
+          },
+          "say": {
+            "ka": "[draft] *Again.* Now you choose.",
+            "en": "[draft] *Again.* Now you choose.",
+            "ru": "[draft] *Again.* Now you choose."
+          }
+        },
+        {
+          "tag": "right",
+          "title": {
+            "label": {
+              "ka": "[draft] Smart move",
+              "en": "[draft] Smart move",
+              "ru": "[draft] Smart move"
+            },
+            "l1": {
+              "ka": "[draft] Curve",
+              "en": "[draft] Curve",
+              "ru": "[draft] Curve"
+            },
+            "l2": {
+              "ka": "[draft] your run.",
+              "en": "[draft] your run.",
+              "ru": "[draft] your run."
+            },
+            "sub": {
+              "ka": "[draft] Ball · you · their 8",
+              "en": "[draft] Ball · you · their 8",
+              "ru": "[draft] Ball · you · their 8"
+            }
+          },
+          "script": [
+            {
+              "kind": "group",
+              "script": {
+                "mode": "parallel",
+                "steps": [
+                  {
+                    "kind": "pass",
+                    "from": "a4",
+                    "to": "a6",
+                    "ms": 1200
+                  },
+                  {
+                    "kind": "run_path",
+                    "who": "h10",
+                    "path": [
+                      {
+                        "x": 46,
+                        "y": 52
+                      },
+                      {
+                        "x": 52,
+                        "y": 53
+                      },
+                      {
+                        "x": 55.5,
+                        "y": 56.5
+                      },
+                      {
+                        "x": 54,
+                        "y": 58
+                      }
+                    ],
+                    "ms": 2100
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "freeze",
+              "ms": 1200
+            },
+            {
+              "kind": "pulse",
+              "who": [
+                "a8"
+              ],
+              "ms": 900
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "arrow",
+              "from": "h10",
+              "to": {
+                "x": 54,
+                "y": 58
+              },
+              "style": "run",
+              "bend": 4.5,
+              "tone": "good"
+            },
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 15
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            }
+          ],
+          "say": {
+            "ka": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8.",
+            "en": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8.",
+            "ru": "[draft] Curve your run. Slow down on the line. Your *shadow* hides the 8."
+          }
+        },
+        {
+          "tag": "right",
+          "title": {
+            "label": {
+              "ka": "[draft] The payoff",
+              "en": "[draft] The payoff",
+              "ru": "[draft] The payoff"
+            },
+            "l1": {
+              "ka": "[draft] The ball",
+              "en": "[draft] The ball",
+              "ru": "[draft] The ball"
+            },
+            "l2": {
+              "ka": "[draft] goes back.",
+              "en": "[draft] goes back.",
+              "ru": "[draft] goes back."
+            },
+            "sub": {
+              "ka": "[draft] The 8 is hidden",
+              "en": "[draft] The 8 is hidden",
+              "ru": "[draft] The 8 is hidden"
+            }
+          },
+          "script": [
+            {
+              "kind": "wait",
+              "ms": 500
+            },
+            {
+              "kind": "pass",
+              "from": "a6",
+              "to": "a4",
+              "ms": 1200
+            },
+            {
+              "kind": "wait",
+              "ms": 300
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 15
+            },
+            {
+              "kind": "tag",
+              "on": "a8",
+              "text": {
+                "ka": "[draft] Hidden",
+                "en": "[draft] Hidden",
+                "ru": "[draft] Hidden"
+              },
+              "tone": "good"
+            }
+          ],
+          "say": {
+            "ka": "[draft] The 6 can't find the 8. He passes *back* to the 4.",
+            "en": "[draft] The 6 can't find the 8. He passes *back* to the 4.",
+            "ru": "[draft] The 6 can't find the 8. He passes *back* to the 4."
+          }
+        },
+        {
+          "tag": "rule",
+          "title": {
+            "label": {
+              "ka": "[draft] The rule",
+              "en": "[draft] The rule",
+              "ru": "[draft] The rule"
+            },
+            "l1": {
+              "ka": "[draft] Curve your run,",
+              "en": "[draft] Curve your run,",
+              "ru": "[draft] Curve your run,"
+            },
+            "l2": {
+              "ka": "[draft] hide the 8.",
+              "en": "[draft] hide the 8.",
+              "ru": "[draft] hide the 8."
+            },
+            "sub": {
+              "ka": "[draft] Your shadow sends the ball back",
+              "en": "[draft] Your shadow sends the ball back",
+              "ru": "[draft] Your shadow sends the ball back"
+            }
+          },
+          "reset": true,
+          "script": [
+            {
+              "kind": "group",
+              "script": {
+                "mode": "parallel",
+                "steps": [
+                  {
+                    "kind": "pass",
+                    "from": "a4",
+                    "to": "a6",
+                    "ms": 1200
+                  },
+                  {
+                    "kind": "run_path",
+                    "who": "h10",
+                    "path": [
+                      {
+                        "x": 46,
+                        "y": 52
+                      },
+                      {
+                        "x": 52,
+                        "y": 53
+                      },
+                      {
+                        "x": 55.5,
+                        "y": 56.5
+                      },
+                      {
+                        "x": 54,
+                        "y": 58
+                      }
+                    ],
+                    "ms": 2100
+                  }
+                ]
+              }
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 15
+            }
+          ],
+          "say": {
+            "ka": "[draft] Curve your run and hide the 8 in your *shadow*.",
+            "en": "[draft] Curve your run and hide the 8 in your *shadow*.",
+            "ru": "[draft] Curve your run and hide the 8 in your *shadow*."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pp-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-mc-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-sm-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-fs-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pz-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pz-03"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pz-04"
+    },
+    {
+      "kind": "mini_test",
+      "refs": [
+        "cover-shadow-d1-pp-02",
+        "cover-shadow-d1-mc-02",
+        "cover-shadow-d1-pz-02"
+      ]
+    }
+  ]
+}
