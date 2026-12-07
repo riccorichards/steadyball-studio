@@ -268,6 +268,11 @@ rules that need fixing.
 - **The beta topics.** The catalogue has 175 topics. The ones chosen for the beta's first three
   months aren't written down anywhere yet. Once they are, they get recorded, and each gets its
   playbook page when it's first used.
-- **The agent files.** Each role above becomes an agent in `.claude/agents/`, plus a `/reel <topic>`
-  command that runs the whole pipeline and stops only for Ricco to watch the reel. The pilot is cover shadow,
-  redone from its playbook page.
+- **The pilot** is cover shadow's Introduction (`cover-shadow-d1`), redone from its playbook page.
+
+## How to run it
+
+`/reel <concept or reel id>` (`.claude/commands/reel.md`) runs the whole pipeline and picks up
+where the reel's files say it stopped. Each role is an agent in `.claude/agents/`, named in kebab
+case (`playbook-writer` … `critic`). `pnpm measure-story <lesson.json>` measures a story beat by
+beat with the app's own playback, for the Tactics designer and reviewer.
