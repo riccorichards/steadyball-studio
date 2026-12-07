@@ -60,7 +60,8 @@ him the production work, not the decisions.
 ### 1. Playbook writer
 
 **Input:** a topic from the catalogue (`docs/taxonomy.md` in the app).
-**Output:** one playbook page for that topic, using the template below.
+**Output:** one playbook page for that topic, `playbook/<concept>.md`, using the template below
+(`playbook/README.md` holds the same template, ready to copy).
 **Responsibilities:**
 - Write the page only when the topic has none. Pages are reused, never rewritten for each reel.
 - Describe each player's job **by number**: where he goes, how he runs, what his body blocks.
@@ -110,7 +111,10 @@ camera and story beats.
 - Every movement follows the playbook's jobs by number and measurable rules.
 - Keep the play realistic: real distances, real speeds, no player in a spot a real team would never
   leave him in.
-- Run `pnpm check:lesson` and fix what it reports before handing over.
+- Run the app's validator and fix what it reports before handing over:
+  `pnpm --dir vendor/steadyball validate ../../reels/<id>/lesson.json supabase/seed/content/<id>`
+  (the second path brings the lesson's challenges; leave it out when there is no seed folder).
+  `pnpm check:lesson` is for the Studio's own lesson format, not this one.
 
 **Why:** planning the play is where the cover-shadow reel failed. A role that does only this, with
 the playbook in hand, gets the football right.
@@ -188,7 +192,8 @@ reasoning.
 - Every caption fits and is readable, and the key word lights as it's said.
 - Captions stay inside the social safe zone (E320).
 - The reel ends on the real logo, the slogan "Think one pass ahead." and the `reel.cta` text.
-- Every error Ricco has flagged before is gone.
+- Every error Ricco has flagged before is gone. They are listed in `reels/known-errors.md`; Ricco
+  adds a line whenever he flags a new one.
 
 **Why:** the people who made a reel see what they meant, not what's on screen. A critic that only
 sees the result judges it like a viewer. It sends each problem back to the role that owns it.
@@ -198,6 +203,8 @@ sees the result judges it like a viewer. It sends each problem back to the role 
 Every reel has its own folder:
 
 ```
+playbook/<concept>.md     one page per topic, shared by every reel on it
+reels/known-errors.md     every error Ricco has flagged; the Critic checks each one
 reels/<id>/
   brief.md                the Coach's brief, as Ricco approved it
   hooks.md                the five hooks and the one chosen
@@ -205,6 +212,7 @@ reels/<id>/
   reviews/
     tactics-1.md          one file per review round
     critic-1.md
+  frames/                 the Critic's still frames (not committed)
   decisions.md            Ricco's overrides
 ```
 
