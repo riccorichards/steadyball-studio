@@ -16,8 +16,11 @@ A team fixes this in three ways:
 - **Each role does one job** and is judged on that job only.
 - **Nobody checks their own work.** The person who plans the play is not the person who approves
   it.
-- **Football knowledge is written down** in a playbook that Ricco signs off. No agent invents
+- **Football knowledge is written down** in a playbook, checked by a reviewer. No agent invents
   tactics.
+- **Ricco is not a checkpoint** (Ricco, 7 December 2026: "I let you create as many agents as you
+  need to do this simple job perfectly"). Agents decide and review each other's work. Ricco only
+  watches the finished reel, and he can overrule anything at any time.
 
 ## Three rules for everyone
 
@@ -27,35 +30,37 @@ A team fixes this in three ways:
    reels in `steadyball-reels/` are kept only as a reference for the look.
 2. **The playbook is the heart.** Every player movement in a reel, and every interactive challenge,
    comes from a playbook page. A play the playbook doesn't describe is not allowed.
-3. **Every rejection is written down.** A reviewer never just says "no". Ricco reads the reasons
-   and can overrule them.
+3. **Every rejection is written down.** A reviewer never just says "no". Ricco can read the
+   reasons and overrule them.
+4. **Decide, don't ask.** No agent sends Ricco questions. When unsure, an agent picks what a good
+   youth coach would teach, the simplest version, and writes it under **Decisions** with one line
+   of reason; the next reviewer checks it. Only when a reviewer has rejected the same work three
+   times does the pipeline stop and tell Ricco, in at most three lines.
 
 ## The pipeline
 
 ```
 Ricco gives a topic
- → Playbook writer   (only when the topic has no page yet)
- → ✋ Ricco approves the playbook page
- → Coach
- → ✋ Ricco approves the brief
- → Tactics designer → Tactics reviewer   (back to the designer until it passes)
- → Hook writer → Scriptwriter → Localizer
- → ✋ Ricco checks the Georgian
+ → Playbook writer → Playbook reviewer       (only when the topic has no approved page)
+ → Coach → Brief reviewer
+ → Tactics designer → Tactics reviewer
+ → Hook writer → Scriptwriter → Localizer → Language reviewer
  → Producer
- → Critic   (back to the role that owns the problem, until it passes)
+ → Critic   (back to the role that owns the problem)
  → Ricco watches the finished reel
 ```
 
-✋ marks where the work stops for Ricco. These checkpoints sit early, where a change is cheap.
+Each arrow into a reviewer loops back to the maker until the reviewer passes the work. The
+reviewers approve: the Playbook reviewer sets the page's `Status: approved`, the Brief reviewer the
+brief's.
 
 ## The roles
 
 ### Ricco: director and football authority
 
-**Does:** chooses the topics, signs off every playbook page and every brief, checks the Georgian,
-watches the finished reel, and can overrule any reviewer.
-**Why:** Ricco is the coach. Correct football and the right teaching start with him. The team saves
-him the production work, not the decisions.
+**Does:** chooses the topics, watches the finished reel, and can overrule any agent at any time.
+**Why:** Ricco is the coach, and his time goes to the football, not to routine checks. The team
+does every step and checks itself; Ricco sees the result.
 
 ### 1. Playbook writer
 
@@ -73,7 +78,7 @@ him the production work, not the decisions.
   the few players the idea needs, usually in midfield.
 
 **Why:** the reel went wrong because nothing told the agent where the 9 belongs. Writing it down once,
-with Ricco's approval, means every reel and challenge on that topic agrees and is correct. One topic
+and having it reviewed, means every reel and challenge on that topic agrees and is correct. One topic
 at a time keeps it small: the beta needs one page per beta topic, not a full book.
 
 **Playbook page template**
@@ -88,6 +93,21 @@ at a time keeps it small: the beta needs one page per beta topic, not a full boo
 | Kid mistakes | Common errors. They become the reel's "wrong way" beat and the challenges' wrong answers |
 | Kid words | How we say it simply, in en and ka |
 
+### 1b. Playbook reviewer
+
+**Input:** the draft playbook page. It does not see the writer's reasoning.
+**Output:** `Status: approved` on the page, or a rejection in `playbook/reviews/<concept>-<n>.md`.
+**Responsibilities:**
+- Is this what a good youth coach teaches? Is every job by number correct football?
+- Does it follow the node's levels, teach the concept and not a strategy, and keep the
+  Introduction to the few players the idea needs?
+- Check every example position and run with the geometry (shadow, distances, lanes) instead of
+  trusting the numbers.
+- Check the writer's Decisions; settle any that are wrong.
+
+**Why:** Ricco no longer signs off pages, so a second football mind must. The page is the heart of
+every reel on the topic; a mistake here repeats in all of them.
+
 ### 2. Coach
 
 **Input:** Ricco's topic and its approved playbook page.
@@ -100,8 +120,16 @@ thing to remember, and the level (d1 Introduction, d2 Defender, d3 Attacking).
 - Pick the "wrong way" from the playbook's kid mistakes.
 
 **Why:** what to teach and how to teach it is a separate skill from planning the play or writing
-words. Ricco approves the brief before anything is built, because changing a brief costs a minute
+words. The brief is reviewed before anything is built, because changing a brief costs a minute
 and changing a finished reel costs a render.
+
+### 2b. Brief reviewer
+
+**Input:** the brief and the approved playbook page.
+**Output:** `Status: approved` on the brief, or a rejection in `reels/<id>/reviews/brief-<n>.md`.
+**Responsibilities:** one idea; everything comes from the page; it fits the level; a 10-year-old
+could repeat the thing to remember; the wrong way is a real kid mistake, never a known error.
+**Why:** the Coach can't approve its own brief.
 
 ### 3. Tactics designer
 
@@ -171,8 +199,17 @@ fixed without touching the play, and the other way round.
 - Keep each caption short enough for its beat.
 - Write numbers so the voice reads them correctly (Georgian ordinals: მე-9 → მეცხრე).
 
-**Why:** a reel works only in the viewer's own language. Ricco checks the Georgian himself and edits
-the JSON directly if needed. If he changes ka text after the voice is made, only ka is re-voiced.
+**Why:** a reel works only in the viewer's own language. If ka text changes after the voice is
+made, only ka is re-voiced.
+
+### 7b. Language reviewer
+
+**Input:** the ka and ru captions with their English.
+**Output:** pass, or a rejection in `reels/<id>/reviews/language-<n>.md`.
+**Responsibilities:** natural Georgian and Russian football language a child understands (the
+glossary in `ai/PITCH_GUIDE.md`), no transliterated English, same meaning as the English, short
+enough for the beat, numbers written as the voice should say them.
+**Why:** Ricco no longer checks the Georgian, and the Localizer can't check its own.
 
 ### 8. Producer
 
@@ -207,11 +244,13 @@ Every reel has its own folder:
 playbook/<concept>.md     one page per topic, shared by every reel on it
 reels/known-errors.md     every error Ricco has flagged; the Critic checks each one
 reels/<id>/
-  brief.md                the Coach's brief, as Ricco approved it
+  brief.md                the Coach's brief, as the Brief reviewer approved it
   hooks.md                the five hooks and the one chosen
   lesson.json             the team's product
   reviews/
     tactics-1.md          one file per review round
+    brief-1.md
+    language-1.md
     critic-1.md
   frames/                 the Critic's still frames (not committed)
   decisions.md            Ricco's overrides
@@ -230,5 +269,5 @@ rules that need fixing.
   months aren't written down anywhere yet. Once they are, they get recorded, and each gets its
   playbook page when it's first used.
 - **The agent files.** Each role above becomes an agent in `.claude/agents/`, plus a `/reel <topic>`
-  command that runs the pipeline and stops at Ricco's checkpoints. The pilot is cover shadow,
+  command that runs the whole pipeline and stops only for Ricco to watch the reel. The pilot is cover shadow,
   redone from its playbook page.

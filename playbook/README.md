@@ -4,8 +4,9 @@ One page per topic, `<concept>.md`, named by the concept id in `vendor/steadybal
 (e.g. `cover-shadow.md`). Every player movement in a reel, and every challenge, comes from a page
 here. A play no page describes is not allowed (`docs/reel-team.md`).
 
-The Playbook writer writes a page the first time a topic is used. Ricco approves it by changing its
-status to `approved`. After that, pages are reused and changed only when Ricco asks.
+The Playbook writer writes a page the first time a topic is used, and the Playbook reviewer
+approves it by changing its status to `approved` (rejections go to `reviews/`). After that, pages
+are reused and changed only when Ricco asks. Ricco doesn't review pages; he can overrule anything.
 
 ## A node's levels (the beta)
 
@@ -76,6 +77,6 @@ They become the reel's "wrong way" beat and the challenges' wrong answers.
 | --- | --- |
 | … | … |
 
-## Open questions
-What the writer wasn't sure about, for Ricco. Empty once the page is approved.
+## Decisions
+What the writer chose where unsure, one line of reason each. The reviewer checks them.
 ```

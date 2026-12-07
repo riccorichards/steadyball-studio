@@ -103,8 +103,12 @@ They become the reel's "wrong way" beat and the challenges' wrong answers.
 | Your shadow sends the ball back. | შენი ჩრდილი ბურთს უკან აბრუნებს. |
 | Your shadow decides where the ball goes. | შენი ჩრდილი წყვეტს, საით წავა ბურთი. |
 
-## Open questions
-1. **The Introduction.** Is the forward pass to their 8 between our lines the right pass to hide,
-   and the back pass to their 4 the right open pass?
-2. **Distance.** The presser ends within 6 m of the ball. The app's puzzles allow 9 m. Which?
-3. **Georgian.** Is "დააჭირე" the word you want for "press", or "პრესინგი გაუკეთე"?
+## Decisions
+1. **Hide the forward pass, leave the back pass open.** In midfield the dangerous pass is the one
+   forward into a player between our lines (their 8); the safe pass back (their 4) is the one a
+   coach is happy to give away. The child sees the ball go backwards: a clear reward.
+2. **The presser ends about 5 m from the ball (rule: at most 6 m, at least 2 m).** Close enough to
+   be a real press and look clear on a phone, far enough not to be dribbled past. Challenges may
+   allow more room with their own tolerance.
+3. **"Press" in Georgian.** Kid words avoid the word; where it is needed, the Localizer chooses it
+   and the Language reviewer checks it.
