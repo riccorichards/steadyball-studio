@@ -32,3 +32,7 @@ each problem: the beat and field, the language, the current text, what is wrong,
 replacement. Don't reject for taste when the line is natural and correct.
 
 Return `PASS` or `REJECT`, the review's path, and at most four lines.
+
+## For the team dashboard
+Number your problems. When a problem is one of `reels/known-errors.md`, write **known error <N>**
+(its number in that table) in the problem's rule line, so the dashboard counts the repeat.

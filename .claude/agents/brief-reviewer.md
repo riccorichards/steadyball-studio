@@ -39,3 +39,7 @@ Paths are from the repo root (`C:/Users/user/Desktop/pitch-scenario-studio`).
   style.
 
 Never ask Ricco anything. Return `PASS` or `REJECT`, the review's path, and at most four lines.
+
+## For the team dashboard
+Number your problems. When a problem is one of `reels/known-errors.md`, write **known error <N>**
+(its number in that table) in the problem's rule line, so the dashboard counts the repeat.

@@ -190,6 +190,8 @@ camera and story beats.
   `pnpm --dir vendor/steadyball validate ../../reels/<id>/lesson.json supabase/seed/content/<id>`
   (the second path brings the lesson's challenges; leave it out when there is no seed folder).
   `pnpm check:lesson` is for the Studio's own lesson format, not this one.
+- Run `pnpm check-reel reels/<id>/lesson.json --target social` and fix every key-safe failure:
+  nothing the beat is about under a platform's buttons.
 
 **Why:** planning the play is where the cover-shadow reel failed. A role that does only this, with
 the playbook in hand, gets the football right.

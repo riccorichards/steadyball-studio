@@ -55,3 +55,7 @@ page.
   rules. Don't reject for style.
 
 Never ask Ricco anything. Return `PASS` or `REJECT`, the review's path, and at most five lines.
+
+## For the team dashboard
+Number your problems. When a problem is one of `reels/known-errors.md`, write **known error <N>**
+(its number in that table) in the problem's rule line, so the dashboard counts the repeat.

@@ -41,6 +41,11 @@ work, the path of the rejection. Never pass one agent's reasoning to its reviewe
   path, then the reviewer again. **Three rejections of the same work** (three `REJECT` files in a
   row for that step): stop the pipeline and tell Ricco in at most three lines what keeps failing,
   with the review paths.
+- **Layout gate, before the Producer:** run `pnpm check-reel reels/<id>/lesson.json --target social`
+  (TikTok, Reels and Shorts at once; the profiles are `docs/pm/data/platforms.json`). Send each
+  failure to its owner: **words-safe** to the Scriptwriter (en) or the Localizer (ka, ru) to
+  shorten; **key-safe** to the Tactics designer (camera or play); **covered** and **end-safe** to the
+  Engineer (layout is the engine's job). Run the Producer only when it exits clean.
 - **Producer** is a script, not an agent: from the repo root run
   `pnpm create-reel reels/<id>/lesson.json` (voices, alignment, the three MP4s and the zip; it
   needs `GEMINI_API_KEY`, and reuses voices whose script hasn't changed). If it fails, read the
@@ -61,7 +66,9 @@ remember, how many review rounds each step took, and any engine change you made.
 ## Ricco's feedback
 When he says it passes, the reel is done. When he gives feedback:
 1. Write it to `reels/<id>/feedback-<n>.md`: one numbered point per problem, in his words, each
-   with its owner (Coach, Tactics designer, Hook writer, Scriptwriter, Localizer, or Engineer).
+   with its owner on its own line as `Owner: <role>` (coach, tactics-designer, hook-writer,
+   scriptwriter, localizer, engineer). Write `known error <N>` when it repeats one. Add `done` to
+   the point when it's fixed. The team dashboard reads this format.
 2. **Small issue** (a word, a caption, one position): send the point to its owner only, then its
    reviewer, then every later step that depends on it (a changed English caption means the
    Localizer and Language reviewer again; a changed play means everything after the Tactics

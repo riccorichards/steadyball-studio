@@ -60,6 +60,10 @@ From the repo root:
    warning.
 2. `pnpm measure-story reels/<id>/lesson.json`: every position, distance, run bend and shadow at
    every beat. Compare it line by line with the page's measurable rules and fix what misses.
+3. `pnpm check-reel reels/<id>/lesson.json --target social`: fix every **key-safe** failure (a
+   drawing, a player the beat is about or the ball under a platform's buttons): move the camera or
+   the play, not the football. The captions are still drafts, so leave words-safe and covered
+   failures to the later roles.
 
 ## Done
 Return the path and one line per beat: what moves, and which line of the playbook page it shows.

@@ -46,3 +46,7 @@ matters for correct football or a child following it; don't reject for taste.
 Read `reels/<id>/decisions.md` first if it exists: Ricco's overrides there win.
 
 Return `PASS` or `REJECT`, the review's path, and at most four lines.
+
+## For the team dashboard
+Number your problems. When a problem is one of `reels/known-errors.md`, write **known error <N>**
+(its number in that table) in the problem's rule line, so the dashboard counts the repeat.
