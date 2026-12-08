@@ -5,7 +5,8 @@ new chat picks up where the last one stopped. Read it, then `docs/reel-team.md`,
 work. Newest first in each section. Ricco's words are quoted where they set a rule.
 
 ## Status (update at the end of every session)
-- **9 Dec 2026.** Recorded plays decided (see the log): Ricco records each level's play in the
+- **9 Dec 2026.** Pitch Map series agreed (10 cinematic reels, before the content plan); its pilot
+  plan waits for Ricco's OK. Recorded plays decided (see the log): Ricco records each level's play in the
   Studio. Docs updated only; nothing built yet. The spec `specs/playbook-recorder.md` is the next
   step when Ricco says go. Now: Ricco and the PM discuss the next 10 reel ideas (he brings the topics).
 - **8 Dec 2026.** `cover-shadow-d1` is finished: Ricco approved it and posted it. The pilot is done.
@@ -30,6 +31,18 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **9 Dec: the Pitch Map series goes first**, before the 15 reels in `marketing/content-plan.md`
+  (Ricco: "first we need these series"). 10 reels: (1) trailer: zones light up, stop on Zone 14,
+  "what's this zone called? write it in the comments", answer given in reel 6; (2) the 3 thirds:
+  build-up, middle, finishing; (3) the 5 lanes, attacking; (4) the 5 lanes, defending; (5) the
+  half-space; (6) Zone 14; (7) the pocket; (8) the gap (CB-FB); (9) the golden zone; (10) play-along
+  quiz: 5 zones, "name it, 3-2-1", "write your score", same quiz interactive in the app. Words:
+  "lanes" for the 5 vertical strips, "the gap" for CB-FB. Hooks start from what kids know, not
+  from zone names (Ricco: kids don't know Zone 14 or the pocket). **Cinematic, not playbook**:
+  geometry has no wrong/right play to record, so the series is made in HyperFrames from one
+  reusable pitch-map scene, with one `playbook/pitch-map.md` page holding every zone's size in
+  metres; a new Motion designer role replaces the Tactics designer and the Producer for it.
+  Pilot = the trailer. Plan for the pilot waits for Ricco's OK.
 - **9 Dec: recorded plays, in the Studio.** Ricco: "we will use Studio, because it is almost ready
   for this." The Studio gets a Playbook mode; for each level of a topic Ricco records three plays:
   **scenario** (start position and trigger), **wrong way** (the kid mistake), **right way**. One
