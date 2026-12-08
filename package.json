@@ -22,7 +22,8 @@
     "voice": "tsx scripts/voice.ts",
     "translate": "tsx scripts/translate.ts",
     "create-reel": "node scripts/create.mjs",
-    "measure-story": "tsx scripts/measure-story.ts"
+    "measure-story": "tsx scripts/measure-story.ts",
+    "check-reel": "tsx scripts/check-reel.ts"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

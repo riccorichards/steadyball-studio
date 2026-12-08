@@ -1,0 +1,38 @@
+{
+  "about": "Where each platform's UI covers a 1080x1920 reel (pnpm check-reel --target ...). Each profile lists the rectangles its buttons, username, description and progress bar cover, in frame pixels (x, y from the top-left). Edit the numbers here; no code changes are needed. 'social' checks every profile in its list at once.",
+  "frame": { "w": 1080, "h": 1920 },
+  "groups": { "social": ["tiktok", "reels", "shorts"] },
+  "profiles": {
+    "tiktok": {
+      "name": "TikTok",
+      "checked": "2026-12-08",
+      "source": "AdaptlyPost, Social media safe zones 2026 (https://adaptlypost.com/en/blog/social-media-safe-zones-2026-complete-guide): safe area 900x1492; top 108, bottom 320, left 60, right 120. TikTok publishes no pixel figures, only the Ads Manager overlay.",
+      "covers": [
+        { "name": "top bar (profile, Follow)", "x": 0, "y": 0, "w": 1080, "h": 108 },
+        { "name": "bottom (username, description, sound)", "x": 0, "y": 1600, "w": 1080, "h": 320 },
+        { "name": "left edge", "x": 0, "y": 0, "w": 60, "h": 1920 },
+        { "name": "right buttons (like, comment, share)", "x": 960, "y": 0, "w": 120, "h": 1920 }
+      ]
+    },
+    "reels": {
+      "name": "Instagram / Facebook Reels",
+      "checked": "2026-12-08",
+      "source": "AdaptlyPost (as above): Instagram Reels safe area 996x1400, top 210, bottom 310, right 84; Facebook Reels 1080x1520, top 100, bottom 300. The profile keeps the stricter of the two on each side.",
+      "covers": [
+        { "name": "top bar (profile, Follow, menu)", "x": 0, "y": 0, "w": 1080, "h": 210 },
+        { "name": "bottom (username, caption, audio)", "x": 0, "y": 1610, "w": 1080, "h": 310 },
+        { "name": "right buttons", "x": 996, "y": 0, "w": 84, "h": 1920 }
+      ]
+    },
+    "shorts": {
+      "name": "YouTube Shorts",
+      "checked": "2026-12-08",
+      "source": "AdaptlyPost (as above): safe area 984x1500, top 120, bottom 300, right 96.",
+      "covers": [
+        { "name": "top bar", "x": 0, "y": 0, "w": 1080, "h": 120 },
+        { "name": "bottom (channel, Subscribe, description)", "x": 0, "y": 1620, "w": 1080, "h": 300 },
+        { "name": "right buttons", "x": 984, "y": 0, "w": 96, "h": 1920 }
+      ]
+    }
+  }
+}
