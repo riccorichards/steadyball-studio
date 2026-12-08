@@ -6,8 +6,8 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 
 ## Status (update at the end of every session)
 - **8 Dec 2026.** `cover-shadow-d1` is finished: Ricco approved it and posted it. The pilot is done.
-- **Next reel:** waiting for the marketing team to choose the topic (Ricco: "I will complete it in
-  a few hours"). Don't start one before he gives it.
+- **Next reel:** comes from the content plan. The Content strategist is writing
+  `marketing/content-plan.md` (approved by Ricco); he approves the plan, then picks the topic.
 - **Engineer:** platform targets (`06cd725`) and the team dashboard (`7fb8515`) are built and
   accepted by the PM, and so is `specs/no-cover.md` (`fc5ea53`): the pilot passes `check-reel`
   clean in all three languages. The team is ready for the next reel.
@@ -19,12 +19,20 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 2 | Team dashboard: `pnpm team-stats`, Studio `/team.html` | Engineer | done, accepted |
 | 7 | No text over the beat's players (`specs/no-cover.md`) | Engineer | done, accepted |
 | 8 | Camera framing: the play sits in the middle third, the bottom ~quarter of the frame is empty grass, so text shrinks instead of the play moving. Frame the cast to use the height. Submodule work | Engineer | idea, after the next reel |
+| 9 | Content plan, 10-20 reels (`marketing/content-plan.md`) | Content strategist | in progress |
+| 10 | `split` format: render a question-only cut and an answer cut | Engineer | spec + Ricco's OK when the first split reel is due |
 | 3 | Recorded plays: Ricco plays the move, the playbook's play comes from it | Engineer (+ Playbook writer) | decide the input (below) |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
-| 5 | Beta topic list: not written down anywhere yet | Ricco / marketing | waiting |
+| 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **8 Dec: the team does its own marketing.** Ricco approved (all four): a **Content strategist**
+  role instead of a separate marketing team; `full` video stays the main format and `split`
+  (question in the morning, answer in the evening) is a test on 2-3 reels; the strategist writes
+  the 10-20 idea plan; the playbook stays as it is (agent writes, reviewer checks), recorded plays
+  later. Ricco also said agent tokens cost him nothing (subscription); only Gemini is paid, and it
+  is tiny. Plan-first still holds.
 - **8 Dec: plan first, then Ricco confirms, then build.** I launched two Engineer runs (about
   $7.59 at API prices) and a Gemini test call without asking; Ricco: "first always show me the
   plan/organize process, then I have to confirm if then starting to building." From now on, any new
