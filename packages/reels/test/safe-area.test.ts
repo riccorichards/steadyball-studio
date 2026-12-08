@@ -109,15 +109,15 @@ describe("the rules (each with a lesson that breaks it)", () => {
     const broken = edit((s) => {
       const q = s.find((b) => b.predict)!.predict!;
       for (const o of q.options)
-        o.text.en = "Curve your run so that your body hides their 8 from the 6 who has the ball now";
+        o.text.en = "Curve your run so that your body hides their 8 from the 6 who has the ball now, then step across and close the line to the goalkeeper as well";
     });
     const f = checkReel(broken, { profiles: {}, ...fast }).filter((x) => x.rule === "covered");
     expect(f.some((x) => x.element.includes("(h10)") && x.by.startsWith("answer"))).toBe(true);
   });
 
-  it("3. covered: the pilot's ka title over the 4's badge while he has the ball (Critic round 1 note)", () => {
-    const f = checkReel(lesson, { profiles: {}, langs: ["ka"], stepMs: 200 });
-    expect(f.some((x) => x.rule === "covered" && x.element.includes("(a4)") && x.by.startsWith("title"))).toBe(true);
+  it("3. covered: the pilot's ka title over the 4's badge and the ru answer A over the 10 are gone (no-cover spec)", () => {
+    const f = checkReel(lesson, { profiles: social, stepMs: 100 });
+    expect(f).toEqual([]);
   });
 
   it("4. end-safe: the end card under a platform bar that reaches up to it", () => {
