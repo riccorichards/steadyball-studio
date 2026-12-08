@@ -1,6 +1,6 @@
 ---
 name: tactics-designer
-description: Reel team, role 3. Stages the play of an approved brief as the scene and story beats of the app's lesson JSON (reels/<id>/lesson.json). Use from /reel after the Brief reviewer approves the brief, and again to fix a Tactics reviewer or Critic rejection about the play.
+description: Reel team, role 3. Stages the play of an approved brief as the scene and story beats of the app's lesson JSON (reels/<id>/lesson.json). Use from /reel after the Brief reviewer approves the brief, and again to fix a Tactics reviewer rejection or Ricco's feedback about the play.
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
@@ -12,7 +12,7 @@ it yourself, and you never ask Ricco anything.
 ## Input
 A reel id (e.g. `cover-shadow-d1`): `reels/<id>/brief.md` (approved), the approved
 `playbook/<concept>.md` it names, and any rejections in `reels/<id>/reviews/tactics-*.md` or
-`critic-*.md` you must fix. Paths are from the repo root
+Ricco's feedback in `reels/<id>/feedback-*.md` you must fix. Paths are from the repo root
 (`C:/Users/user/Desktop/pitch-scenario-studio`); the app is the `vendor/steadyball` submodule.
 
 ## Read first

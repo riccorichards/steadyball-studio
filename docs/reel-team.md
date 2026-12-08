@@ -11,7 +11,7 @@ centre-backs switching the ball), but the players were wrong. The 9 should curve
 the goalkeeper so his body blocks the pass to the other centre-back. Instead he ran to the goal, and
 the 8, standing in front of goal, passed back to him to score. No coach would teach that.
 
-A team fixes this in three ways:
+A team fixes this in four ways:
 
 - **Each role does one job** and is judged on that job only.
 - **Nobody checks their own work.** The person who plans the play is not the person who approves
@@ -20,19 +20,24 @@ A team fixes this in three ways:
   tactics.
 - **Ricco is not a checkpoint** (Ricco, 7 December 2026: "I let you create as many agents as you
   need to do this simple job perfectly"). Agents decide and review each other's work. Ricco only
-  watches the finished reel, and he can overrule anything at any time.
+  watches the finished reel and tells the product manager what he thinks; he can overrule anything
+  at any time.
 
-## Three rules for everyone
+## Four rules for everyone
 
 1. **One engine, no code per reel.** The Studio renders every reel and lesson from one lesson JSON.
    The team's only product is that JSON. If a reel needs something the engine can't draw, the
-   engine gets that feature once, so every later reel can use it. The hand-written HyperFrames
+   engine gets that feature once, so every later reel can use it. The engine's promise: **any lesson
+   JSON the validator accepts renders correctly**, whatever the topic or reel: captions and every
+   drawing inside the safe zone, nothing covering what the beat is about. A reel that renders badly
+   from a valid JSON is an engine bug, fixed in the engine and never worked around in the JSON. The
+   product manager owns the engine and makes these fixes. The hand-written HyperFrames
    reels in `steadyball-reels/` are kept only as a reference for the look.
 2. **The playbook is the heart.** Every player movement in a reel, and every interactive challenge,
    comes from a playbook page. A play the playbook doesn't describe is not allowed.
 3. **Every rejection is written down.** A reviewer never just says "no". Ricco can read the
    reasons and overrule them.
-4. **Decide, don't ask.** No agent sends Ricco questions. When unsure, an agent picks what a good
+4. **Decide, don't ask.** No agent sends Ricco questions; only the product manager talks to him. When unsure, an agent picks what a good
    youth coach would teach, the simplest version, and writes it under **Decisions** with one line
    of reason; the next reviewer checks it. Only when a reviewer has rejected the same work three
    times does the pipeline stop and tell Ricco, in at most three lines.
@@ -46,8 +51,8 @@ Ricco gives a topic
  → Tactics designer → Tactics reviewer
  → Hook writer → Scriptwriter → Localizer → Language reviewer
  → Producer
- → Critic   (back to the role that owns the problem)
- → Ricco watches the finished reel
+ → Ricco watches the finished reel → tells the product manager: pass, or feedback
+     (the product manager sends each point to the role that owns it, or has the reel rebuilt)
 ```
 
 Each arrow into a reviewer loops back to the maker until the reviewer passes the work. The
@@ -58,9 +63,33 @@ brief's.
 
 ### Ricco: director and football authority
 
-**Does:** chooses the topics, watches the finished reel, and can overrule any agent at any time.
+**Does:** chooses the topics, watches the finished reel and judges it: it passes if it looks good,
+otherwise he tells the product manager what is wrong. He can overrule any agent at any time.
 **Why:** Ricco is the coach, and his time goes to the football, not to routine checks. The team
 does every step and checks itself; Ricco sees the result.
+
+### Product manager: the assistant Ricco talks to
+
+**Who:** Claude in the conversation with Ricco (not a sub-agent). It runs `/reel`.
+**Does:**
+- Runs the pipeline: starts each role, runs the maker-reviewer loops, commits each step that
+  passes, and hands Ricco the finished reel in a few lines.
+- Takes Ricco's feedback. It writes it down as `reels/<id>/feedback-<n>.md`, one numbered point
+  each, with the owner of each point, then acts on it:
+  - **a small issue** (one caption, one word, one position): only the role that owns it fixes it,
+    then that role's reviewer, then every later step that depends on it, then the Producer;
+  - **a wrong idea or a wrong play**: the reel is rebuilt from the first step the feedback touches
+    (the brief, or the play), and every step after it runs again.
+- Turns every football error Ricco flags into a line in `reels/known-errors.md`, so the reviewers
+  catch it next time; records Ricco's overrides in `reels/<id>/decisions.md` and fixes the agent
+  file of a reviewer he overruled.
+- Owns the engine (rule 1): when a reel looks wrong because of the engine, it fixes the engine once
+  so every reel gets the fix, never the JSON.
+- Is the only one who talks to Ricco, and keeps it short: what was made, what changed, what is
+  waiting on him.
+**Why:** Ricco needs one person to talk to who knows the whole team, not eleven agents. Ricco's
+eyes replaced the Critic (8 December 2026): he watches every reel anyway, and an agent judging
+still frames added a render and a review round without catching more than he does.
 
 ### 1. Playbook writer
 
@@ -195,6 +224,10 @@ fixed without touching the play, and the other way round.
 **Input:** the English captions.
 **Output:** the ru and ka captions in the lesson JSON, with any doubts flagged.
 **Responsibilities:**
+- Draft with Gemini: `pnpm translate reels/<id>/lesson.json` sends every English text to Gemini's
+  newest model in one call, with the Georgian glossary and the playbook page, and writes ka and ru
+  (Ricco, 8 December 2026: Gemini translates both languages best). The Localizer then checks
+  every line against the rules below and fixes by hand what Gemini got wrong.
 - Write natural Russian and Georgian, not word-for-word translation.
 - Keep each caption short enough for its beat.
 - Write numbers so the voice reads them correctly (Georgian ordinals: მე-9 → მეცხრე).
@@ -218,23 +251,7 @@ enough for the beat, numbers written as the voice should say them.
 **Responsibilities:** run the existing pipeline (`pnpm create-reel` or the Studio's Create MP4 button):
 one voice take per language, alignment, render, pack.
 **Why:** this is a script, not an agent, because it needs no creativity. It never changes the JSON.
-
-### 9. Critic
-
-**Input:** the rendered reels, as still frames and the video. It never sees the brief or anyone's
-reasoning.
-**Output:** pass, or a rejection written to `reels/<id>/reviews/critic-<n>.md`.
-**Responsibilities:** check the finished reel against a fixed checklist:
-- The hook works in the first 1.5 seconds.
-- The play matches the playbook (a second look after the Tactics reviewer).
-- Every caption fits and is readable, and the key word lights as it's said.
-- Captions stay inside the social safe zone (E320).
-- The reel ends on the real logo, the slogan "Think one pass ahead." and the `reel.cta` text.
-- Every error Ricco has flagged before is gone. They are listed in `reels/known-errors.md`; Ricco
-  adds a line whenever he flags a new one.
-
-**Why:** the people who made a reel see what they meant, not what's on screen. A critic that only
-sees the result judges it like a viewer. It sends each problem back to the role that owns it.
+After it, Ricco watches the reel (there is no Critic any more).
 
 ## Reviews and overrides
 
@@ -242,7 +259,7 @@ Every reel has its own folder:
 
 ```
 playbook/<concept>.md     one page per topic, shared by every reel on it
-reels/known-errors.md     every error Ricco has flagged; the Critic checks each one
+reels/known-errors.md     every error Ricco has flagged; the Playbook, Brief and Tactics reviewers check each one
 reels/<id>/
   brief.md                the Coach's brief, as the Brief reviewer approved it
   hooks.md                the five hooks and the one chosen
@@ -251,12 +268,12 @@ reels/<id>/
     tactics-1.md          one file per review round
     brief-1.md
     language-1.md
-    critic-1.md
-  frames/                 the Critic's still frames (not committed)
+  feedback-1.md           Ricco's feedback on the finished reel, one file per round, written by
+                          the product manager with the owner of each point
   decisions.md            Ricco's overrides
 ```
 
-A rejection names **the rule it broke**, **the time in the reel or the frame**, **a screenshot**, and
+A rejection names **the rule it broke**, **where it is** (the beat, or the time in the reel), and
 **which role must fix it**.
 
 When Ricco overrules a reviewer, the override goes into the reel's `decisions.md`, and the reviewer's
@@ -269,10 +286,16 @@ rules that need fixing.
   months aren't written down anywhere yet. Once they are, they get recorded, and each gets its
   playbook page when it's first used.
 - **The pilot** is cover shadow's Introduction (`cover-shadow-d1`), redone from its playbook page.
+- **Recorded plays.** Ricco proposed (8 December 2026) that he moves the players and the ball on
+  the pitch himself and the system records it, so each playbook page's play is a recording he made
+  instead of rules and measurements an agent wrote. The Playbook writer would keep the words (the
+  trigger, the kid mistakes, the kid words) and derive the measurable rules from the recording.
+  The Studio already records drags (`packages/studio/src/recorder.ts`), but in its own lesson
+  format; the reel lesson needs its own export. Not built yet.
 
 ## How to run it
 
 `/reel <concept or reel id>` (`.claude/commands/reel.md`) runs the whole pipeline and picks up
 where the reel's files say it stopped. Each role is an agent in `.claude/agents/`, named in kebab
-case (`playbook-writer` … `critic`). `pnpm measure-story <lesson.json>` measures a story beat by
+case (`playbook-writer` … `language-reviewer`). `pnpm measure-story <lesson.json>` measures a story beat by
 beat with the app's own playback, for the Tactics designer and reviewer.

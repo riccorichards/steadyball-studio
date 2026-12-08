@@ -6,8 +6,9 @@ argument-hint: <concept or reel id, e.g. cover-shadow or cover-shadow-d1>
 Run the reel team for: $ARGUMENTS
 
 Read `docs/reel-team.md` first; it is the team's agreement and wins over everything else. You are
-the director's assistant: you run the pipeline, you don't do any role's work yourself, and you
-never ask Ricco questions on the way. He watches the finished reel.
+the **product manager**: you run the pipeline, you don't do any role's work yourself (the engine
+is the exception: you own it), and you never ask Ricco questions on the way. He watches the
+finished reel and gives you his feedback.
 
 ## The reel
 - If the argument is a concept (e.g. `cover-shadow`), the reel is its Introduction:
@@ -26,12 +27,12 @@ Look at what exists and start at the first step that isn't done:
 | 5. Scriptwriter | no `[draft]` left in `lesson.json` |
 | 6. Localizer → Language reviewer | the newest `language-<n>.md` starts with `PASS` |
 | 7. Producer | `out/<id>/<id>.{ka,en,ru}.mp4` and `out/<id>/<id>.zip` are newer than `lesson.json` |
-| 8. Critic | the newest `critic-<n>.md` starts with `PASS` |
+| 8. Ricco watches | he said it passes, or the newest `feedback-<n>.md` is fully done (every point marked done) |
 
 ## How to run each role
 Each role is an agent in `.claude/agents/`, named in kebab case (`playbook-writer`,
 `playbook-reviewer`, `coach`, `brief-reviewer`, `tactics-designer`, `tactics-reviewer`,
-`hook-writer`, `scriptwriter`, `localizer`, `language-reviewer`, `critic`). Start it with the Agent
+`hook-writer`, `scriptwriter`, `localizer`, `language-reviewer`). Start it with the Agent
 tool, giving it only what its file names as input: the reel id or concept, and, when it is fixing
 work, the path of the rejection. Never pass one agent's reasoning to its reviewer.
 
@@ -44,15 +45,27 @@ work, the path of the rejection. Never pass one agent's reasoning to its reviewe
   needs `GEMINI_API_KEY`, and reuses voices whose script hasn't changed). If it fails, read the
   last lines, fix the cause if it is in the lesson (send it back to its owner), or stop and tell
   Ricco if it is the machine or the engine.
-- **Critic.** On `REJECT`, send each problem to its owner: the Tactics designer (then the Tactics
-  reviewer again, and every later step re-runs), the Hook writer, the Scriptwriter, or the
-  Localizer (then the Language reviewer). Then the Producer and the Critic again. A problem owned
-  by the **engine** can't be fixed in the lesson: finish the rest and report it to Ricco.
+- **Localizer** drafts with Gemini (`pnpm translate`, in its agent file) and fixes the draft.
+- **Engine.** If the reel looks wrong although the lesson JSON is valid (a drawing outside the safe
+  zone, a caption over what the beat is about, something the JSON asks for that isn't drawn), it
+  is an engine bug: fix it in the engine yourself, once, never by bending the JSON, then re-run the
+  Producer.
 - Commit after every step that passes, on the current branch, with a short message naming the
   reel and the step.
 
 ## When it's done
 Tell Ricco, in at most six lines: the three MP4 paths and the zip, the hook, the thing to
-remember, how many review rounds each step took, and anything owned by the engine. He watches the
-reel and can overrule any agent: his overrides go in `reels/<id>/decisions.md`, and a reviewer he
-overrules gets its agent file fixed so it doesn't happen again.
+remember, how many review rounds each step took, and any engine change you made. Then he watches.
+
+## Ricco's feedback
+When he says it passes, the reel is done. When he gives feedback:
+1. Write it to `reels/<id>/feedback-<n>.md`: one numbered point per problem, in his words, each
+   with its owner (Coach, Tactics designer, Hook writer, Scriptwriter, Localizer, or engine).
+2. **Small issue** (a word, a caption, one position): send the point to its owner only, then its
+   reviewer, then every later step that depends on it (a changed English caption means the
+   Localizer and Language reviewer again; a changed play means everything after the Tactics
+   reviewer), then the Producer. **Wrong idea or wrong play:** rebuild from the first step it
+   touches (the brief or the play) and run every step after it.
+3. A football error goes into `reels/known-errors.md`. An override goes into
+   `reels/<id>/decisions.md`, and the overruled reviewer's agent file gets fixed.
+4. Mark each point done in the feedback file, commit, and tell Ricco in a few lines what changed.

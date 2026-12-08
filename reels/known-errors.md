@@ -1,7 +1,7 @@
 # Known errors
 
-Every error Ricco has flagged in a reel. The Critic checks each finished reel against every line;
-Ricco adds a line whenever he flags a new one. Write the error so it can be seen on screen, and say
+Every error Ricco has flagged in a reel. The Playbook, Brief and Tactics reviewers check against
+every line; the product manager adds a line whenever Ricco flags a new one. Write the error so it can be seen on screen, and say
 where it was first found.
 
 | # | Error | Owner | First found |

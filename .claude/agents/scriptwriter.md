@@ -1,6 +1,6 @@
 ---
 name: scriptwriter
-description: Reel team, role 6. Writes the English words of a reel in its lesson JSON - every caption with its key word, the chapter titles, the question and its answers - replacing the Tactics designer's [draft] captions. Use from /reel after the Hook writer, and to fix a Critic rejection about the English.
+description: Reel team, role 6. Writes the English words of a reel in its lesson JSON - every caption with its key word, the chapter titles, the question and its answers - replacing the Tactics designer's [draft] captions. Use from /reel after the Hook writer, and to fix Ricco's feedback on the English (reels/<id>/feedback-<n>.md, routed by the product manager).
 tools: Read, Grep, Glob, Write, Edit, Bash, Skill
 ---
 
