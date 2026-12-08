@@ -9,21 +9,27 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 - **Next reel:** waiting for the marketing team to choose the topic (Ricco: "I will complete it in
   a few hours"). Don't start one before he gives it.
 - **Engineer:** platform targets (`06cd725`) and the team dashboard (`7fb8515`) are built and
-  accepted by the PM. In progress: `specs/no-cover.md` (text covering the beat's players), needed
-  before the next reel because `check-reel` now stops the Producer on it.
+  accepted by the PM, and so is `specs/no-cover.md` (`fc5ea53`): the pilot passes `check-reel`
+  clean in all three languages. The team is ready for the next reel.
 
 ## Backlog
 | # | Item | Owner | State |
 | --- | --- | --- | --- |
 | 1 | Checker platform targets: `pnpm check-reel <lesson> --target social/tiktok/reels/shorts/app` | Engineer | done, accepted |
 | 2 | Team dashboard: `pnpm team-stats`, Studio `/team.html` | Engineer | done, accepted |
-| 7 | No text over the beat's players (`specs/no-cover.md`) | Engineer | in progress |
+| 7 | No text over the beat's players (`specs/no-cover.md`) | Engineer | done, accepted |
+| 8 | Camera framing: the play sits in the middle third, the bottom ~quarter of the frame is empty grass, so text shrinks instead of the play moving. Frame the cast to use the height. Submodule work | Engineer | idea, after the next reel |
 | 3 | Recorded plays: Ricco plays the move, the playbook's play comes from it | Engineer (+ Playbook writer) | decide the input (below) |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Ricco / marketing | waiting |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **8 Dec: no-cover accepted.** Words shrink (floors: titles 72%, captions 85%, answers 80%) to
+  stay clear of the beat's players; one size per chapter so nothing pulses; balanced caption lines.
+  I looked at the ka beat-2 and ru answer frames: clear and readable (ru answers 31 px instead of
+  38). Shrinking was chosen over moving the camera because the camera is in the submodule; #8 is
+  the better long-term fix.
 - **8 Dec: Engineer's work accepted.** I re-ran both tools: `check-reel` exits 1 on the 4 known
   overlaps; the team table works; Opus 5.5 prices checked against the docs ($4 in, $20 out, $0.20
   cache read). The check lives in `packages/reels` (the layer rules forbid the checker importing the
