@@ -322,14 +322,19 @@ rules that need fixing.
   playbook page when it's first used.
 - **The pilot**, cover shadow's Introduction (`cover-shadow-d1`), is done: Ricco approved and
   posted it on 8 December 2026.
-- **Recorded plays.** Ricco proposed (8 December 2026) that he moves the players and the ball on
-  the pitch himself and the system records it, so each playbook page's play is a recording he made
-  instead of rules and measurements an agent wrote. The Playbook writer would keep the words (the
-  trigger, the kid mistakes, the kid words) and derive the measurable rules from the recording.
-  The Studio already records drags (`packages/studio/src/recorder.ts`), but in its own lesson
-  format; the reel lesson needs its own export. Ricco also suggested filming the screen while he
-  plays (15-20 s) and a role that turns the video into the play. Which input to build is open; see
-  `docs/pm/README.md`. Not built yet.
+- **Recorded plays: decided 9 December 2026, not built yet.** Ricco records the play in the
+  Studio (not on video): a Playbook mode where, for each level of a topic, he records three plays:
+  **scenario** (start position and trigger), **wrong way** (the kid mistake) and **right way**. One
+  button exports them to `playbook/<concept>/<level>-{scenario,wrong,right}.json`, built on the
+  Studio's recorder (`packages/studio/src/recorder.ts`). The recordings belong to the playbook
+  page and are reused by every reel and challenge on that level. When it is built:
+  - the **Playbook writer** no longer invents football; it describes Ricco's recordings: the
+    trigger, the measurable rules, why the wrong way is wrong, and the kid words;
+  - the **Playbook reviewer** is replaced by a script: every rule must pass on the right recording
+    and at least one must fail on the wrong one;
+  - the **Tactics designer** stages each reel from the recordings.
+  Until then, roles 1 and 1b work as written above. The spec (`docs/pm/specs/playbook-recorder.md`)
+  waits for Ricco's go.
 
 ## How to run it
 

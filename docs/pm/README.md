@@ -5,6 +5,9 @@ new chat picks up where the last one stopped. Read it, then `docs/reel-team.md`,
 work. Newest first in each section. Ricco's words are quoted where they set a rule.
 
 ## Status (update at the end of every session)
+- **9 Dec 2026.** Recorded plays decided (see the log): Ricco records each level's play in the
+  Studio. Docs updated only; nothing built yet. The spec `specs/playbook-recorder.md` is the next
+  step when Ricco says go. Now: Ricco and the PM discuss the next 10 reel ideas (he brings the topics).
 - **8 Dec 2026.** `cover-shadow-d1` is finished: Ricco approved it and posted it. The pilot is done.
 - **Next reel:** comes from the content plan. The Content strategist is writing
   `marketing/content-plan.md` (approved by Ricco); he approves the plan, then picks the topic.
@@ -21,12 +24,25 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 8 | Camera framing: the play sits in the middle third, the bottom ~quarter of the frame is empty grass, so text shrinks instead of the play moving. Frame the cast to use the height. Submodule work | Engineer | idea, after the next reel |
 | 9 | Content plan, 10-20 reels (`marketing/content-plan.md`) | Content strategist | in progress |
 | 10 | `split` format: render a question-only cut and an answer cut | Engineer | spec + Ricco's OK when the first split reel is due |
-| 3 | Recorded plays: Ricco plays the move, the playbook's play comes from it | Engineer (+ Playbook writer) | decide the input (below) |
+| 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **9 Dec: recorded plays, in the Studio.** Ricco: "we will use Studio, because it is almost ready
+  for this." The Studio gets a Playbook mode; for each level of a topic Ricco records three plays:
+  **scenario** (start position and trigger), **wrong way** (the kid mistake), **right way**. One
+  button exports them to `playbook/<concept>/<level>-{scenario,wrong,right}.json`. They belong to
+  the playbook page, not to one reel: every reel and challenge on that level reuses them. The
+  **Playbook writer stays, smaller**: it no longer invents football; it describes the recordings
+  (trigger, measurable rules, why the wrong way is wrong, kid words en/ka). The **Playbook reviewer
+  is replaced by a script**: every rule must pass on the right recording, and at least one must
+  fail on the wrong one. The Tactics designer stages reels from the recordings. Why: the Studio's
+  recorder already has exact metres and times; reading video back is slower and less exact.
+  Agent files change when the feature is built, not before.
+- **9 Dec: no cost talk.** Ricco is on Claude Pro, no extra cost: "never mention cost here."
+  Plans still come first; they just carry no token or $ estimate.
 - **8 Dec: the team does its own marketing.** Ricco approved (all four): a **Content strategist**
   role instead of a separate marketing team; `full` video stays the main format and `split`
   (question in the morning, answer in the evening) is a test on 2-3 reels; the strategist writes
