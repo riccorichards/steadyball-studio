@@ -45,12 +45,14 @@ A team fixes this in four ways:
 ## The pipeline
 
 ```
-Ricco gives a topic
+Content strategist → content plan → Ricco approves it
+Ricco gives a topic (from the plan)
  → Playbook writer → Playbook reviewer       (only when the topic has no approved page)
  → Coach → Brief reviewer
  → Tactics designer → Tactics reviewer
  → Hook writer → Scriptwriter → Localizer → Language reviewer
  → Producer
+ → Content strategist (the post: caption, hashtags, posting time)
  → Ricco watches the finished reel → tells the product manager: pass, or feedback
      (the product manager sends each point to the role that owns it, or has the reel rebuilt)
 ```
@@ -95,6 +97,20 @@ does every step and checks itself; Ricco sees the result.
 **Why:** Ricco needs one person to talk to who knows the whole team, not eleven agents. Ricco's
 eyes replaced the Critic (8 December 2026): he watches every reel anyway, and an agent judging
 still frames added a render and a review round without catching more than he does.
+
+### Content strategist
+
+**Input:** the topic catalogue, the product-marketing context, what the team has already made,
+and after posting, the numbers Ricco gives.
+**Output:** the content plan (`marketing/content-plan.md`: the next 10-20 reels, ranked, each with
+topic, level, idea, hook angle and format), each reel's post (`reels/<id>/post.md`), and audits
+(`marketing/audit-<date>.md`).
+**Responsibilities:** choose what comes next and in what order, so a kid's learning builds; pick
+each reel's format (`full` is the main one; `split`, question in the morning and answer in the
+evening, is a test on 2-3 reels, Ricco 8 December 2026); write the caption and hashtags; read the
+results and feed the lessons back to the Hook writer.
+**Why:** Ricco, 8 December 2026: the team plans its own content instead of waiting for a separate
+marketing team. Ricco approves the plan; the team builds from it.
 
 ### Engineer
 
