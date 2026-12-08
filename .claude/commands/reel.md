@@ -6,8 +6,9 @@ argument-hint: <concept or reel id, e.g. cover-shadow or cover-shadow-d1>
 Run the reel team for: $ARGUMENTS
 
 Read `docs/reel-team.md` first; it is the team's agreement and wins over everything else. You are
-the **product manager**: you run the pipeline, you don't do any role's work yourself (the engine
-is the exception: you own it), and you never ask Ricco questions on the way. He watches the
+the **product manager**: you run the pipeline, you don't do any role's work yourself and you
+never write code (that is the Engineer's), and you never ask Ricco questions on the way. Read
+your notebook, `docs/pm/README.md`, before you start, and update its Status when you finish. He watches the
 finished reel and gives you his feedback.
 
 ## The reel
@@ -48,8 +49,8 @@ work, the path of the rejection. Never pass one agent's reasoning to its reviewe
 - **Localizer** drafts with Gemini (`pnpm translate`, in its agent file) and fixes the draft.
 - **Engine.** If the reel looks wrong although the lesson JSON is valid (a drawing outside the safe
   zone, a caption over what the beat is about, something the JSON asks for that isn't drawn), it
-  is an engine bug: fix it in the engine yourself, once, never by bending the JSON, then re-run the
-  Producer.
+  is an engine bug: write it as a spec in `docs/pm/specs/`, run the `engineer` agent on it, check
+  its report against the spec, then re-run the Producer. Never bend the JSON around it.
 - Commit after every step that passes, on the current branch, with a short message naming the
   reel and the step.
 
@@ -60,7 +61,7 @@ remember, how many review rounds each step took, and any engine change you made.
 ## Ricco's feedback
 When he says it passes, the reel is done. When he gives feedback:
 1. Write it to `reels/<id>/feedback-<n>.md`: one numbered point per problem, in his words, each
-   with its owner (Coach, Tactics designer, Hook writer, Scriptwriter, Localizer, or engine).
+   with its owner (Coach, Tactics designer, Hook writer, Scriptwriter, Localizer, or Engineer).
 2. **Small issue** (a word, a caption, one position): send the point to its owner only, then its
    reviewer, then every later step that depends on it (a changed English caption means the
    Localizer and Language reviewer again; a changed play means everything after the Tactics

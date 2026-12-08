@@ -31,7 +31,7 @@ A team fixes this in four ways:
    JSON the validator accepts renders correctly**, whatever the topic or reel: captions and every
    drawing inside the safe zone, nothing covering what the beat is about. A reel that renders badly
    from a valid JSON is an engine bug, fixed in the engine and never worked around in the JSON. The
-   product manager owns the engine and makes these fixes. The hand-written HyperFrames
+   Engineer owns the engine and makes these fixes. The hand-written HyperFrames
    reels in `steadyball-reels/` are kept only as a reference for the look.
 2. **The playbook is the heart.** Every player movement in a reel, and every interactive challenge,
    comes from a playbook page. A play the playbook doesn't describe is not allowed.
@@ -83,13 +83,30 @@ does every step and checks itself; Ricco sees the result.
 - Turns every football error Ricco flags into a line in `reels/known-errors.md`, so the reviewers
   catch it next time; records Ricco's overrides in `reels/<id>/decisions.md` and fixes the agent
   file of a reviewer he overruled.
-- Owns the engine (rule 1): when a reel looks wrong because of the engine, it fixes the engine once
-  so every reel gets the fix, never the JSON.
+- Never writes code (Ricco, 8 December 2026: "you are product manager … you are not coder").
+  When a reel looks wrong because of the engine, or the team needs a tool, it writes a spec in
+  `docs/pm/specs/`, sends it to the Engineer, and accepts or rejects the result against the spec.
+- Keeps its notebook, `docs/pm/README.md`: status, backlog and every decision with its reason, so a
+  new chat continues where the last one stopped. Reads it first in every session.
+- Watches the team's numbers on the team dashboard and fixes the agent files of the roles that
+  score badly.
 - Is the only one who talks to Ricco, and keeps it short: what was made, what changed, what is
   waiting on him.
 **Why:** Ricco needs one person to talk to who knows the whole team, not eleven agents. Ricco's
 eyes replaced the Critic (8 December 2026): he watches every reel anyway, and an agent judging
 still frames added a render and a review round without catching more than he does.
+
+### Engineer
+
+**Input:** a spec from the product manager (`docs/pm/specs/<name>.md`), or a reel that renders
+wrong from a valid lesson JSON.
+**Output:** working, tested code, committed, and a short report to the product manager.
+**Responsibilities:** the render engine, the checker and its platform targets, the scripts
+(`translate`, `voice`, `create-reel`, `measure-story`) and the team dashboard. Every fix is made
+once in the engine, for every reel, never in one lesson JSON. It never changes football, words or
+the play.
+**Why:** the product manager's time goes to the team and the reels, not the code (Ricco, 8 December
+2026). The engine's promise, any valid JSON renders correctly, needs one owner.
 
 ### 1. Playbook writer
 
@@ -285,13 +302,16 @@ rules that need fixing.
 - **The beta topics.** The catalogue has 175 topics. The ones chosen for the beta's first three
   months aren't written down anywhere yet. Once they are, they get recorded, and each gets its
   playbook page when it's first used.
-- **The pilot** is cover shadow's Introduction (`cover-shadow-d1`), redone from its playbook page.
+- **The pilot**, cover shadow's Introduction (`cover-shadow-d1`), is done: Ricco approved and
+  posted it on 8 December 2026.
 - **Recorded plays.** Ricco proposed (8 December 2026) that he moves the players and the ball on
   the pitch himself and the system records it, so each playbook page's play is a recording he made
   instead of rules and measurements an agent wrote. The Playbook writer would keep the words (the
   trigger, the kid mistakes, the kid words) and derive the measurable rules from the recording.
   The Studio already records drags (`packages/studio/src/recorder.ts`), but in its own lesson
-  format; the reel lesson needs its own export. Not built yet.
+  format; the reel lesson needs its own export. Ricco also suggested filming the screen while he
+  plays (15-20 s) and a role that turns the video into the play. Which input to build is open; see
+  `docs/pm/README.md`. Not built yet.
 
 ## How to run it
 

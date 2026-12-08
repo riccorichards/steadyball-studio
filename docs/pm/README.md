@@ -1,0 +1,55 @@
+# Product manager's notebook
+
+The head product manager of the reel team (Claude, the one Ricco talks to) keeps this file so any
+new chat picks up where the last one stopped. Read it, then `docs/reel-team.md`, before any team
+work. Newest first in each section. Ricco's words are quoted where they set a rule.
+
+## Status (update at the end of every session)
+- **8 Dec 2026.** `cover-shadow-d1` is finished: Ricco approved it and posted it. The pilot is done.
+- **Next reel:** waiting for the marketing team to choose the topic (Ricco: "I will complete it in
+  a few hours"). Don't start one before he gives it.
+- **Engineer, in progress:** `specs/platform-targets.md` (priority 1), then
+  `specs/team-dashboard.md` (priority 2).
+
+## Backlog
+| # | Item | Owner | State |
+| --- | --- | --- | --- |
+| 1 | Checker platform targets (`--target social/tiktok/reels/shorts/app`) | Engineer | spec ready |
+| 2 | Team dashboard: points and KPIs per role | Engineer | spec ready |
+| 3 | Recorded plays: Ricco plays the move, the playbook's play comes from it | Engineer (+ Playbook writer) | decide the input (below) |
+| 4 | Engine notes from Critic round 1: lone last word on caption lines; answer boxes hiding the 10; ka subtitle over a badge | Engineer | covered by #1's overlap rule, then fix |
+| 5 | Beta topic list: not written down anywhere yet | Ricco / marketing | waiting |
+| 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
+
+## Decisions log
+- **8 Dec: the PM doesn't code.** Ricco: "you are product manager, that means first you have to do
+  your job ONLY, you are not coder … create another role for it. I need you in this role to manage
+  such an important project." So the **Engineer** role owns the engine, checker, scripts and the
+  dashboard. The PM writes specs (`specs/`), dispatches, accepts or rejects the Engineer's work
+  against the spec, and keeps this notebook.
+- **8 Dec: one MP4, the strictest safe area.** Platforms differ a little, but we post the same file
+  to TikTok, Reels and Shorts, so `social` checks all three at once; single-platform targets exist
+  for later. `app` has none of the social rules. Why: one render, no surprises on any platform.
+- **8 Dec: team dashboard.** Ricco wants points and KPIs per role (tokens, problems, quality). The
+  most important number is **Escapes**: problems Ricco found that the team passed. Points formula
+  lives in a data file so it can be tuned.
+- **8 Dec: recorded plays, input still open.** Ricco suggested filming the screen while he plays
+  the move (15-20 s) and a new role turning the video into the playbook's play. PM view: if he
+  plays on the Studio's pitch, the Studio's existing recorder already has the exact positions and
+  times, and exporting them is less work and more exact than reading them back from video. A
+  video-reading role is right when he plays somewhere else (a tactics board, another app, real
+  footage). Ask him which, when it comes up; build only that one.
+- **8 Dec: the Critic is removed.** Ricco watches every reel; his feedback goes to the PM, who
+  writes `reels/<id>/feedback-<n>.md` and routes each point to its owner, or has the reel rebuilt.
+- **8 Dec: Gemini drafts ka and ru** (`pnpm translate`, default `gemini-3.8-flash`); the Localizer
+  fixes the draft, the Language reviewer checks it. Ricco: Gemini's newest model translates both
+  languages best.
+- **7 Dec: the team exists** (`docs/reel-team.md`). Agents decide and review each other; Ricco is
+  not a checkpoint. Ricco: "I let you create as many agents as you need to do this simple job
+  perfectly."
+
+## How Ricco works with the PM
+- He talks only to the PM. Short answers: what was made, what changed, what waits on him.
+- No routine questions or approvals; the PM decides and logs the decision here with one line of
+  why. Ask only what only he can answer (the next topic, a football call, a taste call).
+- He cares about the mission: the team teaches young players to think one pass ahead.
