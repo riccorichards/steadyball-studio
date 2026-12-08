@@ -25,6 +25,7 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 8 | Camera framing: the play sits in the middle third, the bottom ~quarter of the frame is empty grass, so text shrinks instead of the play moving. Frame the cast to use the height. Submodule work | Engineer | idea, after the next reel |
 | 9 | Content plan, 10-20 reels (`marketing/content-plan.md`) | Content strategist | in progress |
 | 10 | `split` format: render a question-only cut and an answer cut | Engineer | spec + Ricco's OK when the first split reel is due |
+| 11 | App pocket drawing follows `playbook/pitch-map.md`: cyan (not gold), closed below 4 x 4 m (now opens from 2 m deep) | Engineer | from pitch-map review; spec waits for Ricco's OK |
 | 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |

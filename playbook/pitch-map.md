@@ -1,0 +1,298 @@
+# Pitch Map: the zones of the pitch
+
+Status: approved
+Concept: pitch-map (one page for taxonomy 1.1.1, 1.1.2, 1.1.3, 1.2.1, 1.3.3, 1.3.1, 1.2.2)
+Playbook: core (no system or strategy)
+
+## The principle
+The pitch has a map. Lines across it split it into three thirds, lines along it split it into five
+lanes, and a few smaller zones inside them are where goals are made. Most edges come from the
+markings every pitch has (the box and the six-yard box), so a child can find them in any game.
+Two zones, the pocket and the gap, are not painted on the grass: they move with the opponent's
+players. Knowing the map tells a player what his job is where he stands.
+
+## This page is different
+- **No play.** The Pitch Map series (10 cinematic reels, made in HyperFrames) shows zones, not a
+  move. There is no wrong way or right way to stage, so the template's levels, Jobs by number and
+  Measurable rules are replaced by **Zones** below.
+- **What a reel may show:** the pitch, its markings, the zones, labels, and players standing
+  still only where a zone needs them (the pocket, the gap). No passes, no runs, no goals. A reel
+  that wants movement needs that topic's own playbook page.
+- **Every zone size here is final** for the series and, later, for the app. A reel never redraws
+  a zone by eye.
+
+## Pitch and coordinates
+- **Pitch:** 105 m long, 68 m wide (`packages/geometry/src/constants.ts`). Markings by the Laws:
+  box 40.32 × 16.5 m, six-yard box 18.32 × 5.5 m, penalty spot 11 m out, goal 7.32 m, centre
+  circle and penalty arc radius 9.15 m.
+- **Metres (used on this page):** `mx` 0–68 across, from the left touchline; `my` 0–105 along,
+  from **our** goal line. Our team attacks upwards, towards `my` = 105. Left and right are as our
+  team sees them, attacking up.
+- **Lesson format (normalized):** x = mx / 0.68, y = my / 1.05, both 0–100 (`ai/PITCH_GUIDE.md`).
+  Every zone also gives this rectangle as `{x0, x1, y0, y1}`, the form an `in_zone` or
+  `count_in_zone` rule takes. Values are rounded to 2 decimals.
+- **View metres** (the app's drawing space and `packages/visuals`): vx = mx, vy = 105 − my
+  (their goal line at the top, vy = 0).
+- **Key lines in `my`:** our six-yard line 5.5, our penalty spot 11, our box line 16.5, halfway
+  52.5, their box line 88.5, their penalty spot 94, their six-yard line 99.5.
+- **Key lines in `mx`:** box sides 13.84 and 54.16; six-yard box sides 24.84 and 43.16; goalposts
+  30.34 and 37.66; centre 34.
+
+## Zones
+
+### 1. The 3 thirds: build-up, middle, finishing (1.1.1)
+- **Edges:** two lines across the pitch, splitting goal line to goal line into three equal parts:
+  35 m from each goal line. No marking draws them. Checks: the halfway line is the middle of the
+  middle third, the whole centre circle is inside it, and their box line is 18.5 m inside the
+  finishing third.
+
+| zone | metres (mx, my) | normalized | app landmark |
+| --- | --- | --- | --- |
+| build-up third | 0–68, 0–35 | x 0–100, y 0–33.33 | `thirds.defensive` (same) |
+| middle third | 0–68, 35–70 | x 0–100, y 33.33–66.67 | `thirds.middle` (same) |
+| finishing third | 0–68, 70–105 | x 0–100, y 66.67–100 | `thirds.final` (same) |
+
+- **Named from the team with the ball:** the build-up third is next to its own goal. In every
+  Pitch Map reel our team attacks upwards, so build-up is at the bottom.
+- **What a player does there:**
+  - Build-up: keep the ball safe and start the attack. / ka: ბურთს ვუფრთხილდებით და შეტევას ვიწყებთ.
+  - Middle: move the ball forward and find the free player. / ka: ბურთი წინ წაიღე და თავისუფალი თანაგუნდელი იპოვე.
+  - Finishing: make the chance and shoot. / ka: შექმენი საგოლე მომენტი და დაარტყი კარში.
+- **Colour role:** thirds colour, lavender (#B8AEE8, `INK.muted`), one colour for all three, drawn
+  faint and stronger towards their goal (build-up faintest, finishing strongest).
+
+### 2. The 5 lanes (1.1.2, "vertical corridors"; we say "lanes")
+- **Edges:** four lines along the whole pitch, goal line to goal line: the two side lines of the
+  box and the two side lines of the six-yard box, carried on past the boxes. The lanes are **not**
+  equal: wings 13.84 m, half-spaces 11.0 m, centre 18.32 m (13.84 + 11 + 18.32 + 11 + 13.84 = 68).
+
+| lane | metres mx (my 0–105) | normalized x (y 0–100) | edges from markings |
+| --- | --- | --- | --- |
+| left wing | 0–13.84 | 0–20.35 | left touchline → left box side line |
+| left half-space | 13.84–24.84 | 20.35–36.53 | left box side line → left six-yard side line |
+| centre | 24.84–43.16 | 36.53–63.47 | the six-yard box's two side lines |
+| right half-space | 43.16–54.16 | 63.47–79.65 | right six-yard side line → right box side line |
+| right wing | 54.16–68 | 79.65–100 | right box side line → right touchline |
+
+- These are the edges the app's reel drawings already use (`CHANNEL_X` in
+  `vendor/steadyball/packages/visuals/src/zones.ts`). The geometry landmarks `channels.*`
+  (x 20 / 36 / 64 / 80) are a rounding of them, off by at most 0.36 m; a rule may use them, but a
+  reel draws the edges above.
+- **Left and right** are our team's, attacking up. Our left wing is the opponent's right wing.
+- **What a player does there (attacking, reel 3):**
+  - Wings: stay wide and make the pitch big. / ka: იდექი ფართოდ, ხაზთან, და მოედანი დიდი გახადე.
+  - Half-spaces: see zone 3.
+  - Centre: the shortest way to goal, and the busiest. / ka: კარამდე ყველაზე მოკლე გზაა, მაგრამ აქ ყველაზე მეტი მეტოქეა.
+- **Defending (reel 4):** the same five lanes. We close the centre first, then the half-spaces.
+  The wing is the lane we let them have, because it is the furthest from our goal.
+  / ka: დაცვისას ჯერ ცენტრს ვკეტავთ, ფლანგს კი მეტოქეს ვუთმობთ.
+- **Colour role:** lane colour, white (#FFFFFF), neutral map structure. All five shown: lane
+  edges in lane colour, every second lane faintly filled, so five strips read at a glance. One
+  lane picked: filled in lane colour, the others faint.
+
+### 3. The half-space (1.1.3), two of the 5 lanes
+- **Edges:** lanes 2 and 4 above: left half-space mx 13.84–24.84, right half-space mx
+  43.16–54.16, my 0–105 (normalized x 20.35–36.53 and 63.47–79.65, y 0–100). Each runs from the
+  box side line to the six-yard side line, so at the box it is the strip between the six-yard box
+  and the box's corner. It runs the whole length; reels show it in their half, where it matters.
+- **App landmark:** `channels.leftHalfSpace`, `channels.rightHalfSpace` (rounded, see zone 2).
+- **What a player does there:** get the ball here and all the doors are open: pass, dribble or
+  shoot. / ka: ნახევარსივრცეში ბურთის მიღებისას ყველა გზა ღიაა: მიაწოდე, გაიტანე ან დაარტყი.
+- **Why it matters (for the Scriptwriter, one idea only):** from the half-space a player sees the
+  goal at an angle and the wing at the same time, and the defenders there (full-back or
+  centre-back) are not sure who should take him.
+- **Colour role:** lane colour (white), lit: the two half-spaces filled, the other three lanes faint.
+
+### 4. Zone 14 (1.2.1)
+- **Edges:** the name comes from a grid. Split the pitch into 3 columns across (each 22.67 m) and
+  6 rows along (each 17.5 m), and number the 18 cells from our goal line, left to right: cell 1 is
+  our end, left; cell 18 is their end, right. Zone 14 is the middle column of the fifth row: the
+  centre, just outside their box.
+- **Rectangle:** mx 22.67–45.33, my 70–87.5. Normalized x 33.33–66.67, y 66.67–83.33. App
+  landmark `zones.14` (same). Size 22.67 × 17.5 m.
+- **Checks when drawing:** its back edge is the line into the finishing third (my 70); its front
+  edge stops 1 m short of their box line (my 88.5); it is 2.17 m wider on each side than the
+  centre lane, so it reaches a little into both half-spaces. Most of the penalty arc (the D), which
+  comes out to my 84.85, lies inside it.
+- **What a player does there:** get the ball here facing goal, then play the killer pass or shoot.
+  / ka: აქ ბურთი კარისკენ პირით მიიღე: გაიტანე გადამწყვეტი პასი ან დაარტყი.
+- **Colour role:** Zone 14 colour, orange (#FF9A3C).
+
+### 5. The pocket (1.3.3): moves with their lines
+- **Their lines:** a line is their outfield players standing within 5 m of each other along the
+  pitch (the app's `teamLines`). Their **defensive line** is the deepest one (nearest their goal),
+  their **midfield line** the next one in front of it.
+- **Edges (a rectangle, worked out at one moment):**
+  - Pick two neighbouring players in their midfield line, M1 and M2, and the two players in their
+    defensive line nearest (across the pitch) to the point halfway between M1 and M2: D1 and D2.
+  - Across: from M1's mx to M2's mx (the gap between the two midfielders, where the pass comes in).
+  - Along: from 1 m in front of their midfield line to 1 m before their defensive line:
+    my from mean(M1.my, M2.my) + 1 to mean(D1.my, D2.my) − 1. (1 m = a player's radius, so the
+    pocket never covers a player.)
+  - It is a pocket only if it is at least 4 m deep and 4 m wide. Smaller, it is closed.
+- **Like** the app's reel drawing `pocket(front, back)` in `packages/visuals/src/zones.ts` with M1
+  and M2 as the front line, except the app still draws it from 2 m deep (and widens it instead of
+  closing it under 4 m wide); this page's 4 × 4 m rule wins (PM to raise with the Engineer). **Not** the geometry `pocket(defA, defB, mid)` triangle; rules for
+  the pocket use the rectangle above in an `in_zone` rule, computed from the scene by a script.
+- **Example (their mid block, our team attacking up):** their 6 at (27.2, 60.9) and their 8 at
+  (40.8, 60.9); their centre-backs at (27.2, 77.7) and (40.8, 77.7). Normalized: 6 (40, 58),
+  8 (60, 58), CBs (40, 74) and (60, 74).
+  - Pocket: mx 27.2–40.8, my 61.9–76.7 (normalized x 40–60, y 58.95–73.05), 13.6 m wide,
+    14.8 m deep.
+  - Example position, our 10: (34, 69.3), normalized (50, 66): 10.8 m from each of their four
+    players, in the middle of the pocket.
+- **Players a reel shows:** those four of theirs, standing still, and at most our 10 in the
+  example position. Nobody else.
+- **Where it is:** anywhere their two lines leave room: most often in the centre or a
+  half-space, in the middle or finishing third. Never painted at a fixed place.
+- **What a player does there:** stand behind their midfielders and in front of their defenders,
+  where nobody marks you, and turn. / ka: დადექი მათ ნახევარმცველებს უკან და მცველების წინ, სადაც არავინ გიმეურვებს, და შემობრუნდი.
+- **Colour role:** pocket colour, cyan (#45D6FF), the app's "free, go here" colour: an open pocket
+  is free space. This is the series' pocket colour; the app's gold pocket drawing should follow
+  (PM to raise with the Engineer).
+
+### 6. The gap (1.3.1, CB-FB gap; we say "the gap", never "channel")
+- **Edges (worked out at one moment):** the space between their centre-back (CB) and the
+  full-back (FB) next to him in the same defensive line.
+  - Draw the line from the CB to the FB. Start it 1 m from the CB and end it 1 m before the FB
+    (each player's radius).
+  - The gap is that piece of line widened 5 m to each side (10 m deep along the pitch when the two
+    stand level). This is exactly the app's dynamic area `channelBetween(<CB id>, <FB id>)`; the
+    code name stays, the word on screen is "the gap".
+  - Its width is the distance between the two players, centre to centre; the `gap_width` rule
+    measures it. The app's door drawing shows it closed below 4 m.
+- **Example (their back line at my 77.7, our team attacking up):** their centre-back at
+  (27.2, 77.7) and the full-back on our left side (their right-back) at (14.96, 77.7).
+  Normalized: CB (40, 74), FB (22, 74).
+  - Gap: mx 15.96–26.2, my 72.7–82.7 (normalized x 23.47–38.53, y 69.24–78.76). Width 12.24 m
+    centre to centre (10.24 m of grass between them).
+  - Example position, a runner arriving in it: (21.08, 77.7), normalized (31, 74), level with the
+    two defenders and halfway between them. It lies in the left half-space, where the gap usually
+    is.
+  - The other side is the mirror: their other CB and their left-back, on our right.
+- **Players a reel shows:** the CB and the FB, standing still, and at most one of ours in the
+  example position. Showing the whole back four is allowed only to show which gap is meant.
+- **What a player does there:** run into the gap between their centre-back and full-back; neither
+  is sure who takes you. / ka: შეიჭერი ღიობში ცენტრალურ და განაპირა მცველს შორის: არცერთმა არ იცის, ვინ უნდა დაგიჭიროს.
+- **Colour role:** gap colour, pink (#FF7AC6).
+
+### 7. The golden zone (1.2.2)
+- **Edges:** in their box, as wide as the six-yard box, from the six-yard line out to the penalty
+  spot. Sides = the six-yard box's side lines carried out; goal side = the six-yard line; far side
+  = a line across through the penalty spot, parallel to the goal line. The six-yard box itself is
+  not in it.
+- **Rectangle:** mx 24.84–43.16, my 94–99.5. Normalized x 36.53–63.47, y 89.52–94.76.
+  Size 18.32 × 5.5 m. Exactly the width of the centre lane.
+- **App landmark:** none. Not the same as `cutBackZone.opp` (x 36.5–63.5, y 86–94.8), which
+  reaches further out. Rules use the rectangle.
+- **Our end only:** in Pitch Map reels it is drawn in their box (where we score). The mirror at
+  our goal (my 5.5–11) is only drawn if a reel is about defending it.
+- **What a player does there:** the best place to score from: get in here when the ball comes
+  in. / ka: აქედან გოლის გატანა ყველაზე ადვილია: ჩაწოდებისას აქ შეიჭერი.
+- **Colour role:** golden zone colour, gold (#FFC81E): the name is the colour.
+
+### Colour roles (whole series)
+| family | role name | colour (`packages/visuals/src/palette.ts`) |
+| --- | --- | --- |
+| thirds | thirds colour | lavender #B8AEE8 (`INK.muted`), drawn faint |
+| 5 lanes and the half-space | lane colour | white #FFFFFF |
+| Zone 14 | Zone 14 colour | orange #FF9A3C |
+| the pocket | pocket colour | cyan #45D6FF |
+| the gap | gap colour | pink #FF7AC6 |
+| the golden zone | golden zone colour | gold #FFC81E |
+
+Fill at about 20% opacity, edge line at full colour, labels in the zone's colour with the
+background violet (#1B1446) for text, as the app's zone drawings do. Red (#FF4D6D) is not a zone
+colour in the series: it stays for "wrong" and "closed" (a closed pocket, a quiz's wrong answer).
+Zone 14 (orange) and the golden zone (gold) can share a frame (trailer, quiz), so their labels are
+always shown with them.
+
+## Final mission
+The zones are the map for every other concept. A mission may name a zone ("receive in the
+pocket", "run into the gap") and must use the edges above. The pocket and the gap are always
+worked out from the players in the scene.
+
+## Never
+- A zone drawn by eye, or at a size not on this page.
+- The 5 lanes drawn as equal strips (13.6 m each). Their edges are the box and six-yard box side
+  lines.
+- Lane edges stopping at the boxes. They run from goal line to goal line.
+- The thirds drawn from the halfway line or the box line, or unequal. Each is 35 m.
+- The finishing third called "the box", or the build-up third drawn at their goal while our team
+  attacks up.
+- Left and right named from the camera, or from the opponent, instead of our team attacking up.
+- The half-space drawn outside the box side line (that is the wing) or inside the six-yard side
+  line (that is the centre).
+- Zone 14 drawn inside the box, as the D only, as the full centre lane, or snapped to the lane
+  lines.
+- The pocket drawn at a fixed place with no opponents, behind their defensive line, or in front
+  of their midfield line; or shown open when it is under 4 m deep or wide.
+- The gap drawn between the two centre-backs (that is a different space), at a fixed place with
+  no defenders, or called "channel" on screen or in a caption.
+- The golden zone drawn as the whole box, including the six-yard box, past the penalty spot, or
+  wider than the six-yard box.
+- One zone family in another family's colour, or two families in one colour.
+- Any pass, run, shot or goal in a Pitch Map reel. So known errors 1 (a straight pressing run)
+  and 2 (a back pass to a teammate further from goal who scores) cannot appear; a reel that adds
+  a play needs that topic's own approved page.
+
+## Kid mistakes
+Common misunderstandings about where a zone is or what it is for. They become the quiz's wrong
+answers (reel 10, and the app's version).
+- Thinks the pitch has two halves and no thirds, so the "middle" is just the halfway line (`wrong_zone`).
+- Thinks the build-up third is near the goal we attack (`wrong_zone`).
+- Thinks the five lanes are all the same width (`wrong_zone`).
+- Thinks the half-space is the wing (`wrong_zone`).
+- Mixes up left and right with the opponent's left and right (`wrong_zone`).
+- Thinks Zone 14 is inside the box (`wrong_zone`).
+- Thinks the golden zone is the whole box, or the six-yard box (`wrong_zone`).
+- Thinks the pocket is a fixed place on the pitch, not a space between their lines (`wrong_concept`).
+- Stands level with their midfielders and thinks he is in the pocket (`wrong_zone`).
+- Thinks the gap is between the two centre-backs (`wrong_target`).
+- Mixes up the pocket (between their lines) and the gap (inside their back line) (`wrong_concept`).
+
+## Kid words
+| en | ka |
+| --- | --- |
+| The pitch has a map. | მოედანს რუკა აქვს. |
+| Three thirds: build-up, middle, finishing. | სამი მესამედი: აგების, შუა და დასრულების. |
+| Five lanes, from touchline to touchline. | ხუთი ზოლი, ერთი ხაზიდან მეორემდე. |
+| Left wing, left half-space, centre, right half-space, right wing. | მარცხენა ფლანგი, მარცხენა ნახევარსივრცე, ცენტრი, მარჯვენა ნახევარსივრცე, მარჯვენა ფლანგი. |
+| The box lines show you the lanes. | ზოლებს საჯარიმოს ხაზები გაჩვენებს. |
+| The half-space: between the wing and the centre. | ნახევარსივრცე: ფლანგსა და ცენტრს შორის. |
+| Zone 14: the middle, just outside their box. | მე-14 ზონა: ცენტრში, მათ საჯარიმოსთან. |
+| The pocket: behind their midfielders, in front of their defenders. | ჯიბე: მათ ნახევარმცველებს უკან, მცველების წინ. |
+| The pocket moves with them. | ჯიბე მათთან ერთად მოძრაობს. |
+| The gap: between their centre-back and full-back. | ღიობი: ცენტრალურ და განაპირა მცველს შორის. |
+| The golden zone: between the penalty spot and the six-yard box. | ოქროს ზონა: პენალტის წერტილსა და კარის მოედანს შორის. |
+| Know where you are, know your job. | იცოდე, სად დგახარ, და გეცოდინება, რა გააკეთო. |
+
+Numbers for the voice: "მე-14" is read "მეთოთხმეტე".
+
+## Decisions
+1. **Thirds are equal (35 m each).** The simplest version coaches teach, and the app's `thirds.*`
+   already use it; edges tied to the box or halfway would change the meaning of the names.
+2. **Lane edges come from the box and six-yard box side lines (unequal widths).** The widely used
+   five-lane split, findable on any pitch, and the app's reel drawings (`CHANNEL_X`) already use
+   it; the rounded `channels.*` landmarks are within 0.36 m.
+3. **Left and right are always our team's, attacking up.** One fixed view for the whole series, so
+   a child never has to flip the map.
+4. **Zone 14 is the grid cell (mx 22.67–45.33, my 70–87.5), 1 m short of the box line.** The name
+   is the cell's number, so the grid is the definition; it matches the app's `zones.14` exactly.
+5. **The pocket is a rectangle between two neighbouring midfielders and their defensive line,
+   1 m in from each line, at least 4 × 4 m.** The simplest drawable version, like the app's reel
+   pocket drawing (which still opens from 2 m deep; this rule wins); 4 m is about two players'
+   width, enough to receive.
+6. **The gap is the app's `channelBetween` strip (1 m in from each player, 5 m to each side).**
+   It already exists in the engine, so the reel and the app draw the same shape.
+7. **The golden zone excludes the six-yard box.** The taxonomy says "between the penalty spot and
+   the 6-yard box", and the six-yard box is mostly the keeper's.
+8. **Colours (settled by the Playbook reviewer, review 1):** six families, six colours, each
+   keeping its app meaning. Golden zone gold (the name is the colour); pocket cyan (the app's
+   "free, go here" colour); lanes white and thirds lavender (neutral map structure); Zone 14
+   orange; gap pink. Red is never a zone colour: it means "wrong" or "closed".
+9. **Defending the lanes: close the centre, let them have the wing.** A general principle true
+   in any zone and any system, not a team strategy; the wing is furthest from our goal.
+10. **Georgian zone words:** "ზოლი" for lane (simple, not the passing-lane word პასის ხაზი),
+    "ღიობი" for the gap, "აგების / შუა / დასრულების მესამედი" for the thirds. The Language
+    reviewer checks them.
