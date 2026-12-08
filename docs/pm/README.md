@@ -42,7 +42,11 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
   geometry has no wrong/right play to record, so the series is made in HyperFrames from one
   reusable pitch-map scene, with one `playbook/pitch-map.md` page holding every zone's size in
   metres; a new Motion designer role replaces the Tactics designer and the Producer for it.
-  Pilot = the trailer. Plan for the pilot waits for Ricco's OK.
+  Pilot = the trailer; Ricco approved the pilot plan 9 Dec ("Perfect"). **Brand in the hook**
+  (Ricco): the SteadyBall logo (`vendor/steadyball/apps/mobile/assets/brand/mark.svg`) and the
+  line "Think one pass ahead." show during the hook of every Pitch Map reel, so the brand sticks.
+  PM advice given: logo small and in a corner, the hook words stay the biggest thing on screen.
+  Georgian slogan: the founder writes it (product-marketing).
 - **9 Dec: recorded plays, in the Studio.** Ricco: "we will use Studio, because it is almost ready
   for this." The Studio gets a Playbook mode; for each level of a topic Ricco records three plays:
   **scenario** (start position and trigger), **wrong way** (the kid mistake), **right way**. One
