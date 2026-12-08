@@ -25,6 +25,11 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **8 Dec: plan first, then Ricco confirms, then build.** I launched two Engineer runs (about
+  $7.59 at API prices) and a Gemini test call without asking; Ricco: "first always show me the
+  plan/organize process, then I have to confirm if then starting to building." From now on, any new
+  build, agent run or paid call gets a plan with its expected cost first. Cost is a priority: the
+  pilot reel cost about $12.45 in agent tokens.
 - **8 Dec: no-cover accepted.** Words shrink (floors: titles 72%, captions 85%, answers 80%) to
   stay clear of the beat's players; one size per chapter so nothing pulses; balanced caption lines.
   I looked at the ka beat-2 and ru answer frames: clear and readable (ru answers 31 px instead of
