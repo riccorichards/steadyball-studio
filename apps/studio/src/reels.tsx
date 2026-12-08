@@ -185,6 +185,12 @@ function App() {
         >
           ← Studio
         </a>
+        <a
+          href="/team.html"
+          style={{ color: C.muted, textDecoration: "none", fontSize: 13 }}
+        >
+          Team · points and KPIs per role →
+        </a>
         <h1 style={{ margin: "4px 0 0", fontSize: 22 }}>Reels</h1>
         <div style={{ color: C.muted, fontSize: 13 }}>
           A lesson in; its voices, one MP4 per language and the app's files out.

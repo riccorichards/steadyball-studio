@@ -323,6 +323,8 @@ importers:
         specifier: ^19
         version: 19.3.1(react@19.3.1)
 
+  packages/team-stats: {}
+
   vendor/steadyball/packages/content:
     dependencies:
       '@steadyball/geometry':

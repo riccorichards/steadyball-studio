@@ -23,7 +23,8 @@
     "translate": "tsx scripts/translate.ts",
     "create-reel": "node scripts/create.mjs",
     "measure-story": "tsx scripts/measure-story.ts",
-    "check-reel": "tsx scripts/check-reel.ts"
+    "check-reel": "tsx scripts/check-reel.ts",
+    "team-stats": "tsx scripts/team-stats.ts"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

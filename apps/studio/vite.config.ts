@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { reelRunner } from "./reel-runner";
+import { teamApi } from "./team-api";
 import { fileURLToPath } from "node:url";
 import { existsSync, readdirSync } from "node:fs";
 
@@ -17,6 +18,8 @@ export default defineConfig({
   plugins: [
     react(),
     reelRunner(fileURLToPath(new URL("../../", import.meta.url))),
+    // teamApi: the Team page's numbers (docs/pm/specs/team-dashboard.md)
+    teamApi(fileURLToPath(new URL("../../", import.meta.url))),
   ],
   build: {
     chunkSizeWarningLimit: 900,
@@ -24,6 +27,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         reels: fileURLToPath(new URL("./reels.html", import.meta.url)),
+        team: fileURLToPath(new URL("./team.html", import.meta.url)),
       },
     },
   },

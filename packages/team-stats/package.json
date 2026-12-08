@@ -1,0 +1,14 @@
+{
+  "name": "@pss/team-stats",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The reel team's dashboard numbers (docs/pm/specs/team-dashboard.md): runs, tokens and cost from Claude Code's transcripts, outcomes from the review, feedback and decision files, points per role.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "source": "./src/index.ts", "types": "./src/index.ts", "import": "./src/index.ts" }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

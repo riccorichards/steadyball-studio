@@ -1,0 +1,8 @@
+{
+  "about": "The team dashboard's points (docs/pm/specs/team-dashboard.md), per role per reel. Each role starts at 'start'; the result is kept between 0 and 'max'. Makers lose points for rejections of their work, escapes (Ricco's feedback points they own) and known errors repeated; reviewers gain for catches (up to catchCap) and lose for rejections Ricco overruled and for feedback in their area they passed. Everyone loses 'over' points when the role's tokens for the reel are above overRatio x its median over reels, and gains 'under' points below underRatio x.",
+  "start": 100,
+  "max": 100,
+  "maker": { "rejection": -10, "escape": -20, "knownErrorRepeat": -30 },
+  "reviewer": { "catch": 5, "catchCap": 100, "overruled": -15, "missed": -20 },
+  "tokens": { "overRatio": 1.5, "over": -5, "underRatio": 0.75, "under": 5 }
+}
