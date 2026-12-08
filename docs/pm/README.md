@@ -8,20 +8,31 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 - **8 Dec 2026.** `cover-shadow-d1` is finished: Ricco approved it and posted it. The pilot is done.
 - **Next reel:** waiting for the marketing team to choose the topic (Ricco: "I will complete it in
   a few hours"). Don't start one before he gives it.
-- **Engineer, in progress:** `specs/platform-targets.md` (priority 1), then
-  `specs/team-dashboard.md` (priority 2).
+- **Engineer:** platform targets (`06cd725`) and the team dashboard (`7fb8515`) are built and
+  accepted by the PM. In progress: `specs/no-cover.md` (text covering the beat's players), needed
+  before the next reel because `check-reel` now stops the Producer on it.
 
 ## Backlog
 | # | Item | Owner | State |
 | --- | --- | --- | --- |
-| 1 | Checker platform targets (`--target social/tiktok/reels/shorts/app`) | Engineer | spec ready |
-| 2 | Team dashboard: points and KPIs per role | Engineer | spec ready |
+| 1 | Checker platform targets: `pnpm check-reel <lesson> --target social/tiktok/reels/shorts/app` | Engineer | done, accepted |
+| 2 | Team dashboard: `pnpm team-stats`, Studio `/team.html` | Engineer | done, accepted |
+| 7 | No text over the beat's players (`specs/no-cover.md`) | Engineer | in progress |
 | 3 | Recorded plays: Ricco plays the move, the playbook's play comes from it | Engineer (+ Playbook writer) | decide the input (below) |
-| 4 | Engine notes from Critic round 1: lone last word on caption lines; answer boxes hiding the 10; ka subtitle over a badge | Engineer | covered by #1's overlap rule, then fix |
+| 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Ricco / marketing | waiting |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **8 Dec: Engineer's work accepted.** I re-ran both tools: `check-reel` exits 1 on the 4 known
+  overlaps; the team table works; Opus 5.5 prices checked against the docs ($4 in, $20 out, $0.20
+  cache read). The check lives in `packages/reels` (the layer rules forbid the checker importing the
+  planner), and the profiles are in `docs/pm/data/platforms.json` (sources, no official TikTok
+  pixels). Points and prices are in `docs/pm/data/`. Known flaw: the Critic's "engine" problem
+  counts as an Engineer rejection, from before the role existed.
+- **8 Dec: `check-reel` gates the Producer.** words-safe goes to Scriptwriter/Localizer, key-safe to
+  the Tactics designer, covered/end-safe to the Engineer. Reviews write "known error N", and
+  feedback files write `Owner: <role>` and `done`, so the dashboard counts them.
 - **8 Dec: the PM doesn't code.** Ricco: "you are product manager, that means first you have to do
   your job ONLY, you are not coder … create another role for it. I need you in this role to manage
   such an important project." So the **Engineer** role owns the engine, checker, scripts and the
