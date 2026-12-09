@@ -99,10 +99,31 @@ Like `check-reel`, every failure names the beat, the time and the element, and t
 - **Playbook mode** (backlog #3, its own spec). Record a scenario, the wrong way and the right way, and save them as plays in the library. Later the preview can also set a beat's camera by dragging it, then save it to the JSON. That is not part of the first stages.
 
 ## Stages (each one is checked by the PM before the next starts)
-1. **Move the scene in.** `packages/cinema` (the scene in TypeScript), the shot-list schema and the check. Plays and ball events go in as data.
-   *Done when:* the **trailer** is rebuilt from a `cinematic.json`, and its frames at every beat match the approved MP4 side by side. Any visible difference is a fail.
-2. **Rewind, wrong/right, rule frame, keepers.**
-   *Done when:* **reel 2** is rebuilt from JSON and matches the same way. Then the two reels' hand code (`compositions/<id>/stage.html`, `titles.html` and `captions.html`) is deleted.
+The approved reels are the test, not new videos: they are posted and are not posted again.
+Ricco's call (9 Dec): rebuild only **the key moments**, not the whole reels. Together they
+use every block in the library table above.
+
+1. **Move the scene in.** `packages/cinema` (the scene in TypeScript), the shot-list schema and the
+   check. Plays and ball events go in as data. Then rebuild these **trailer moments** from one
+   `cinematic.json` (`reels/pitch-map-01-trailer/cinematic.json`):
+   - the hook, 0–3.4 s: brand block, the mystery zone already glowing;
+   - the thirds, 3.45–8.55 s: the sweep up, the three colours lit in turn;
+   - the half-space, 12.7–16.95 s: push-in, a diagonal pass into the box, slow motion;
+   - the stop, 29.6–34.8 s: Zone 14 in orange with the big "?";
+   - the end card.
+
+   *Done when:* the rendered moments match the approved MP4 side by side, at the start, middle and end
+   of each moment, in ka, en and ru. Any visible difference is a fail. If the scene moved in unchanged,
+   only the beat times may shift.
+2. **Rewind, wrong/right, rule frame, keepers.** Rebuild these **reel 2 moments**
+   (`reels/pitch-map-02-thirds/cinematic.json`):
+   - the build-up, 9.2–18.95 s: (a) the wrong way in slow motion with the red ring, the rewind, then (b) the right way;
+   - the finishing, 26.0–32.95 s: their goalkeeper dives too late;
+   - the rule, 33.0–41.6 s: all three thirds lit, one word on each, a top-down hold.
+
+   *Done when:* they match the approved MP4 in the same way. The old per-reel code
+   (`compositions/<id>/`) stays in git history. Once the PM accepts this stage, it is deleted from
+   the working tree, and from then on reels are made only from JSON.
 3. **Studio pages.** The Reels page covers both kinds, with the cinematic preview and the Library page.
    *Done when:* Ricco can open reel 2 in the Studio, scrub it and press Create MP4.
 4. **Playbook mode** (#3). Recordings are saved as plays.

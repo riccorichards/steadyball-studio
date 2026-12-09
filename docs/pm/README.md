@@ -30,7 +30,7 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 10 | `split` format: render a question-only cut and an answer cut | Engineer | spec + Ricco's OK when the first split reel is due |
 | 11 | App pocket drawing follows `playbook/pitch-map.md`: cyan (not gold), closed below 4 x 4 m (now opens from 2 m deep) | Engineer | from pitch-map review; spec waits for Ricco's OK |
 | 12 | Post copy needs much more creativity (Ricco 9 Dec: "I don't like it" on the trailer's post); a new creative role for post copy, later | PM (design the role) | later, Ricco's call |
-| 13 | The Studio as one library: cinematic shot lists (`cinematic.json`) beside lessons, plays as data, `check-cinematic`, Studio preview and Library page (`specs/studio-library.md`, stages 1-5) | Engineer | plan written 9 Dec; waits for Ricco's OK |
+| 13 | The Studio as one library: cinematic shot lists (`cinematic.json`) beside lessons, plays as data, `check-cinematic`, Studio preview and Library page (`specs/studio-library.md`, stages 1-5) | Engineer | Ricco OK 9 Dec (key-moment rebuild); stage 1 in progress |
 | 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
