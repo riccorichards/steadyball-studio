@@ -5,7 +5,7 @@
 //   node render-all.mjs pitch-map-01-trailer en ru        one reel, some languages
 // Output: renders/<id>-<lang>.mp4 (1080 x 1920).
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { REELS } from "./build-copy.mjs";
 
 const CLI = "C:/Users/user/.claude/plugins/cache/hyperframes/hyperframes/0.10.15/skills/hyperframes/scripts/plugin-cli.mjs";
@@ -22,10 +22,13 @@ for (const id of reels) {
     // the CLI renders index.html: point it at this reel and language
     run(["use-reel.mjs", id, lang]);
     const vars = { lang };
-    for (const line of ["hook", "question"]) {
-      const f = `assets/voice/${id}/${line}.${lang}.m4a`;
-      if (existsSync(new URL(`./${f}`, import.meta.url))) vars[`voice-${line}`] = f;
-    }
+    // every voice line of this language: assets/voice/<id>/<line>.<lang>.m4a -> variable voice-<line>
+    const vdir = new URL(`./assets/voice/${id}/`, import.meta.url);
+    if (existsSync(vdir))
+      for (const f of readdirSync(vdir)) {
+        const m = f.match(/^(.+)\.(ka|en|ru)\.m4a$/);
+        if (m && m[2] === lang) vars[`voice-${m[1]}`] = `assets/voice/${id}/${f}`;
+      }
     run([CLI, "render", "--quality", "delivery", "--variables", JSON.stringify(vars), "-o", `renders/${id}-${lang}.mp4`]);
   }
   run(["use-reel.mjs", id, "ka"]);

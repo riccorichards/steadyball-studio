@@ -14,18 +14,21 @@
     #root.ka .box { font-family: "Noto Sans Georgian", sans-serif; font-size: 38px; line-height: 1.32; }
   </style>
   <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
-    <!-- c2 waits for the secret zones: during the thirds and lanes the title already says the same and
-         the whole pitch needs the screen. Each caption id is a key in reels/pitch-map-01-trailer/copy.json; *stars* mark the highlighted word. -->
-    <div id="c1" class="clip cap" data-start="0.35" data-duration="1.75"><div class="box"></div></div>
-    <div id="c2" class="clip cap" data-start="6.55" data-duration="3.4"><div class="box"></div></div>
-    <div id="c3" class="clip cap" data-start="11.0" data-duration="4.9"><div class="box"></div></div>
+    <!-- Each caption's data-key is a beat in reels/pitch-map-01-trailer/copy.json (its "screen" line);
+         *stars* mark the highlighted word. The hook, the stop and the end card carry their words on cards. -->
+    <div id="c-thirds" class="clip cap" data-key="thirds" data-start="4.3" data-duration="3.05"><div class="box"></div></div>
+    <div id="c-lanes" class="clip cap" data-key="lanes" data-start="9.2" data-duration="3.3"><div class="box"></div></div>
+    <div id="c-halfspace" class="clip cap" data-key="halfspace" data-start="13.3" data-duration="3.55"><div class="box"></div></div>
+    <div id="c-pocket" class="clip cap" data-key="pocket" data-start="17.6" data-duration="3.65"><div class="box"></div></div>
+    <div id="c-gap" class="clip cap" data-key="gap" data-start="22.0" data-duration="3.75"><div class="box"></div></div>
+    <div id="c-golden" class="clip cap" data-key="golden" data-start="26.5" data-duration="2.95"><div class="box"></div></div>
   </div>
   <script>
     (function () {
       const SB = window.SB, copy = SB.copy();
       document.getElementById("root").classList.add(SB.lang());
       const caps = [...document.querySelectorAll("#root .cap")];
-      caps.forEach((cap) => (cap.querySelector(".box").innerHTML = SB.accent(copy[cap.id])));
+      caps.forEach((cap) => (cap.querySelector(".box").innerHTML = SB.accent(copy[cap.dataset.key].screen)));
       const tl = gsap.timeline({ paused: true });
       caps.forEach((cap) => {
         const box = cap.querySelector(".box");

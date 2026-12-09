@@ -7,29 +7,34 @@
 window.PM_PAGE = {
   pitch: { w: 68, l: 105 },
 
-  // "Colour roles (whole series)". Red (#FF4D6D) is never a zone colour.
+  // "Colour roles (whole series)", Ricco's override of 9 Dec 2026: every zone its own strong colour.
+  // Close pairs never share a frame: middle third (lavender) / half-space (violet), finishing third
+  // (yellow) / golden zone (gold). Red (#FF4D6D) is never a zone colour.
   colour: {
-    thirds: "#B8AEE8", // lavender, drawn faint
-    lanes: "#FFFFFF", // the 5 lanes and the half-space
+    buildup: "#2F6BFF", // blue
+    middle: "#B8AEE8", // lavender
+    finishing: "#FDE047", // yellow
+    lanes: "#FFFFFF", // the 5 lanes (wings, centre)
+    half: "#A855F7", // half-space, violet
     zone14: "#FF9A3C", // orange
     pocket: "#45D6FF", // cyan
     gap: "#FF7AC6", // pink
     golden: "#FFC81E", // gold
   },
   labelInk: "#1B1446", // text on a label plate (the zone's colour)
-  fill: 0.2, // "Fill at about 20% opacity, edge line at full colour"
+  fill: 0.35, // "fill at about 35% opacity, edge line 100%"
 
-  // Zone 1: the 3 thirds, 35 m each (build-up at the bottom: our goal).
-  // Faint, stronger towards their goal (build-up faintest, finishing strongest).
+  // Zone 1: the 3 thirds, 35 m each (build-up at the bottom: our goal). One strong colour each,
+  // all filled at the same strength.
   thirds: [
-    { id: "third-buildup", rect: [0, 68, 0, 35], strength: 0.45 },
-    { id: "third-middle", rect: [0, 68, 35, 70], strength: 0.7 },
-    { id: "third-finishing", rect: [0, 68, 70, 105], strength: 1 },
+    { id: "third-buildup", rect: [0, 68, 0, 35], colour: "buildup" },
+    { id: "third-middle", rect: [0, 68, 35, 70], colour: "middle" },
+    { id: "third-finishing", rect: [0, 68, 70, 105], colour: "finishing" },
   ],
   thirdLines: [35, 70],
 
   // Zone 2: the 5 lanes, edges = box and six-yard box side lines, goal line to goal line.
-  // "every second lane faintly filled" = lanes 2 and 4.
+  // "every second lane filled" = lanes 2 and 4; when the half-spaces are named they take violet.
   laneEdges: [13.84, 24.84, 43.16, 54.16],
   lanes: [
     { id: "lane-left-wing", rect: [0, 13.84, 0, 105], second: false },
@@ -39,7 +44,7 @@ window.PM_PAGE = {
     { id: "lane-right-wing", rect: [54.16, 68, 0, 105], second: false },
   ],
 
-  // Zone 3: the half-space = lanes 2 and 4 (lane colour). Reels show it in their half.
+  // Zone 3: the half-space = lanes 2 and 4, violet. Reels show it in their half.
   halfSpaces: [
     { id: "half-left", rect: [13.84, 24.84, 0, 105] },
     { id: "half-right", rect: [43.16, 54.16, 0, 105] },
@@ -58,6 +63,18 @@ window.PM_PAGE = {
     theirCBLeft: [27.2, 77.7], // their centre-back on our left
     theirCBRight: [40.8, 77.7],
     theirFBLeft: [14.96, 77.7], // their right-back, on our left side
+  },
+
+  // The one short movement per zone (Ricco's override, 9 Dec 2026). Page metres; "ours" attack up.
+  movements: {
+    // Zone 3: diagonal pass from the half-space into the box; the 9 sets off as the 8 strikes.
+    half: { passer8: [19, 80], ballTo: [40, 93], runner9From: [37, 84], passSeconds: 1.6 },
+    // Zone 5: our 6 passes to our 10, who receives half-turned and touches forwards, ending facing goal.
+    pocket: { our6: [30, 50], our10: [34, 69.3], touchTo: [35, 71], facingStart: -80, facingEnd: 0, passSeconds: 1.4 },
+    // Zone 6: our 8 runs through the gap (no ball), sprinting about 7 m/s; CB and FB stay put.
+    gap: { from: [24, 70], to: [20, 85], crosses: [21.95, 77.7], seconds: 2.2 },
+    // Zone 7: cut-back from our 7 to our 9, one-touch side-foot finish low, 1 m inside the left post.
+    golden: { our7: [48, 102], meet: [32, 95.5], our9From: [35, 90], shotTo: [31.3, 105], passSeconds: 1.2, shotSeconds: 0.45 },
   },
 };
 

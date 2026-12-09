@@ -18,7 +18,7 @@
   const PAGE = window.PM_PAGE;
   const COL = {
     sky: "#1B1446", deep: "#120C33", apron: "#468F30", stripeA: "#4A9B33", stripeB: "#58AC3D",
-    away: "#BE123C", awayEdge: "#FDA4AF", dark: "#0F172A", head: "#F2C9A0",
+    away: "#BE123C", awayEdge: "#FDA4AF", home: "#0284C7", homeEdge: "#7DD3FC", dark: "#0F172A", head: "#F2C9A0",
   };
 
   // ---------- small maths ----------
@@ -215,7 +215,8 @@
     }
 
     /** A line drawn on along the grass, from a to b (page metres). */
-    function makeLine(a, b, o = {}) {
+    function makeLine(a0, b0, o = {}) {
+      const A = typeof a0 === "function" ? a0 : () => a0, B = typeof b0 === "function" ? b0 : () => b0;
       const e = el("path", { fill: "none", stroke: o.color || "#FFFFFF", "stroke-width": o.width || 4, "stroke-linecap": "round", "stroke-dasharray": o.dash || "none" }, L.lines);
       const it = { kind: "line", p: Track(0), op: Track(0) };
       it.draw = (t, d = 0.7, ease = "power3.inOut") => (it.op.to(t, o.peak || 1, 0.05), it.p.to(t, 1, d, ease), it);
@@ -224,7 +225,7 @@
       it.render = () => {
         const op = it.op(T), p = it.p(T);
         if (op <= 0.001 || p <= 0.001) return e.setAttribute("d", "");
-        const bb = lerp(a, b, p);
+        const a = A(T), b = B(T), bb = lerp(a, b, p);
         e.setAttribute("d", segD(V([a[0], a[1], 0.02]), V([bb[0], bb[1], 0.02])));
         e.setAttribute("opacity", op.toFixed(3));
       };
@@ -238,7 +239,7 @@
       const inner = el("g", {}, g);
       const size = o.size || 40;
       const plate = el("path", { fill: colour, stroke: COL.sky, "stroke-width": 3, "stroke-linejoin": "round" }, inner);
-      const tx = el("text", { x: 0, y: size * 0.36, "text-anchor": "middle", "font-size": size, "font-weight": 800, "font-style": STYLE, "font-family": FONT, "letter-spacing": KA ? "0" : "1", fill: PAGE.labelInk }, inner);
+      const tx = el("text", { x: 0, y: size * 0.36, "text-anchor": "middle", "font-size": size, "font-weight": 800, "font-style": STYLE, "font-family": FONT, "letter-spacing": KA ? "0" : "1", fill: o.ink || PAGE.labelInk }, inner);
       tx.textContent = o.raw ? text : caps(text);
       const w = Math.max(size * 1.25, tx.getComputedTextLength() + size * 0.9), h = size * 1.45, sk = 7;
       plate.setAttribute("d", `M${-w / 2 + sk} ${-h / 2}L${w / 2 + sk} ${-h / 2}L${w / 2 - sk} ${h / 2}L${-w / 2 - sk} ${h / 2}Z`);
@@ -263,13 +264,17 @@
     function makeZone(id, shape, colour, o = {}) {
       const fill = el("path", { fill: colour }, L.fills);
       const glow = el("path", { fill: "none", stroke: colour, "stroke-width": 16, "stroke-linejoin": "round" }, L.glows);
-      const edge = el("path", { fill: "none", stroke: colour, "stroke-width": o.edgeWidth || 4, "stroke-linejoin": "round", pathLength: 100 }, L.edges);
+      const edge = el("path", { fill: "none", stroke: colour, "stroke-width": o.edgeWidth || 6, "stroke-linejoin": "round", pathLength: 100 }, L.edges);
       const it = { kind: "zone", id, colour, shape, fill: Track(0), edge: Track(0), draw: Track(1), grow: Track(1), glow: Track(0), strength: o.strength || 1 };
       /** light: fill to the page's 20% and the edge on (the zone grows in from our end if grow) */
       it.light = (t, d = 0.35, o2 = {}) => {
         if (o2.grow) { it.grow.to(t - 0.001, 0, 0.001); it.grow.to(t, 1, o2.grow, "power2.inOut"); }
         if (o2.drawEdge) { it.draw.to(t - 0.001, 0, 0.001); it.draw.to(t, 1, o2.drawEdge, "power2.inOut"); }
         it.fill.to(t, o2.fill != null ? o2.fill : 1, d); it.edge.to(t, o2.edge != null ? o2.edge : 1, d * 0.6);
+        // a soft halo in the zone's colour along the edge: at 35% fill a colour turns grey-ish on
+        // grass, the halo and the full-colour edge keep each zone's colour unmistakable
+        const halo = o2.halo != null ? o2.halo : o2.edge === 0 ? 0 : 0.6;
+        if (halo > 0) it.glow.to(t, halo, d + 0.2);
         return it;
       };
       it.dim = (t, level = 0.3, d = 0.35) => (it.fill.to(t, level, d), it.edge.to(t, level, d), it.glow.to(t, 0, d), it);
@@ -309,8 +314,10 @@
     }
 
     /** A player standing still (only where a zone needs them: the pocket, the gap). */
-    function makePlayer(at, o = {}) {
-      const shirt = o.shirt || COL.away, edgeC = o.edge || COL.awayEdge;
+    function makePlayer(at0, o = {}) {
+      const kit = o.kit === "home" ? [COL.home, COL.homeEdge] : [COL.away, COL.awayEdge];
+      const shirt = o.shirt || kit[0], edgeC = o.edge || kit[1];
+      const posF = typeof at0 === "function" ? at0 : () => at0;
       const g = el("g", { opacity: 0 }, L.actors);
       const body = el("g", {}, g);
       el("rect", { x: -11, y: -46, width: 9, height: 46, rx: 4, fill: shirt }, body);
@@ -323,14 +330,15 @@
       el("path", { d: "M-17 -58L-17 -84Q-17 -92 -9 -92L9 -92Q17 -92 17 -84L17 -58Z", fill: shirt, stroke: edgeC, "stroke-width": 2.5 }, body);
       el("circle", { cx: 0, cy: -104, r: 11, fill: COL.head }, body);
       const shadow = el("path", { fill: "rgba(2,6,23,0.32)" }, L.ground);
-      const it = { kind: "player", g, at: V(at), op: Track(0) };
+      const it = { kind: "player", g, op: Track(0) };
       it.show = (t, d = 0.3) => (it.op.to(t, 1, d), it);
       it.hide = (t, d = 0.3) => (it.op.to(t, 0, d, "power2.in"), it);
       it.render = () => {
         const op = it.op(T);
         if (op <= 0.001) { g.setAttribute("opacity", 0); shadow.setAttribute("d", ""); return; }
+        it.at = V(posF(T));
         const cf = toCam(it.at);
-        if (cf[2] < NEAR) return g.setAttribute("opacity", 0);
+        if (cf[2] < NEAR + 0.5) { it.z = 0; return g.setAttribute("opacity", 0); }
         const foot = scr(cf), top = projV([it.at[0], it.at[1], PH]);
         const s = (foot[1] - top[1]) / 118;
         g.setAttribute("transform", `translate(${fx(foot[0])} ${fx(foot[1])}) scale(${s.toFixed(3)})`);
@@ -342,12 +350,61 @@
       return add(it);
     }
 
+    /** The ball: pos(t) -> [mx, my], h(t) -> height in metres (0 on the grass). */
+    function makeBall(posF, hF = () => 0) {
+      const shadow = el("path", { fill: "rgba(2,6,23,0.35)" }, L.ground);
+      const g = el("g", { opacity: 0 }, L.actors);
+      const c = el("circle", { r: 1, fill: "#FFFFFF", stroke: COL.dark, "stroke-width": 2 }, g);
+      const pnt = el("circle", { r: 1, fill: COL.dark }, g);
+      const it = { kind: "player", g, op: Track(0) };
+      it.show = (t, d = 0.15) => (it.op.to(t, 1, d), it);
+      it.hide = (t, d = 0.2) => (it.op.to(t, 0, d, "power2.in"), it);
+      it.render = () => {
+        const op = it.op(T);
+        if (op <= 0.001) { g.setAttribute("opacity", 0); shadow.setAttribute("d", ""); it.z = 0; return; }
+        const p = posF(T), h = hF(T), bc = toCam(V([p[0], p[1], 0.3 + h])); // drawn 3x real size so it reads on a phone
+        if (bc[2] < NEAR + 0.3) { g.setAttribute("opacity", 0); it.z = 0; return; }
+        const bs = scr(bc), br = Math.max(4, (F * 0.3) / bc[2]);
+        c.setAttribute("cx", fx(bs[0])); c.setAttribute("cy", fx(bs[1])); c.setAttribute("r", br.toFixed(2));
+        pnt.setAttribute("cx", fx(bs[0] + br * 0.15)); pnt.setAttribute("cy", fx(bs[1] - br * 0.1)); pnt.setAttribute("r", (br * 0.38).toFixed(2));
+        g.setAttribute("opacity", op.toFixed(3));
+        shadow.setAttribute("d", polyD(circleV(V(p), 0.3, 12))); shadow.setAttribute("opacity", op.toFixed(3));
+        it.z = bc[2] - 0.6;
+      };
+      return add(it);
+    }
+
+    /** A curved arrow on the grass around a point (a turn): radius r m, from angle a0 to a1 (degrees,
+     *  0 = towards their goal, positive = to our right), drawn on by p(t). */
+    function makeArc(centreF, r, a0, a1, o = {}) {
+      const main = el("path", { fill: "none", stroke: o.color || "#FFFFFF", "stroke-width": o.width || 6, "stroke-linecap": "round" }, L.lines);
+      const head = el("path", { fill: o.color || "#FFFFFF" }, L.lines);
+      const it = { kind: "arc", p: Track(0), op: Track(0) };
+      it.draw = (t, d = 0.5) => (it.op.to(t, 1, 0.05), it.p.to(t, 1, d, "power2.inOut"), it);
+      it.hide = (t, d = 0.3) => (it.op.to(t, 0, d, "power2.in"), it);
+      it.render = () => {
+        const op = it.op(T), p = it.p(T);
+        if (op <= 0.001 || p <= 0.01) { main.setAttribute("d", ""); head.setAttribute("d", ""); return; }
+        const c = centreF(T), n = Math.max(2, Math.round(28 * p));
+        const pts = Array.from({ length: n + 1 }, (_, i) => {
+          const a = (a0 + (a1 - a0) * p * (i / n)) * D2R;
+          return V([c[0] + r * Math.sin(a), c[1] + r * Math.cos(a), 0.05]);
+        });
+        main.setAttribute("d", polyLineD(pts)); main.setAttribute("opacity", op.toFixed(3));
+        const q1 = projV(pts[pts.length - 2]), q2 = projV(pts[pts.length - 1]);
+        const dx = q2[0] - q1[0], dy = q2[1] - q1[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, s = o.head || 22;
+        head.setAttribute("d", `M${fx(q2[0] + ux * s * 0.6)} ${fx(q2[1] + uy * s * 0.6)}L${fx(q2[0] - ux * s * 0.6 + uy * s * 0.6)} ${fx(q2[1] - uy * s * 0.6 - ux * s * 0.6)}L${fx(q2[0] - ux * s * 0.6 - uy * s * 0.6)} ${fx(q2[1] - uy * s * 0.6 + ux * s * 0.6)}Z`);
+        head.setAttribute("opacity", op.toFixed(3));
+      };
+      return add(it);
+    }
+
     // ---------- every zone of the page, ready to light ----------
     const zones = {};
-    PAGE.thirds.forEach((z) => (zones[z.id] = makeZone(z.id, (g) => rectPage(z.rect, g), PAGE.colour.thirds, { strength: z.strength, edgeWidth: 3 })));
+    PAGE.thirds.forEach((z) => (zones[z.id] = makeZone(z.id, (g) => rectPage(z.rect, g), PAGE.colour[z.colour], { edgeWidth: 6 })));
     PAGE.lanes.forEach((z) => (zones[z.id] = makeZone(z.id, (g) => rectPage(z.rect, g), PAGE.colour.lanes, { edgeWidth: 3 })));
-    PAGE.halfSpaces.forEach((z) => (zones[z.id] = makeZone(z.id, (g) => rectPage(z.rect, g), PAGE.colour.lanes)));
-    zones.zone14 = makeZone("zone14", (g) => rectPage(PAGE.zone14.rect, g), PAGE.colour.zone14, { edgeWidth: 5 });
+    PAGE.halfSpaces.forEach((z) => (zones[z.id] = makeZone(z.id, (g) => rectPage(z.rect, g), PAGE.colour.half)));
+    zones.zone14 = makeZone("zone14", (g) => rectPage(PAGE.zone14.rect, g), PAGE.colour.zone14, { edgeWidth: 7 });
     zones.golden = makeZone("golden", (g) => rectPage(PAGE.golden.rect, g), PAGE.colour.golden);
     const X = PAGE.examples;
     const pk = PAGE.pocket(X.their6, X.their8, X.theirCBLeft, X.theirCBRight);
@@ -368,6 +425,10 @@
       /** a free label plate: map.tag(text, colour, [mx, my], {size, raw, scale}).show(t).hide(t) */
       tag: (text, colour, at, o) => makeTag(text, colour, at, o),
       line: (a, b, o) => makeLine(a, b, o),
+      /** the ball: map.ball(t => [mx, my], t => height).show(t) */
+      ball: (pos, h) => makeBall(pos, h),
+      /** a turn arrow on the grass around a (moving) point */
+      arc: (centre, r, a0, a1, o) => makeArc(typeof centre === "function" ? centre : () => centre, r, a0, a1, o),
       /** keys: [t, [mx, my], yaw, elev, dist, hold?] */
       camera(keys) { const s = spline(keys.map((k) => [k[0], [k[1][0], k[1][1], k[2], k[3], k[4]], !!k[5]])); camF = s; return api; },
       /** a camera key that frames a page rectangle: centre, and a distance that fits its width */
@@ -381,11 +442,31 @@
         setCam(camF(t));
         drawPitch();
         items.forEach((it) => it.render());
-        items.filter((it) => it.kind === "player" && it.z).sort((a, b) => b.z - a.z).forEach((p) => L.actors.appendChild(p.g));
+        items.filter((it) => it.kind === "player" && it.z > 0).sort((a, b) => b.z - a.z).forEach((p) => L.actors.appendChild(p.g));
       },
     };
     return api;
   }
 
-  window.PitchMap = { create };
+  /** Slow motion: reel time -> action time through [reelT, actionT] points (piecewise linear;
+   *  a slope under 1 is slow motion). Holds before the first and after the last point. */
+  function warp(points) {
+    return (t) => {
+      if (t <= points[0][0]) return points[0][1];
+      for (let i = 1; i < points.length; i++) {
+        if (t <= points[i][0]) {
+          const a = points[i - 1], b = points[i];
+          return a[1] + ((t - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
+        }
+      }
+      return points[points.length - 1][1];
+    };
+  }
+  /** a point moving from a to b over action time [t0, t1] with an ease */
+  function move(a, b, t0, t1, ease = "linear") {
+    const e = E(ease);
+    return (m) => lerp(a, b, e(clamp((m - t0) / (t1 - t0), 0, 1)));
+  }
+
+  window.PitchMap = { create, warp, move };
 })();

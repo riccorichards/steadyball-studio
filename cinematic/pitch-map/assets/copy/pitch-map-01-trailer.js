@@ -1,34 +1,57 @@
 // Generated from reels/pitch-map-01-trailer/copy.json by build-copy.mjs. Edit copy.json, not this file.
 window.SB_COPY = {
   "en": {
-    "t1": {
+    "hook": {
       "label": "Pitch Map",
       "l1": "Every pitch",
       "l2": "hides a map.",
-      "sub": ""
+      "sub": "",
+      "voice": "Every pitch hides a map. Nobody shows you."
     },
-    "t2": {
-      "label": "The map",
-      "l1": "3 thirds.",
-      "l2": "5 lanes.",
-      "sub": "And 5 secret zones"
+    "thirds": {
+      "label": "3 thirds",
+      "voice": "3 thirds. Cross a line and your job changes.",
+      "screen": "New third, new *job*"
     },
-    "t3": {
-      "label": "Your call",
-      "l1": "What's this",
-      "l2": "zone called?",
-      "sub": "The middle, just outside their box"
+    "lanes": {
+      "label": "5 lanes",
+      "voice": "5 lanes. The box lines show you where they run.",
+      "screen": "Follow the *box* lines"
     },
-    "t4": {
+    "halfspace": {
+      "label": "Half-space",
+      "voice": "The half-space. Get the ball here and every door opens.",
+      "screen": "Pass, dribble or *shoot*"
+    },
+    "pocket": {
+      "label": "The pocket",
+      "voice": "The pocket. Nobody marks you here, and it moves with them.",
+      "screen": "It *moves* with them"
+    },
+    "gap": {
+      "label": "The gap",
+      "voice": "The gap. Run in. Neither defender knows who takes you.",
+      "screen": "Centre-back or *full-back*?"
+    },
+    "golden": {
+      "label": "Golden zone",
+      "voice": "The golden zone. It's the easiest place to score.",
+      "screen": "Penalty spot to *six-yard* box"
+    },
+    "zone14": {
+      "label": "?",
+      "l1": "And this one?",
+      "l2": "What's it called?",
+      "sub": "Write it in the comments 👇",
+      "voice": "And this one? What's it called? Write it in the comments."
+    },
+    "outro": {
       "label": "Part 1 of 10",
       "l1": "The answer",
       "l2": "is in part 6.",
-      "sub": "Follow for the whole map"
+      "sub": "Follow for the whole map",
+      "voice": "The answer's in part 6. Follow for the whole map."
     },
-    "c1": "Every pitch hides a *map.*",
-    "c2": "3 thirds and 5 lanes. Then 5 *secret* zones.",
-    "c3": "Write your *guess* in the comments 👇",
-    "c4": "The answer is in *part 6.*",
     "ground": {
       "thirds": [
         "Build-up",
@@ -36,23 +59,19 @@ window.SB_COPY = {
         "Finishing"
       ],
       "lanes": [
-        "Left wing",
-        "?",
+        "Wing",
+        "Half-space",
         "Centre",
-        "?",
-        "Right wing"
+        "Half-space",
+        "Wing"
       ],
-      "mystery": {
-        "half": "?",
-        "pocket": "?",
-        "gap": "?",
-        "golden": "?",
+      "zones": {
+        "half": "Half-space",
+        "pocket": "Pocket",
+        "gap": "Gap",
+        "golden": "Golden zone",
         "zone14": "?"
       }
-    },
-    "voice": {
-      "hook": "Every pitch hides a map. Nobody shows you.",
-      "question": "What's this zone called? Write it in the comments."
     },
     "end": {
       "slogan": "Think one pass ahead.",
@@ -60,34 +79,57 @@ window.SB_COPY = {
     }
   },
   "ka": {
-    "t1": {
+    "hook": {
       "label": "მოედნის რუკა",
       "l1": "ყველა მოედანი",
       "l2": "რუკას მალავს.",
-      "sub": ""
+      "sub": "",
+      "voice": "ყველა მოედანი რუკას მალავს. ამას არავინ გაჩვენებს."
     },
-    "t2": {
-      "label": "რუკა",
-      "l1": "3 მესამედი.",
-      "l2": "5 ზოლი.",
-      "sub": "და 5 საიდუმლო ზონა"
+    "thirds": {
+      "label": "3 მესამედი",
+      "voice": "სამი მესამედი. ხაზს გადახვალ და ამოცანა იცვლება.",
+      "screen": "ახალი მესამედი, ახალი *ამოცანა*"
     },
-    "t3": {
-      "label": "შენი პასუხი",
-      "l1": "რა ჰქვია",
-      "l2": "ამ ზონას?",
-      "sub": "ცენტრში, მათ საჯარიმოსთან"
+    "lanes": {
+      "label": "5 ზოლი",
+      "voice": "ხუთი ზოლი. საჯარიმოს ხაზები გაჩვენებს, სად გადის.",
+      "screen": "მიჰყევი *საჯარიმოს* ხაზებს"
     },
-    "t4": {
+    "halfspace": {
+      "label": "ნახევარსივრცე",
+      "voice": "ნახევარსივრცე. ბურთი აქ მიიღე და ყველა გზა ღიაა.",
+      "screen": "მიაწოდე, მოატყუე ან *დაარტყი*"
+    },
+    "pocket": {
+      "label": "ჯიბე",
+      "voice": "ჯიბე. აქ არავინ გიმეურვებს და ის მათთან ერთად მოძრაობს.",
+      "screen": "მათთან ერთად *მოძრაობს*"
+    },
+    "gap": {
+      "label": "ღიობი",
+      "voice": "ღიობი. შეიჭერი. მცველებმა არ იციან, ვინ დაგიჭიროს.",
+      "screen": "ცენტრალური თუ *განაპირა* მცველი?"
+    },
+    "golden": {
+      "label": "ოქროს ზონა",
+      "voice": "ოქროს ზონა. აქედან გოლის გატანა ყველაზე ადვილია.",
+      "screen": "პენალტის წერტილიდან *კარის მოედნამდე*"
+    },
+    "zone14": {
+      "label": "?",
+      "l1": "ეს კი?",
+      "l2": "რა ჰქვია?",
+      "sub": "დაწერე კომენტარებში 👇",
+      "voice": "ეს კი? რა ჰქვია? დაწერე კომენტარებში."
+    },
+    "outro": {
       "label": "1-ლი ნაწილი 10-დან",
       "l1": "პასუხი",
       "l2": "მე-6 ნაწილშია.",
-      "sub": "გამოგვყევი, მთელ რუკას ნახავ"
+      "sub": "გამოგვყევი, მთელ რუკას ნახავ",
+      "voice": "პასუხი მეექვსე ნაწილშია. გამოგვყევი, მთელ რუკას ნახავ."
     },
-    "c1": "ყველა მოედანი *რუკას* მალავს.",
-    "c2": "3 მესამედი და 5 ზოლი. მერე 5 *საიდუმლო* ზონა.",
-    "c3": "დაწერე შენი *ვერსია* კომენტარებში 👇",
-    "c4": "პასუხი *მე-6 ნაწილშია.*",
     "ground": {
       "thirds": [
         "აგების მესამედი",
@@ -95,23 +137,19 @@ window.SB_COPY = {
         "დასრულების მესამედი"
       ],
       "lanes": [
-        "მარცხენა ფლანგი",
-        "?",
+        "ფლანგი",
+        "ნახევარსივრცე",
         "ცენტრი",
-        "?",
-        "მარჯვენა ფლანგი"
+        "ნახევარსივრცე",
+        "ფლანგი"
       ],
-      "mystery": {
-        "half": "?",
-        "pocket": "?",
-        "gap": "?",
-        "golden": "?",
+      "zones": {
+        "half": "ნახევარსივრცე",
+        "pocket": "ჯიბე",
+        "gap": "ღიობი",
+        "golden": "ოქროს ზონა",
         "zone14": "?"
       }
-    },
-    "voice": {
-      "hook": "ყველა მოედანი რუკას მალავს. ამას არავინ გაჩვენებს.",
-      "question": "რა ჰქვია ამ ზონას? დაწერე კომენტარებში."
     },
     "end": {
       "slogan": "იფიქრე ერთი პასით წინ.",
@@ -119,34 +157,57 @@ window.SB_COPY = {
     }
   },
   "ru": {
-    "t1": {
+    "hook": {
       "label": "Карта поля",
       "l1": "Каждое поле",
       "l2": "прячет карту.",
-      "sub": ""
+      "sub": "",
+      "voice": "Каждое поле прячет карту. Никто тебе её не покажет."
     },
-    "t2": {
-      "label": "Карта",
-      "l1": "3 трети.",
-      "l2": "5 полос.",
-      "sub": "И 5 секретных зон"
+    "thirds": {
+      "label": "3 трети",
+      "voice": "Три трети. Перешёл линию, и задача другая.",
+      "screen": "Новая треть, новая *задача*"
     },
-    "t3": {
-      "label": "Твой ответ",
-      "l1": "Как называется",
-      "l2": "эта зона?",
-      "sub": "Центр, прямо перед их штрафной"
+    "lanes": {
+      "label": "5 полос",
+      "voice": "Пять полос. Линии штрафной покажут, где они идут.",
+      "screen": "Следи за линиями *штрафной*"
     },
-    "t4": {
+    "halfspace": {
+      "label": "Полуфланг",
+      "voice": "Полуфланг. Получи мяч здесь, и все пути открыты.",
+      "screen": "Пас, обводка или *удар*"
+    },
+    "pocket": {
+      "label": "Карман",
+      "voice": "Карман. Тут тебя никто не держит, и он движется с ними.",
+      "screen": "Он *движется* с ними"
+    },
+    "gap": {
+      "label": "Разрыв",
+      "voice": "Разрыв. Забегай. Защитники не знают, кто тебя берёт.",
+      "screen": "Центральный или *крайний*?"
+    },
+    "golden": {
+      "label": "Золотая зона",
+      "voice": "Золотая зона. Отсюда забить легче всего.",
+      "screen": "От точки пенальти до *вратарской*"
+    },
+    "zone14": {
+      "label": "?",
+      "l1": "А эта?",
+      "l2": "Как она называется?",
+      "sub": "Пиши в комментариях 👇",
+      "voice": "А эта? Как она называется? Пиши в комментариях."
+    },
+    "outro": {
       "label": "Часть 1 из 10",
       "l1": "Ответ",
       "l2": "в части 6.",
-      "sub": "Подпишись и увидишь всю карту"
+      "sub": "Подпишись и увидишь всю карту",
+      "voice": "Ответ в шестой части. Подпишись и увидишь всю карту."
     },
-    "c1": "Каждое поле прячет *карту.*",
-    "c2": "3 трети и 5 полос. Потом 5 *секретных* зон.",
-    "c3": "Пиши свой *вариант* в комментариях 👇",
-    "c4": "Ответ — в *части 6.*",
     "ground": {
       "thirds": [
         "Своя треть",
@@ -154,23 +215,19 @@ window.SB_COPY = {
         "Чужая треть"
       ],
       "lanes": [
-        "Левый фланг",
-        "?",
+        "Фланг",
+        "Полуфланг",
         "Центр",
-        "?",
-        "Правый фланг"
+        "Полуфланг",
+        "Фланг"
       ],
-      "mystery": {
-        "half": "?",
-        "pocket": "?",
-        "gap": "?",
-        "golden": "?",
+      "zones": {
+        "half": "Полуфланг",
+        "pocket": "Карман",
+        "gap": "Разрыв",
+        "golden": "Золотая зона",
         "zone14": "?"
       }
-    },
-    "voice": {
-      "hook": "Каждое поле прячет карту. Никто тебе её не покажет.",
-      "question": "Как называется эта зона? Напиши в комментариях."
     },
     "end": {
       "slogan": "Думай на пас вперёд.",
