@@ -26,12 +26,15 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 9 | Content plan, 10-20 reels (`marketing/content-plan.md`) | Content strategist | in progress |
 | 10 | `split` format: render a question-only cut and an answer cut | Engineer | spec + Ricco's OK when the first split reel is due |
 | 11 | App pocket drawing follows `playbook/pitch-map.md`: cyan (not gold), closed below 4 x 4 m (now opens from 2 m deep) | Engineer | from pitch-map review; spec waits for Ricco's OK |
+| 12 | Post copy needs much more creativity (Ricco 9 Dec: "I don't like it" on the trailer's post); a new creative role for post copy, later | PM (design the role) | later, Ricco's call |
 | 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **9 Dec: Ricco posts the trailer himself** "in a few hours"; he did not like the post copy
+  (backlog #12). Reel 2 (`pitch-map-02-thirds`) started.
 - **9 Dec: `pitch-map-01-trailer` passes** (v2, after feedback 1). Ricco: "completely different. It
   is high quality, interesting and engaging." **Post folder** for every reel, `reels/<id>/post/`:
   one file per platform (TikTok, Meta, YT Shorts), all three languages, by the Content strategist
