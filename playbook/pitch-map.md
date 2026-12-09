@@ -19,7 +19,10 @@ players. Knowing the map tells a player what his job is where he stands.
   needs, and, by Ricco's override of 9 Dec 2026, **one short illustrative movement** for four
   zones: the half-space, the pocket, the gap and the golden zone (each zone's **Movement**
   below). It may play in slow motion. A movement is exactly as written, with its players only;
-  nothing before it or after it. The thirds, the lanes and Zone 14 have no movement.
+  nothing before it or after it. The thirds have four movements, for the thirds reel
+  (`pitch-map-02-thirds`) only: one wrong way and one right way in the build-up third, and one
+  each in the middle and finishing thirds (zone 1, **Movements**). The lanes and Zone 14 have no
+  movement.
 - **Every zone size here is final** for the series and, later, for the app. A reel never redraws
   a zone by eye.
 
@@ -63,6 +66,57 @@ players. Knowing the map tells a player what his job is where he stands.
 - **Colour role:** one strong colour per third: build-up blue (#2F6BFF), middle lavender
   (#B8AEE8), finishing yellow (#FDE047). All three are filled at the same strength, so no third
   looks weaker than another.
+- **Movements (thirds reel `pitch-map-02-thirds` only).** Each shows its third's rule: build-up
+  safe, middle forward, finishing brave. Each uses only the players listed, nobody else, and
+  stops where written. Their players face our goal (facing 180) unless the text says otherwise.
+  - **(a) Build-up, WRONG way: our 4 dribbles near our box and loses the ball.**
+    - Players: our 4 with the ball at (24, 20), normalized (35.29, 19.05): 3.5 m outside our box,
+      left of centre. Our 3, free, wide left at (6, 30), normalized (8.82, 28.57). Their 9 at
+      (31, 28), normalized (45.59, 26.67), 10.6 m from our 4.
+    - Our 4 ignores the free 3 and dribbles forwards and inside, towards the middle, to
+      (27.5, 22.5), normalized (40.44, 21.43): 4.3 m.
+    - Their 9 presses straight at the ball, (31, 28) to (28.3, 23.4), normalized (41.62, 22.29):
+      5.3 m. They meet 1.2 m apart (the tackle reach). Their 9 wins the ball and takes it to
+      (28, 22), normalized (41.18, 20.95): 5.5 m outside our box, in front of our goal.
+    - It ends there, with a red flash. Their 9 does not shoot. Our 3 does not move.
+  - **(b) Build-up, RIGHT way: same start, the safe pass.**
+    - Same three players, same start positions as (a).
+    - Our 4 plays the pass along the grass at once to our 3 at (6, 30): 20.6 m, away from the
+      pressure. Their 9 is 10.6 m from the pass line, so the pass is safe (`lane_open`, 2.5 m).
+    - Their 9 starts to press and stops after about 2 m when the ball has gone. Our 3 receives
+      side-on, open to the ball and the pitch ahead (facing about 60: the ball 59° off, straight
+      up the pitch 60° off). It ends there.
+  - **(c) Middle: our 6 receives and plays the ball forward to the free player.** This uses the
+    pocket example's positions (zone 5).
+    - Players: our 5 at (40, 40), normalized (58.82, 38.10). Our 6 at (30, 50), normalized
+      (44.12, 47.62). Our 10, free behind their midfield line, at (34, 69.3), normalized (50, 66),
+      still in the middle third. Their 6 at (27.2, 60.9) and their 8 at (40.8, 60.9), normalized
+      (40, 58) and (60, 58), standing still. Nobody else.
+    - Our 5 passes to our 6: 14.1 m, with no opponent near the line. Our 6 receives half-turned
+      (facing about 67, so he sees the ball coming from behind right, bearing 135, and their goal
+      at once).
+    - His first touch takes the ball forwards to (30.4, 51.4), normalized (44.71, 48.95). With
+      his second touch he passes forwards between their 6 and 8 to our 10: 18.3 m. The line is
+      5.0 m from their 6 and 8.3 m from their 8, so it is open (`lane_open`). Our 10 is 30° and
+      36° off their shadows, so nobody hides him.
+    - Our 10 receives half-turned as in the pocket movement (facing about −80). It ends there.
+  - **(d) Finishing: our 9 takes on one defender 1v1 and shoots.**
+    - Players: our 9 with the ball at (36, 79), normalized (52.94, 75.24). Their 4 at (34, 87),
+      normalized (50, 82.86), 8.2 m away, between our 9 and the goal. Their goalkeeper at (35.5, 102.5),
+      normalized (52.21, 97.62), facing 180, 2.5 m off his line on the angle's bisector, shading
+      his near post. Nobody else.
+    - Their 4 steps out to (35, 84.5), normalized (51.47, 80.48), and jockeys there, side-on.
+    - Our 9 dribbles straight at him to (36, 82), normalized (52.94, 78.10), so he must stand
+      still and commit. Then our 9 changes direction to his right and goes past him to
+      (40, 88), normalized (58.82, 83.81). He never comes closer than 2.2 m to their 4, so he
+      keeps the ball (`keeps_ball`).
+    - Their 4 turns and chases, to (36.5, 87), normalized (53.68, 82.86), about 4.5 m behind our
+      9 when he shoots.
+    - Our 9 carries on into the box to (40, 90), normalized (58.82, 85.71), and shoots low with
+      his right foot across goal to the far post: to (31.3, 105), normalized (46.03, 100), 1 m
+      inside the left post. Shot 17.3 m. Their goalkeeper sets his feet as our 9 shoots and dives
+      low towards the far post; the ball passes 2.4 m from where he stood, beyond his reach. The
+      ball crosses the line and the movement ends: no celebration.
 
 ### 2. The 5 lanes (1.1.2, "vertical corridors"; we say "lanes")
 - **Edges:** four lines along the whole pitch, goal line to goal line: the two side lines of the
@@ -223,15 +277,24 @@ players. Knowing the map tells a player what his job is where he stands.
   our goal (my 5.5–11) is only drawn if a reel is about defending it.
 - **What a player does there:** the best place to score from: get in here when the ball comes
   in. / ka: აქედან გოლის გატანა ყველაზე ადვილია: ჩაწოდებისას აქ შეიჭერი.
-- **Movement: a one-touch finish from the golden zone (a cut-back)** (two of ours, no goalkeeper,
-  no defenders):
+- **Movement: a one-touch finish from the golden zone (a cut-back)** (two of ours and their
+  goalkeeper, no defenders):
+  - Their goalkeeper starts at his near post, covering the 7: (36.8, 104), normalized
+    (54.12, 99.05), facing the 7, 1 m off his line and 0.9 m inside the post (37.66).
   - Our 7 is near the byline, inside the box on the right: (48, 102), normalized (70.59, 97.14).
     He plays the cut-back along the grass, back and inwards, to (32, 95.5), normalized
-    (47.06, 90.95), inside the golden zone. Pass 17.3 m.
+    (47.06, 90.95), inside the golden zone. Pass 17.3 m. The pass line stays 6.1 m from the
+    goalkeeper, so he cannot reach it.
+  - As the ball travels (about 1 s), the goalkeeper shuffles across towards the middle of his
+    goal, (36.8, 104) to (35, 103), normalized (51.47, 98.10): 2.1 m. He is still moving across,
+    not set, when the 9 strikes the ball. That is why a cut-back works: it goes back, away from a
+    keeper who is still at his near post.
   - Our 9 arrives from (35, 90), normalized (51.47, 85.71), and meets the ball at (32, 95.5):
     6.3 m, timed to arrive with the ball.
   - He shoots first time with the inside of the foot, low, to (31.3, 105), normalized
-    (46.03, 100): 1 m inside the left post. Shot 9.5 m.
+    (46.03, 100): 1 m inside the left post, the side the goalkeeper has not reached yet. Shot 9.5 m.
+    The goalkeeper dives low towards it, but the ball passes 3.5 m from where he was when it was
+    struck, beyond his reach.
   - This is not known error 2: the 9 is closer to goal than the 7 (9.7 m from the middle of the
     goal against 14.3 m), and the 7 has no angle. The ball crosses the line and the movement
     ends: no celebration, no replay of a goal.
@@ -296,23 +359,34 @@ worked out from the players in the scene.
 - The golden zone drawn as the whole box, including the six-yard box, past the penalty spot, or
   wider than the six-yard box.
 - One zone family in another family's colour, or two families in one colour.
-- Any movement other than the four written here (half-space pass, pocket receive, gap run,
-  golden zone finish). No movement on the thirds, the lanes or Zone 14.
-- More than one movement per zone, a movement that goes on into a full play (a second pass, a
-  dribble, a rebound), or other players joining it.
+- Any movement other than those written here: the half-space pass, the pocket receive, the gap
+  run and the golden zone finish, plus, in the thirds reel (`pitch-map-02-thirds`) only, the
+  thirds' movements (a)-(d). No movement on the lanes or Zone 14. The thirds' movements never
+  appear in another reel.
+- More than one movement per zone (in the build-up third: the wrong way and the right way, once
+  each). A movement that goes on into a full play (a second pass, a dribble, a rebound) beyond
+  what it says, or other players joining it.
+- In the build-up wrong way (a): their 9 shoots or scores, or the ball is lost anywhere but near
+  our box. The wrong way is shown as wrong (red flash) and is always followed by the right way (b).
 - A movement that leaves its zone's start or end positions, or a player moved off a worked
   example position.
 - A pass through an opponent's shadow or within 2.5 m of an opponent.
-- A goal celebration, or a goal anywhere but in the golden zone movement.
+- A goal celebration, or a goal anywhere but in the golden zone movement and the finishing third's
+  movement (d).
 - A player passes back to a teammate who is further from goal, and that teammate scores (known
-  error 2). The cut-back goes to a player closer to goal. Known error 1 (a straight pressing run)
-  cannot appear: no reel in the series presses.
+  error 2). The cut-back goes to a player closer to goal, and in (d) the 9 scores alone. Known
+  error 1 (a pressing forward runs straight instead of curving to block the pass to another
+  defender): their 9's press in (a) and (b) is the only press in the series, and nobody is behind
+  him to hide; the passes of (b) and (c) are our team's. Any reel that stages a press to teach
+  pressing needs the cover-shadow page.
 
 ## Kid mistakes
 Common misunderstandings about where a zone is or what it is for. They become the quiz's wrong
 answers (reel 10, and the app's version).
 - Thinks the pitch has two halves and no thirds, so the "middle" is just the halfway line (`wrong_zone`).
 - Thinks the build-up third is near the goal we attack (`wrong_zone`).
+- Dribbles near his own box instead of making the safe pass, and loses the ball in front of his
+  own goal (`wrong_concept`: the brave move of the finishing third, used in the build-up third).
 - Thinks the five lanes are all the same width (`wrong_zone`).
 - Thinks the half-space is the wing (`wrong_zone`).
 - Mixes up left and right with the opponent's left and right (`wrong_zone`).
@@ -381,3 +455,14 @@ Numbers for the voice: "მე-14" is read "მეთოთხმეტე".
 12. **The golden zone finish comes from a cut-back, not a cross.** A cut-back along the grass is
     the simplest finish a youth coach teaches from that zone: a one-touch side-foot shot, no
     header.
+13. **The thirds get four movements, for the thirds reel only** (brief `pitch-map-02-thirds`,
+    9 Dec 2026). The same idea (dribble or pass) is right or wrong depending on the third, so it
+    can only be shown by moving players. Each moment uses only the players it needs: three in the
+    build-up third, five in the middle, three in the finishing third (our 9, their 4 and their
+    goalkeeper): the shot is filmed from behind their goal, so the goal cannot be empty. The middle third's pass reuses the pocket example, so the two reels agree. The 1v1 ends
+    with a low shot to the far post, which is what a youth coach teaches. The wrong way stops at
+    the lost ball: showing them score would teach fear, not the rule.
+14. **The golden zone finish has their goalkeeper too** (reviewer's note, review 5). Reel 9 films
+    from behind the goal, so the goal cannot be empty. He starts at his near post against the 7
+    and is still moving across when the cut-back is finished. The shot goes 3.5 m from him, to
+    the far side. This is the reason a cut-back is taught.
