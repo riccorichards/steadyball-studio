@@ -52,7 +52,7 @@ Ricco gives a topic (from the plan)
  → Tactics designer → Tactics reviewer
  → Hook writer → Scriptwriter → Localizer → Language reviewer
  → Producer
- → Content strategist (the post: caption, hashtags, posting time)
+ → Content strategist (the post folder `reels/<id>/post/`: TikTok, Meta, YT Shorts, ka/en/ru)
  → Ricco watches the finished reel → tells the product manager: pass, or feedback
      (the product manager sends each point to the role that owns it, or has the reel rebuilt)
 ```

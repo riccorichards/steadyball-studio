@@ -38,10 +38,13 @@ Use the `instagram-agent:ig-viral` skill to see what youth-football and football
 working now, and the `instagram-agent:ig-plan` skill for the posting rhythm. Cite what you found
 with links; never present a guess as data.
 
-### 2. A reel's post: `reels/<id>/post.md` (after the Producer)
-The post caption and hashtags with the `instagram-agent:ig-caption` skill, the posting day and
-time, and for `split` reels both posts. Run the text through `instagram-agent:ig-human`. en first;
-ka and ru only if Ricco posts in them (say so if unknown).
+### 2. A reel's post: `reels/<id>/post/` (after the Producer or the Motion designer)
+One folder, one file per platform: `tiktok.md`, `meta.md` (Instagram + Facebook Reels),
+`youtube-shorts.md`, each with **all three languages (ka, en, ru)**: Ricco posts in all three.
+Fields and rules: `marketing/post-template/README.md` (title for Shorts, caption, hashtags,
+pinned comment, cover text, posting day and time, platform notes). Use the
+`instagram-agent:ig-caption` skill for the captions and run every text through
+`instagram-agent:ig-human`. For `split` reels, both posts in each file.
 
 ### 3. The audit: `marketing/audit-<date>.md` (after posting, when Ricco gives the numbers)
 With the `instagram-agent:ig-audit` skill: what worked, what didn't, why, and what changes in the

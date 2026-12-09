@@ -32,6 +32,10 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **9 Dec: `pitch-map-01-trailer` passes** (v2, after feedback 1). Ricco: "completely different. It
+  is high quality, interesting and engaging." **Post folder** for every reel, `reels/<id>/post/`:
+  one file per platform (TikTok, Meta, YT Shorts), all three languages, by the Content strategist
+  (`marketing/post-template/README.md`).
 - **9 Dec: the Pitch Map series goes first**, before the 15 reels in `marketing/content-plan.md`
   (Ricco: "first we need these series"). 10 reels: (1) trailer: zones light up, stop on Zone 14,
   "what's this zone called? write it in the comments", answer given in reel 6; (2) the 3 thirds:
