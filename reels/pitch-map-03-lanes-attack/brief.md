@@ -76,3 +76,6 @@ Left and right are our team's, attacking up.
   is made when the reel is rendered.
 - The sound effects come from the library, with the rewind on the wrong-to-right switch.
 - No music yet.
+
+## Timing note (Language review 1)
+Beat 2 (the 5 lanes) runs **about 6.5 s**, not 5: the ka line with the five names in order needs it.
