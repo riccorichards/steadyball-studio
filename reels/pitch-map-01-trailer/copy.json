@@ -1,0 +1,99 @@
+{
+  "_readme": "Every word in the Pitch Map trailer (pitch-map-01-trailer). The HyperFrames project reads this file; edit words here, never in the HTML. Four beats: t1/c1 hook (0-2 s), t2/c2 the map appears (2-10 s), t3/c3 the stop on Zone 14 (10-16 s), t4/c4 end card (16-22 s). t* is the big title card (label = small chapter line, l1/l2 = the big words, sub = the line under them; an empty sub means show nothing). c* is the caption line; *stars* mark the one highlighted word. ground holds the words painted on the map: thirds bottom to top (our team attacks up), lanes left to right as our team sees them, mystery = the special zones, which show only \"?\" in this reel (their names come in later parts). voice is optional (brief: hook and question only, one Gemini take per language). end is the locked end card: logo, slogan, call to action (same as the old reels). Headlines, labels and painted words are capitalised automatically for en and ru, never for ka. Source: brief.md, hooks.md (hook 1), playbook/pitch-map.md. Say \"lanes\", never \"corridors\" or \"channels\".",
+  "_decisions": [
+    "Hook: on screen only 'Every pitch / hides a map.' (5 words under the logo); 'Nobody shows you.' is in the voice line only. Settles hooks.md's 'one over the limit' note: the card must read at a glance, the voice carries the tension.",
+    "Hook sub left empty: the slogan already fades in under the logo at ~1 s, so a sub would crowd a 2 s beat.",
+    "Half-space lanes show '?' already in the lane reveal, not 'Left half-space': naming them there would give away a zone the trailer keeps secret. The other three lanes are named (Left wing, Centre, Right wing).",
+    "Stop: the title asks the question, the caption asks for the comment ('Write your guess', so a wrong guess is welcome too), and the sub says where the zone is in the page's kid words, a fair hint that does not name it.",
+    "End: the title gives the payoff (part 6), the sub asks for the follow (specific to the series, not a bare 'follow for more'), and end.cta is the old reels' call to action unchanged."
+  ],
+  "en": {
+    "t1": {
+      "label": "Pitch Map",
+      "l1": "Every pitch",
+      "l2": "hides a map.",
+      "sub": ""
+    },
+    "t2": {
+      "label": "The map",
+      "l1": "3 thirds.",
+      "l2": "5 lanes.",
+      "sub": "And 5 secret zones"
+    },
+    "t3": {
+      "label": "Your call",
+      "l1": "What's this",
+      "l2": "zone called?",
+      "sub": "The middle, just outside their box"
+    },
+    "t4": {
+      "label": "Part 1 of 10",
+      "l1": "The answer",
+      "l2": "is in part 6.",
+      "sub": "Follow for the whole map"
+    },
+    "c1": "Every pitch hides a *map.*",
+    "c2": "3 thirds and 5 lanes. Then 5 *secret* zones.",
+    "c3": "Write your *guess* in the comments 👇",
+    "c4": "The answer is in *part 6.*",
+    "ground": {
+      "thirds": ["Build-up", "Middle", "Finishing"],
+      "lanes": ["Left wing", "?", "Centre", "?", "Right wing"],
+      "mystery": {
+        "half": "?",
+        "pocket": "?",
+        "gap": "?",
+        "golden": "?",
+        "zone14": "?"
+      }
+    },
+    "voice": {
+      "hook": "Every pitch hides a map. Nobody shows you.",
+      "question": "What's this zone called? Write it in the comments."
+    },
+    "end": {
+      "slogan": "Think one pass ahead.",
+      "cta": "Join this week's league in SteadyBall · link in bio"
+    }
+  },
+  "ka": {
+    "t1": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "t2": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "t3": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "t4": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "c1": "",
+    "c2": "",
+    "c3": "",
+    "c4": "",
+    "ground": {
+      "thirds": ["", "", ""],
+      "lanes": ["", "?", "", "?", ""],
+      "mystery": { "half": "?", "pocket": "?", "gap": "?", "golden": "?", "zone14": "?" }
+    },
+    "voice": { "hook": "", "question": "" },
+    "end": {
+      "slogan": "იფიქრე ერთი პასით წინ.",
+      "cta": ""
+    }
+  },
+  "ru": {
+    "t1": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "t2": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "t3": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "t4": { "label": "", "l1": "", "l2": "", "sub": "" },
+    "c1": "",
+    "c2": "",
+    "c3": "",
+    "c4": "",
+    "ground": {
+      "thirds": ["", "", ""],
+      "lanes": ["", "?", "", "?", ""],
+      "mystery": { "half": "?", "pocket": "?", "gap": "?", "golden": "?", "zone14": "?" }
+    },
+    "voice": { "hook": "", "question": "" },
+    "end": {
+      "slogan": "Думай на пас вперёд.",
+      "cta": ""
+    }
+  }
+}
