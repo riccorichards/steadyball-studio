@@ -37,6 +37,7 @@ language reviews of reels 1–3. Add a line when a review settles a new word.
 |---|---|---|---|
 | 2 | SAFE / FORWARD / BRAVE | ფრთხილად / წინ / გაბედულად | Надёжно / Вперёд / Смело |
 | 3 | WIDE / BUSY | ფართოდ / სავსე | Широко / Тесно |
+| 4 | LET / CLOSE | დაუთმე / დახურე | Отдай / Закрой |
 
 ## Frame lines (same in every reel)
 | en | ka | ru |
