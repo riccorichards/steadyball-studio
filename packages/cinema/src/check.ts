@@ -110,7 +110,8 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
   if (!SERIES[list.series]) out.push({ rule: "library", where: "file", element: "series", message: `no series "${list.series}" in the library (${Object.keys(SERIES).join(", ")})` });
   list.beats.forEach((b, i) => {
     if (b.brand && !BRAND_BLOCKS[b.brand]?.built) lib(i, `brand "${b.brand}"`, "this brand block is not in the library yet");
-    if (b.brand === "hook" || b.brand === "endcard") copyNeeds(i, `brand "${b.brand}"`, "end", b.brand === "hook" ? ["slogan"] : ["slogan", "cta"]);
+    if (b.brand) copyNeeds(i, `brand "${b.brand}"`, "end", b.brand === "hook" ? ["slogan"] : ["slogan", "cta"]);
+    if (b.brand === "next-part" && !b.title) lib(i, `brand "next-part"`, "the next part's tease needs a title key (l1, l2)");
     if (b.shot) {
       for (const tgt of [b.shot.on, b.shot.from, b.shot.to]) if (tgt != null && !isTarget(tgt)) lib(i, `shot ${b.shot.type}`, `no zone or spot "${String(tgt)}"`);
       for (const p of shotPoses(b.shot, b.d)) {
@@ -132,20 +133,30 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
       if (m.mark === "paint") copyNeeds(i, "painted word", m.text, []);
     }
     if (b.play) {
-      const def = b.play.def ?? (b.play.id ? PLAYS[b.play.id] : undefined);
-      if (!def) lib(i, `play "${b.play.id}"`, `no play "${b.play.id}" in the library (${Object.keys(PLAYS).join(", ")})`);
-      else
-        try {
-          compilePlay(def);
-        } catch (e) {
-          lib(i, "play", (e as Error).message);
-        }
+      for (const part of b.play.parts ?? [b.play]) {
+        const def = part.def ?? (part.id ? PLAYS[part.id] : undefined);
+        if (!def) lib(i, `play "${part.id}"`, `no play "${part.id}" in the library (${Object.keys(PLAYS).join(", ")})`);
+        else
+          try {
+            compilePlay(def);
+          } catch (e) {
+            lib(i, "play", (e as Error).message);
+          }
+      }
       if (b.play.zone && !zoneOk(b.play.zone)) lib(i, "play", `no zone "${b.play.zone}"`);
+    }
+    if (b.rule) {
+      for (const z of b.rule.zones) if (!zoneOk(z)) lib(i, "rule frame", `no zone "${z}"`);
+      const short = langs.filter((l) => {
+        const v = copyAt(opts.copy[l], b.rule!.words);
+        return !Array.isArray(v) || v.length < b.rule!.zones.length || v.some((w) => typeof w !== "string");
+      });
+      if (short.length) lib(i, "rule frame", `copy key "${b.rule.words}" needs one word per zone (${b.rule.zones.length})`, short);
     }
     if (b.title) {
       const t = typeof b.title === "string" ? { key: b.title, zone: undefined, style: undefined } : b.title;
       if (t.zone && t.zone !== "thirds" && !zoneOk(t.zone)) lib(i, "title", `no zone "${t.zone}" for the bar`);
-      const card = b.brand === "endcard" || t.style === "card" || (!t.style && typeof copyAt(opts.copy[langs[0]!], `${t.key}.l1`) === "string");
+      const card = b.brand === "endcard" || b.brand === "next-part" || t.style === "card" || (!t.style && typeof copyAt(opts.copy[langs[0]!], `${t.key}.l1`) === "string");
       copyNeeds(i, "title", t.key, card ? ["l1", "l2"] : ["label"]);
     }
     if (b.caption) copyNeeds(i, "caption", typeof b.caption === "string" ? b.caption : b.caption.key, ["screen"]);
@@ -284,7 +295,7 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
       fixed.push({ beat: b, element: "brand slogan", from: h.start + 0.9, to: h.start + h.d, box: centred(tw(str("end.slogan"), px), 328, px * 1.3) });
     }
     if (prog.brand.endcard) {
-      const e = prog.brand.endcard, b = prog.beats.findIndex((x) => x.beat.brand === "endcard");
+      const e = prog.brand.endcard, b = prog.beats.findIndex((x) => x.beat.brand === "endcard" || x.beat.brand === "next-part");
       const T = (e.title ? copyAt(copy, e.title) : undefined) as Record<string, string> | undefined;
       let size = lang === "ka" ? 92 : 100;
       for (const l of [T?.l1 ?? "", T?.l2 ?? ""]) size = Math.min(size, Math.floor((size * 820) / Math.max(1, tw(caps(l, lang), size))));
@@ -318,7 +329,7 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         return { x: P.s[0] - w / 2 - 7, y: P.s[1] - h / 2, w: w + 14, h };
       };
       for (const tg of prog.tags) {
-        if (t < tg.t + 0.4 || (tg.hide != null && t >= tg.hide)) continue;
+        if (t < tg.t + (tg.d ?? 0.4) || (tg.hide != null && t >= tg.hide)) continue;
         const text = tg.raw ? tg.text : caps(str(tg.text), lang);
         const box = plate(text, tg.size, tg.spot);
         if (box) note(beatOf(tg.beat), `plate "${text}"`, +t.toFixed(2), lang, box);
@@ -328,6 +339,13 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         const text = op.raw ? op.text : caps(str(op.text), lang);
         const box = plate(text, op.size ?? 40, zoneCentre(op.zone)!);
         if (box) note(beatAt(prog, op.t), op.raw && op.text === "?" ? `"?" on ${op.zone}` : `plate "${text}"`, +t.toFixed(2), lang, box);
+      }
+      for (const m of prog.marks) {
+        if (t < m.t + 0.35 || t >= m.hide) continue;
+        const pts = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => proj([m.spot[0] + dx! * m.size, m.spot[1] + dy! * m.size]));
+        if (pts.some((q) => !q)) continue;
+        const xs = pts.map((q) => q!.s[0]), ys = pts.map((q) => q!.s[1]);
+        note(beatOf(m.beat), `${m.kind === "ring" ? "red ring" : "green tick"}`, +t.toFixed(2), lang, { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
       }
       for (const p of prog.players) {
         if (t < p.show + 0.3 || t >= p.hide) continue;

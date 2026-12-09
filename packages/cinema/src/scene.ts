@@ -426,6 +426,30 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     return add(it);
   }
 
+  /** A tick on the grass (the right way): a green check mark `size` metres wide at a spot, drawn on. */
+  function makeTick(at: Pt, size: number, o: { color?: string; width?: number } = {}): Arc {
+    const e = el("path", { fill: "none", stroke: o.color ?? PAGE.green, "stroke-width": o.width ?? 9, "stroke-linecap": "round", "stroke-linejoin": "round" }, L.lines);
+    const p = Track(0), op = Track(0);
+    // the check's three corners, page metres (towards their goal is up on the screen from our end)
+    const pts: Pt[] = [[at[0] - size * 0.5, at[1] + size * 0.05], [at[0] - size * 0.15, at[1] - size * 0.3], [at[0] + size * 0.5, at[1] + size * 0.45]];
+    const l1 = Math.hypot(pts[1]![0] - pts[0]![0], pts[1]![1] - pts[0]![1]), l2 = Math.hypot(pts[2]![0] - pts[1]![0], pts[2]![1] - pts[1]![1]);
+    const it: Arc = {
+      kind: "tick",
+      draw: (t, d = 0.35) => (op.to(t, 1, 0.05), p.to(t, 1, d, "power2.out"), it),
+      hide: (t, d = 0.2) => (op.to(t, 0, d, "power2.in"), it),
+      render: () => {
+        const opv = op(T), pv = p(T);
+        if (opv <= 0.001 || pv <= 0.01) return e.setAttribute("d", "");
+        const k = pv * (l1 + l2);
+        const mid = k <= l1 ? lerp(pts[0]!, pts[1]!, k / l1) : lerp(pts[1]!, pts[2]!, (k - l1) / l2);
+        const path: Pt[] = k <= l1 ? [pts[0]!, mid as Pt] : [pts[0]!, pts[1]!, mid as Pt];
+        e.setAttribute("d", polyLineD(path.map((q) => V([q[0], q[1], 0.05]))));
+        e.setAttribute("opacity", opv.toFixed(3));
+      },
+    };
+    return add(it);
+  }
+
   // ---------- every zone of the page, ready to light ----------
   const zones: Record<string, Zone> = {};
   for (const z of ZONES) {
@@ -450,6 +474,8 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     ball: (pos: (t: number) => Pt, h?: (t: number) => number) => makeBall(pos, h),
     /** a turn arrow on the grass around a (moving) point */
     arc: (centre: At<Pt>, r: number, a0: number, a1: number, o?: Parameters<typeof makeArc>[4]) => makeArc(fnOf(centre), r, a0, a1, o),
+    /** the right way's green tick on the grass */
+    tick: (at: Pt, size = 2.4, o?: Parameters<typeof makeTick>[2]) => makeTick(at, size, o),
     /** keys: [t, [mx, my], yaw, elev, dist, hold?] */
     camera(keys: [number, Pt, number, number, number, boolean?][]) {
       camF = spline(keys.map((k): CamKey => [k[0], [k[1][0], k[1][1], k[2], k[3], k[4]], !!k[5]]));

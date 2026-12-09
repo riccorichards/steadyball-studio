@@ -92,7 +92,7 @@ describe("the ball's path from the events", () => {
 describe("the library's plays keep the approved maths", () => {
   it("pitch-map/half-space: the ball and the 9 as the trailer's hand-written stage moved them", () => {
     const H = PAGE.movements.half;
-    // the trailer's own lines (compositions/pitch-map-01-trailer/stage.html)
+    // the trailer's own lines (test/fixtures/pitch-map-01-trailer.stage.html)
     const hBall = move([H.passer8[0] + 0.6, H.passer8[1] + 0.4], H.ballTo, 0, H.passSeconds, "power1.out");
     const h9 = move(H.runner9From, [H.ballTo[0] + 0.3, H.ballTo[1] + 0.5], 0, H.passSeconds, "power1.inOut");
     const p = compilePlay(PLAYS["pitch-map/half-space"]!);
@@ -115,5 +115,55 @@ describe("slow motion: the play's clock", () => {
     const c = actionClock(2, 1.5, 0);
     expect(c.at(2.7)).toBeCloseTo(0.7, 9);
     expect(c.at(9)).toBeCloseTo(1.5, 9);
+  });
+});
+
+describe("stage 2 blocks: dribbles, multi-part clocks, rewind, freeze", () => {
+  it("a dribble with `to` runs the ball from the dribbler's foot to the spot", () => {
+    const p = compilePlay({
+      players: [{ id: "4", kit: "home", at: [24, 20], runs: [{ to: [27.5, 22.5], at: 0, d: 1.15, ease: "power1.in" }] }],
+      ball: [{ type: "dribble", by: "4", to: [27.9, 22.9], at: 0, d: 1.15, ease: "power1.in", foot: [0.5, 0.45] }],
+    });
+    expect(near(p.ball!.pos(0), [24.5, 20.45])).toBe(true);
+    expect(near(p.ball!.pos(1.15), [27.9, 22.9])).toBe(true);
+    expect(p.kicks).toEqual([]);
+  });
+  it("a dribble with `foot` and `lead` sits at that offset from where he will be", () => {
+    const p = compilePlay({
+      players: [{ id: "9", kit: "home", at: [36, 79], runs: [{ to: [40, 88], at: 0, d: 2, ease: "linear" }] }],
+      ball: [{ type: "dribble", by: "9", at: 0, d: 2, foot: [0.15, 0.55], lead: 0.12 }],
+    });
+    const ahead = p.pos["9"]!(1.12);
+    expect(near(p.ball!.pos(1), [ahead[0] + 0.15, ahead[1] + 0.55])).toBe(true);
+    const end = p.pos["9"]!(2);
+    expect(near(p.ball!.pos(1.95), [end[0] + 0.15, end[1] + 0.55])).toBe(true); // never past the dribble's end
+  });
+  it("a shot's own roll into the net", () => {
+    const p = compilePlay({ players: [{ id: "9", kit: "home", at: [40, 90] }], ball: [{ type: "shot", from: "9", to: [31.3, 105], at: 0, d: 0.75, net: 1.3, netFor: 0.25 }] });
+    expect(p.length).toBeCloseTo(1.0, 9);
+    expect(near(p.ball!.pos(1.0), [31.2, 106.3])).toBe(true);
+  });
+  it("the library's wrong way keeps the approved maths (ball and their 9)", () => {
+    const B = PAGE.movements.thirds.buildup;
+    const ahead = (p: readonly number[], d: number[]) => [p[0]! + d[0]!, p[1]! + d[1]!] as [number, number];
+    const aBall = (m: number) => (m < 1.15 ? move(ahead(B.our4, [0.5, 0.45]), ahead(B.dribbleTo, [0.4, 0.4]), 0, 1.15, "power1.in")(m)
+      : move(ahead(B.dribbleTo, [0.4, 0.4]), ahead(B.winTo, [-0.1, -0.7]), 1.2, 1.8, "power1.inOut")(m));
+    const a9 = (m: number) => (m < 1.15 ? move(B.their9, B.pressTo, 0, 1.15, "power1.out")(m) : move(B.pressTo, B.winTo, 1.25, 1.8, "power1.inOut")(m));
+    const p = compilePlay(PLAYS["pitch-map/buildup-wrong"]!);
+    for (const m of [0, 0.5, 1.15, 1.18, 1.3, 1.6, 1.8, 3]) {
+      expect(near(p.ball!.pos(m), aBall(m))).toBe(true);
+      expect(near(p.pos["their9"]!(m), a9(m))).toBe(true);
+    }
+  });
+  it("slow motion, catch-up, hold at the end, then the rewind back to 0 (reel 2's build-up)", () => {
+    const c = actionClock(9.9, 1.8, 9.2, [{ at: 1.4, for: 1.5, speed: 0.55 / 1.5 }, { at: 2.9, for: 0.4, speed: 1.375 }], [], { at: 3.8, for: 1.0 });
+    const original = warp([[9.9, 0], [10.6, 0.7], [12.1, 1.25], [12.5, 1.8], [13.0, 1.8], [14.0, 0]]);
+    for (const t of [9, 9.9, 10.3, 10.6, 11.4, 12.1, 12.3, 12.5, 12.8, 13.0, 13.5, 14.0, 15, 18]) expect(c.at(t)).toBeCloseTo(original(t), 6);
+  });
+  it("a freeze stands the play still, then it plays on", () => {
+    const c = actionClock(0, 2, 0, [], [{ at: 0.5, for: 1 }]);
+    expect(c.at(1.2)).toBeCloseTo(0.5, 9);
+    expect(c.at(2)).toBeCloseTo(1, 9);
+    expect(c.at(9)).toBeCloseTo(2, 9);
   });
 });

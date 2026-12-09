@@ -1,0 +1,106 @@
+{
+  "kind": "cinematic",
+  "id": "pitch-map-02-thirds",
+  "series": "pitch-map",
+  "page": "playbook/pitch-map.md",
+  "copy": "copy.json",
+  "excerpt": true,
+  "beats": [
+    {
+      "id": "buildup",
+      "d": 9.8,
+      "shot": {
+        "type": "low-angle",
+        "on": "third-buildup",
+        "poses": [
+          { "at": -2.4, "on": [34, 82], "yaw": -10, "elev": 50, "dist": 86 },
+          { "at": -0.8, "on": [34, 52], "yaw": 0, "elev": 58, "dist": 134 },
+          { "at": 0.6, "on": [25, 23], "yaw": 6, "elev": 14, "dist": 19 },
+          { "at": 3.2, "on": [26, 23], "yaw": 4, "elev": 12, "dist": 15 },
+          { "at": 3.7, "on": [26, 23], "yaw": 4, "elev": 12, "dist": 15, "hold": true },
+          { "at": 5.0, "on": [26, 23], "yaw": 4, "elev": 12, "dist": 15, "hold": true },
+          { "at": 6.0, "on": [16, 25], "yaw": -8, "elev": 18, "dist": 30 },
+          { "at": 9.4, "on": [15, 26], "yaw": -12, "elev": 18, "dist": 28 },
+          { "at": 10.7, "on": [34, 57], "yaw": -42, "elev": 48, "dist": 34 },
+          { "at": 15.4, "on": [33, 62], "yaw": -34, "elev": 44, "dist": 29 }
+        ]
+      },
+      "zones": [
+        { "id": "third-buildup", "do": "light", "at": 0, "for": 0.01, "fill": 0.75, "edge": 0.75, "halo": 0 },
+        { "id": "third-buildup", "do": "off", "at": 9.65 }
+      ],
+      "play": {
+        "parts": [
+          {
+            "id": "pitch-map/buildup-wrong",
+            "at": 0.7,
+            "slowmo": [{ "at": 1.4, "for": 1.5, "speed": 0.366667 }, { "at": 2.9, "for": 0.4, "speed": 1.375 }],
+            "rewind": { "at": 3.8, "for": 1.0 }
+          },
+          { "id": "pitch-map/buildup-right", "at": 5.2 }
+        ],
+        "show": 0.1,
+        "hide": 9.65,
+        "linesHide": 9.5
+      },
+      "marks": [{ "mark": "ring", "spot": [28.3, 23.4], "at": 2.95, "until": 3.75 }],
+      "title": { "key": "buildup", "style": "zone", "zone": "third-buildup" },
+      "caption": { "key": "buildup", "at": 5.5, "until": 9.65 },
+      "voice": { "line": "buildup", "at": 0.1 }
+    },
+    {
+      "id": "finishing",
+      "d": 7.0,
+      "shot": {
+        "type": "low-angle",
+        "on": "their-box",
+        "poses": [
+          { "at": -6.1, "on": [34, 57], "yaw": -42, "elev": 48, "dist": 34 },
+          { "at": -1.4, "on": [33, 62], "yaw": -34, "elev": 44, "dist": 29 },
+          { "at": 0.9, "on": [37, 87], "yaw": 180, "elev": 22, "dist": 30 },
+          { "at": 3.2, "on": [38, 90], "yaw": 176, "elev": 26, "dist": 30 },
+          { "at": 5.7, "on": [36, 95], "yaw": 172, "elev": 24, "dist": 27 },
+          { "at": 8.0, "on": [34, 40], "yaw": 0, "elev": 74, "dist": 178, "hold": true }
+        ]
+      },
+      "zones": [
+        { "id": "third-finishing", "do": "light", "at": 0.1, "grow": 0.5, "fill": 0.8 },
+        { "id": "third-finishing", "do": "off", "at": 6.85 }
+      ],
+      "play": { "id": "pitch-map/finishing", "at": 0.8, "show": 0.15, "hide": 6.85, "linesHide": 6.7, "zone": "third-finishing", "slowmo": { "at": 3.2, "for": 2.3, "speed": 0.304348 } },
+      "title": { "key": "finishing", "style": "zone", "zone": "third-finishing" },
+      "caption": { "key": "finishing", "at": 0.6, "until": 6.8 },
+      "voice": { "line": "finishing", "at": 0.3 }
+    },
+    {
+      "id": "rule",
+      "d": 6.0,
+      "shot": {
+        "type": "top-down",
+        "poses": [
+          { "at": -3.8, "on": [38, 90], "yaw": 176, "elev": 26, "dist": 30 },
+          { "at": -1.3, "on": [36, 95], "yaw": 172, "elev": 24, "dist": 27 },
+          { "at": 1.0, "on": [34, 40], "yaw": 0, "elev": 74, "dist": 178, "hold": true },
+          { "at": 5.9, "on": [34, 40], "yaw": 0, "elev": 76, "dist": 174, "hold": true },
+          { "at": 8.6, "on": [34, 42], "yaw": 0, "elev": 64, "dist": 150 }
+        ]
+      },
+      "rule": { "zones": ["third-buildup", "third-middle", "third-finishing"], "words": "ground.rule", "at": 0.2 },
+      "title": { "key": "rule", "style": "zone" },
+      "caption": { "key": "rule", "at": 2.4, "until": 5.9 },
+      "voice": { "line": "rule", "at": 0.3 }
+    },
+    {
+      "id": "ask",
+      "d": 2.0,
+      "title": { "key": "ask", "style": "card", "until": 2.2 },
+      "voice": { "line": "ask", "at": 0.2 }
+    },
+    {
+      "id": "end",
+      "d": 4.0,
+      "brand": "next-part",
+      "title": "ask.next"
+    }
+  ]
+}

@@ -3,6 +3,7 @@
  * ball in place, the camera set. After this, scene.render(t) draws any moment of the reel.
  */
 import { copyAt, type Program } from "./compile";
+import { PAGE } from "./page";
 import { createScene, type SceneOptions } from "./scene";
 
 /** The words of a copy key in one language (an array or object key yields nothing). */
@@ -25,12 +26,16 @@ export function buildStage(svg: SVGSVGElement, prog: Program, copy: unknown, opt
     else z.label(op.raw ? op.text : words(copy, op.text), op.t, { raw: op.raw, ...(op.size ? { size: op.size } : {}) });
   }
   for (const tg of prog.tags) {
-    const it = map.tag(tg.raw ? tg.text : words(copy, tg.text), tg.colour, tg.spot, { size: tg.size, ink: tg.ink, raw: tg.raw }).show(tg.t);
+    const it = map.tag(tg.raw ? tg.text : words(copy, tg.text), tg.colour, tg.spot, { size: tg.size, ink: tg.ink, raw: tg.raw }).show(tg.t, tg.d);
     if (tg.hide != null) it.hide(tg.hide);
   }
   for (const l of prog.lines) {
     const it = map.line(l.from, l.to, { color: l.colour, width: l.width, ...(l.dash ? { dash: l.dash } : {}) }).draw(l.t, l.d, l.ease);
     if (l.hide != null) it.hide(l.hide);
+  }
+  for (const m of prog.marks) {
+    if (m.kind === "ring") map.arc(m.spot, m.size, 0, 359, { color: PAGE.red, width: 7, head: 0.01 }).draw(m.t, 0.35).hide(m.hide, 0.2);
+    else map.tick(m.spot, m.size).draw(m.t, 0.35).hide(m.hide, 0.2);
   }
   for (const p of prog.paints) {
     const it = map.paint(words(copy, p.text), p.spot, { ...(p.h ? { h: p.h } : {}), ...(p.colour ? { color: p.colour } : {}) }).show(p.t);

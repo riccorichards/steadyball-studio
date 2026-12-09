@@ -4,7 +4,7 @@
  * brand blocks, slow-motion windows and sounds. The program has no DOM: stage.ts draws it with the
  * scene, the check measures it, the HyperFrames entry lays out its clips from it.
  */
-import type { CamPose, Cinematic, CinematicBeat, Shot, Slowmo } from "@pss/schema";
+import type { CamPose, Cinematic, CinematicBeat, PlayDef, Shot } from "@pss/schema";
 import { BRAND_BLOCKS, EDGES, PLAYS, spotOf, zoneRect } from "./library";
 import { ease as builtinEase, frame, spline, type CamKey, type EaseResolver, type Pose } from "./maths";
 import { PAGE, inkOn, zoneDef, type Pt } from "./page";
@@ -26,7 +26,9 @@ export type ZoneOp =
   /** a plate on the zone (hides when the zone goes off) */
   | { zone: string; op: "label"; t: number; text: string; raw: boolean; size?: number };
 /** A free plate at a spot, in a colour, with its own hide time. */
-export interface TagOp { beat: string; text: string; raw: boolean; colour: string; ink: string; spot: Pt; size: number; t: number; hide?: number }
+export interface TagOp { beat: string; text: string; raw: boolean; colour: string; ink: string; spot: Pt; size: number; t: number; d?: number; hide?: number }
+/** A mark on the grass: the red ring of a loss, or the green tick of the right way. */
+export interface MarkOp { beat: string; kind: "ring" | "tick"; spot: Pt; size: number; t: number; hide: number }
 export interface LineOp { beat: string; from: Pt | ((t: number) => Pt); to: Pt | ((t: number) => Pt); t: number; d: number; ease: string; hide?: number; colour: string; width: number; dash?: string }
 export interface PaintOp { beat: string; text: string; spot: Pt; t: number; hide?: number; h?: number; colour?: string }
 export interface PlayerOp { beat: string; id: string; kit: "home" | "away" | "keeper"; pos: (t: number) => Pt; show: number; hide: number }
@@ -57,6 +59,11 @@ export interface Program {
   voices: VoiceOp[];
   brand: { hook?: { start: number; d: number }; endcard?: { start: number; d: number; title?: string } };
   slowmo: [number, number][];
+  /** the red flash over the picture (a loss): its start */
+  flashes: number[];
+  /** the rewind look: [start, end] */
+  rewinds: [number, number][];
+  marks: MarkOp[];
   sfx: SfxOp[];
   /** marks of the "?": where and when (the check's key drawings) */
   mysteries: { beat: string; zone: string; t: number; size: number }[];
@@ -151,7 +158,7 @@ function buildCamera(beats: BeatTimes[]): (t: number) => Pose {
   };
 }
 
-const slowmoList = (s: Slowmo | Slowmo[] | undefined): Slowmo[] => (s ? (Array.isArray(s) ? s : [s]) : []);
+const listOf = <T>(s: T | T[] | undefined): T[] => (s ? (Array.isArray(s) ? s : [s]) : []);
 
 export interface CompileOptions {
   ease?: EaseResolver;
@@ -168,7 +175,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     t += beat.d;
   });
   const total = t;
-  const endBeat = beats.find((b) => b.beat.brand === "endcard");
+  const endBeat = beats.find((b) => b.beat.brand === "endcard" || b.beat.brand === "next-part");
   const stageEnd = endBeat ? Math.min(total, endBeat.start + 0.2) : total;
   const wordsEnd = endBeat ? endBeat.start : total;
 
@@ -176,7 +183,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     id: list.id, series: list.series, total, stageEnd, wordsEnd, beats,
     camera: buildCamera(beats),
     zoneOps: [], tags: [], lines: [], paints: [], players: [], balls: [], titles: [], captions: [], voices: [],
-    brand: {}, slowmo: [], sfx: [], mysteries: [],
+    brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], sfx: [], mysteries: [],
   };
   const swoosh = "assets/sfx/swoosh.mp3", kick = "assets/sfx/kick.mp3", ding = "assets/sfx/ding.mp3";
 
@@ -189,7 +196,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
 
     // brand blocks
     if (beat.brand === "hook") prog.brand.hook = { start: T0, d: Math.min(d, BRAND_BLOCKS.hook!.seconds!) };
-    if (beat.brand === "endcard") {
+    if (beat.brand === "endcard" || beat.brand === "next-part") {
       const title = typeof beat.title === "string" ? beat.title : beat.title?.key;
       prog.brand.endcard = { start: T0, d, ...(title ? { title } : {}) };
       prog.sfx.push({ src: swoosh, start: T0 - 0.05, d: 0.39, volume: 0.55, rate: 1.15 }, { src: kick, start: T0 + 1.98, d: 0.261, volume: 0.5 });
@@ -218,7 +225,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
         case "label": {
           const colour = z.colour ?? PAGE.colour[zoneDef(z.id)?.colour ?? "lanes"];
           if (z.spot || z.until != null || z.colour)
-            prog.tags.push({ beat: beat.id, text: z.text ?? "", raw: false, colour, ink: inkOn(colour), spot: (z.spot as Pt) ?? (spotOf(z.id) as Pt), size: z.size ?? 40, t: zt, ...(z.until != null ? { hide: at(z.until) } : {}) });
+            prog.tags.push({ beat: beat.id, text: z.text ?? "", raw: false, colour, ink: inkOn(colour), spot: (z.spot as Pt) ?? (spotOf(z.id) as Pt), size: z.size ?? 40, t: zt, ...(z.for ? { d: z.for } : {}), ...(z.until != null ? { hide: at(z.until) } : {}) });
           else prog.zoneOps.push({ zone: z.id, op: "label", t: zt, text: z.text ?? "", raw: false, size: z.size });
           break;
         }
@@ -235,42 +242,98 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
         prog.zoneOps.push({ zone: m.zone, op: "label", t: at(m.at), text: "?", raw: true, size });
         prog.mysteries.push({ beat: beat.id, zone: m.zone, t: at(m.at), size });
         prog.sfx.push({ src: ding, start: at(m.at) - 0.02, d: 1.045, volume: 0.6 });
+      } else if (m.mark === "ring") {
+        prog.marks.push({ beat: beat.id, kind: "ring", spot: m.spot as Pt, size: m.r ?? 2.2, t: at(m.at), hide: at(m.until, m.at + 0.8) });
+        if (m.flash !== false) prog.flashes.push(at(m.at) + 0.15);
+        prog.sfx.push({ src: "assets/sfx/miss.mp3", start: at(m.at) + 0.13, d: 0.548, volume: 0.7 });
+      } else if (m.mark === "tick") {
+        prog.marks.push({ beat: beat.id, kind: "tick", spot: m.spot as Pt, size: m.size ?? 2.4, t: at(m.at), hide: at(m.until, m.at + 1.2) });
+        prog.sfx.push({ src: ding, start: at(m.at), d: 0.95, volume: 0.45 });
       } else {
         prog.paints.push({ beat: beat.id, text: m.text, spot: m.spot as Pt, t: at(m.at), ...(m.until != null ? { hide: at(m.until) } : {}), ...(m.h ? { h: m.h } : {}), ...(m.colour ? { colour: m.colour } : {}) });
       }
     }
 
-    // the play
+    // the play: one part, or several parts on one clock each (the same player ids are the same players)
     if (beat.play) {
-      const def = beat.play.def ?? (beat.play.id ? PLAYS[beat.play.id] : undefined);
-      if (def) {
-        const cp: CompiledPlay = compilePlay(def, E);
-        const slow = slowmoList(beat.play.slowmo);
-        const clock = actionClock(at(beat.play.at), cp.length, T0, slow);
-        const show = at(beat.play.show, 0.2), hide = at(beat.play.hide, d - 0.15);
-        const zoneColour = beat.play.zone ? PAGE.colour[zoneDef(beat.play.zone)?.colour ?? "lanes"] : "#FFFFFF";
-        for (const p of def.players)
-          prog.players.push({ beat: beat.id, id: p.id, kit: p.kit, pos: (tt) => cp.pos[p.id]!(clock.at(tt)), show: show + (p.delay ?? 0), hide });
-        for (const tr of cp.trails)
-          prog.lines.push({ beat: beat.id, from: tr.from, to: (tt) => cp.pos[tr.id]!(clock.at(tt)), t: clock.reelAt(tr.at), d: 0.01, ease: "power3.inOut", hide: hide - 0.1, colour: "#FFFFFF", width: 4, dash: "14 10" });
-        for (const l of cp.lines) {
-          const zoneLine = l.kind === "zone" && beat.play.zone;
-          prog.lines.push({ beat: beat.id, from: l.from, to: (tt) => l.head(clock.at(tt)), t: clock.reelAt(l.at), d: 0.01, ease: "power3.inOut", hide: hide - 0.1, colour: zoneLine ? zoneColour : "#FFFFFF", width: zoneLine ? 5 : 4, dash: "14 10" });
+      const ref = beat.play;
+      const parts = (ref.parts ?? [{ id: ref.id, def: ref.def, at: ref.at, slowmo: ref.slowmo, freeze: ref.freeze, rewind: ref.rewind }])
+        .map((pt) => ({ pt, def: pt.def ?? (pt.id ? PLAYS[pt.id] : undefined) }))
+        .filter((x): x is { pt: typeof x.pt; def: PlayDef } => !!x.def)
+        .map(({ pt, def }) => {
+          const cp: CompiledPlay = compilePlay(def, E);
+          const slow = listOf(pt.slowmo);
+          return { def, cp, slow, start: at(pt.at), clock: actionClock(at(pt.at), cp.length, T0, slow, listOf(pt.freeze), pt.rewind), rewind: pt.rewind };
+        });
+      if (parts.length) {
+        const show = at(ref.show, 0.2), hide = at(ref.hide, d - 0.15), linesHide = ref.linesHide != null ? at(ref.linesHide) : hide - 0.1;
+        const zoneColour = ref.zone ? PAGE.colour[zoneDef(ref.zone)?.colour ?? "lanes"] : "#FFFFFF";
+        /** the part playing at reel time t */
+        const active = (t: number) => {
+          let k = 0;
+          for (let i = 1; i < parts.length; i++) if (t >= parts[i]!.start) k = i;
+          return k;
+        };
+        const ids = [...new Set(parts.flatMap((p) => p.def.players.map((q) => q.id)))];
+        for (const id of ids) {
+          const first = parts.find((p) => p.def.players.some((q) => q.id === id))!;
+          const me = first.def.players.find((q) => q.id === id)!;
+          const pos = (tt: number): Pt => {
+            const k = active(tt);
+            for (let i = k; i >= 0; i--) if (parts[i]!.cp.pos[id]) return parts[i]!.cp.pos[id]!(parts[i]!.clock.at(tt));
+            return first.cp.pos[id]!(0);
+          };
+          prog.players.push({ beat: beat.id, id, kit: me.kit, pos, show: show + (me.delay ?? 0), hide });
         }
-        if (cp.ball) {
-          const ball = cp.ball;
-          prog.balls.push({ beat: beat.id, pos: (tt) => ball.pos(clock.at(tt)), h: (tt) => ball.h(clock.at(tt)), show: show + (def.ballDelay ?? 0), hide });
+        for (const p of parts) {
+          for (const tr of p.cp.trails)
+            prog.lines.push({ beat: beat.id, from: tr.from, to: (tt) => p.cp.pos[tr.id]!(p.clock.at(tt)), t: p.clock.reelAt(tr.at), d: 0.01, ease: "power3.inOut", hide: linesHide, colour: "#FFFFFF", width: 4, dash: "14 10" });
+          for (const l of p.cp.lines) {
+            const zoneLine = l.kind === "zone" && ref.zone;
+            prog.lines.push({ beat: beat.id, from: l.from, to: (tt) => l.head(p.clock.at(tt)), t: p.clock.reelAt(l.at), d: 0.01, ease: "power3.inOut", hide: linesHide, colour: zoneLine ? zoneColour : "#FFFFFF", width: l.width ?? (zoneLine ? 6 : 4), dash: "14 10" });
+          }
+          const lastShot = p.def.ball?.some((e) => e.type === "shot");
+          p.cp.kicks.forEach((k, i) => prog.sfx.push({ src: kick, start: p.clock.reelAt(k), d: 0.261, volume: i === p.cp.kicks.length - 1 && lastShot ? 0.9 : 0.7 }));
+          for (const s of p.slow.filter((w) => w.speed < 1)) {
+            prog.slowmo.push([T0 + s.at, T0 + s.at + s.for]);
+            prog.sfx.push({ src: swoosh, start: T0 + s.at - 0.2, d: 0.82, volume: 0.45, rate: 0.6 });
+          }
+          if (p.rewind) {
+            prog.rewinds.push([T0 + p.rewind.at, T0 + p.rewind.at + p.rewind.for]);
+            prog.sfx.push({ src: "assets/sfx/rewind.mp3", start: T0 + p.rewind.at, d: 0.94, volume: 0.8 });
+          }
         }
-        cp.kicks.forEach((k, i) => prog.sfx.push({ src: kick, start: clock.reelAt(k), d: 0.261, volume: i === cp.kicks.length - 1 && def.ball?.some((e) => e.type === "shot") ? 0.9 : 0.7 }));
-        for (const s of slow) {
-          prog.slowmo.push([T0 + s.at, T0 + s.at + s.for]);
-          prog.sfx.push({ src: swoosh, start: T0 + s.at - 0.2, d: 0.82, volume: 0.45, rate: 0.6 });
+        const withBall = parts.filter((p) => p.cp.ball);
+        if (withBall.length) {
+          const ballAt = (tt: number) => {
+            const k = active(tt);
+            for (let i = k; i >= 0; i--) if (parts[i]!.cp.ball) return parts[i]!;
+            return withBall[0]!;
+          };
+          prog.balls.push({
+            beat: beat.id,
+            pos: (tt) => { const p = ballAt(tt); return p.cp.ball!.pos(p.clock.at(tt)); },
+            h: (tt) => { const p = ballAt(tt); return p.cp.ball!.h(p.clock.at(tt)); },
+            show: show + (withBall[0]!.def.ballDelay ?? 0),
+            hide,
+          });
         }
       }
     }
 
+    // the rule frame: the zones lit one after another, one word of the list on each
+    if (beat.rule) {
+      const r = beat.rule;
+      r.zones.forEach((id, i) => {
+        prog.zoneOps.push({ zone: id, op: "light", t: at(r.at) + i * 0.1, d: 0.4, o: { fill: r.fill ?? 0.9 } });
+        const colour = PAGE.colour[zoneDef(id)?.colour ?? "lanes"];
+        prog.tags.push({ beat: beat.id, text: `${r.words}.${i}`, raw: false, colour, ink: inkOn(colour), spot: (spotOf(id) as Pt) ?? [34, 52.5], size: r.size ?? 78, t: at(r.at) + 0.4 + i * (r.step ?? 0.7), d: 0.45 });
+        prog.sfx.push({ src: ding, start: at(r.at) + 0.35 + i * (r.step ?? 0.7), d: 0.95, volume: 0.45 });
+      });
+    }
+
     // words
-    if (beat.title && beat.brand !== "endcard") {
+    if (beat.title && beat.brand !== "endcard" && beat.brand !== "next-part") {
       const tt = typeof beat.title === "string" ? { key: beat.title } : beat.title;
       const c = opts.copy?.[tt.key] as Record<string, unknown> | undefined;
       const style = tt.style ?? (c && "l1" in c ? "card" : "zone");
@@ -281,13 +344,21 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
         if (z) (bar = PAGE.colour[z.colour]), (ink = inkOn(bar));
       }
       const start = at(tt.at);
-      prog.titles.push({ beat: beat.id, key: tt.key, style, start, end: at(tt.until, d - 0.05), first: start === 0, ...(bar ? { bar } : {}), ink });
+      prog.titles.push({ beat: beat.id, key: tt.key, style, start, end: at(tt.until, d - 0.05), first: beat.brand === "hook" && start === T0, ...(bar ? { bar } : {}), ink });
     }
     if (beat.caption) {
       const c = typeof beat.caption === "string" ? { key: beat.caption } : beat.caption;
       prog.captions.push({ beat: beat.id, key: c.key, start: at(c.at, 0.5), end: at(c.until, d - 0.5) });
     }
     if (beat.voice) prog.voices.push({ beat: beat.id, line: beat.voice.line, start: at(beat.voice.at, 0.15), style: beat.voice.style ?? "calm" });
+  }
+  // the pitch is drawn until the camera's last pose (the end card's sheet slides over it), at least
+  // until the end card starts; the words until the last title or caption leaves
+  if (endBeat) {
+    const lastPose = Math.max(...beats.filter((b) => b.beat.shot).map((b) => Math.max(...shotPoses(b.beat.shot!, b.beat.d).map((p) => b.start + p.at))), 0);
+    prog.stageEnd = Math.min(total, Math.max(endBeat.start + 0.2, lastPose));
+    prog.wordsEnd = Math.max(endBeat.start, ...prog.titles.map((t) => t.end), ...prog.captions.map((c) => c.end));
+    for (const op of prog.zoneOps) if (op.op === "breathe" && op.until === stageEnd) op.until = prog.stageEnd;
   }
   prog.sfx.sort((a, b) => a.start - b.start);
   for (const s of prog.sfx) s.start = Math.max(0, +s.start.toFixed(3));

@@ -9,7 +9,7 @@
  * (`foot`, default 0.7 m from the player towards where the ball goes), every later event starts
  * where the previous one ended. A pass to a player ends 0.7 m in front of him, towards the passer.
  */
-import type { BallEvent, PlayDef, Slowmo } from "@pss/schema";
+import type { BallEvent, Freeze, PlayDef, Rewind, Slowmo } from "@pss/schema";
 import { clamp, ease as builtinEase, move, warp, type EaseResolver } from "./maths";
 import type { Pt } from "./page";
 
@@ -19,8 +19,9 @@ const toward = (a: Pt, b: Pt, m: number): Pt => {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
   return [a[0] + (dx / l) * m, a[1] + (dy / l) * m];
 };
-const eventEnd = (e: BallEvent) => e.at + e.d + (e.type === "shot" && e.net ? NET_SECONDS : 0);
-/** how long the ball takes to roll on into the net after a shot */
+const netFor = (e: BallEvent) => (e.type === "shot" && e.net ? (e.netFor ?? NET_SECONDS) : 0);
+const eventEnd = (e: BallEvent) => e.at + e.d + netFor(e);
+/** how long the ball takes to roll on into the net after a shot (default) */
 export const NET_SECONDS = 0.15;
 
 export interface PassLine {
@@ -30,6 +31,7 @@ export interface PassLine {
   /** the head of the line (the ball, held at the end once the event is over) */
   head: (m: number) => Pt;
   kind: "dashed" | "zone";
+  width?: number;
 }
 export interface CompiledPlay {
   /** action seconds: when the last run or ball event ends */
@@ -83,6 +85,22 @@ export function compilePlay(def: PlayDef, E: EaseResolver = builtinEase): Compil
   let ballAt: Pt | null = null;
   for (const e of events) {
     length = Math.max(length, eventEnd(e));
+    if (e.type === "dribble" && e.to) {
+      // the ball runs from where it is (first event: the dribbler's foot) to the spot
+      const f = who(e.by), to = e.to as Pt;
+      const start: Pt = ballAt ?? (e.foot ? add(f(e.at), e.foot) : toward(f(e.at), to, FOOT));
+      legs.push({ t0: e.at, t1: e.at + e.d, p: move(start, to, e.at, e.at + e.d, e.ease ?? "power1.inOut", E) });
+      ballAt = to;
+      continue;
+    }
+    if (e.type === "dribble" && e.foot) {
+      // at a fixed offset from where the dribbler will be `lead` seconds later
+      const f = who(e.by), off = e.foot, lead = e.lead ?? 0, t1 = e.at + e.d;
+      const at = (m: number): Pt => add(f(Math.min(t1, m + lead)), off);
+      legs.push({ t0: e.at, t1, p: (m) => at(Math.min(m, t1)) });
+      ballAt = at(t1);
+      continue;
+    }
     if (e.type === "dribble") {
       const f = who(e.by);
       // at his foot, 0.6 m ahead in the direction he is running (still: towards their goal)
@@ -109,14 +127,14 @@ export function compilePlay(def: PlayDef, E: EaseResolver = builtinEase): Compil
     legs.push({ t0, t1, p, h: lift ? (m) => lift * Math.sin(Math.PI * clamp((m - t0) / (t1 - t0), 0, 1)) : undefined });
     ballAt = to;
     if (e.type === "shot" && e.net) {
-      const into: Pt = [to[0] - 0.1, to[1] + e.net];
-      legs.push({ t0: t1, t1: t1 + NET_SECONDS, p: move(to, into, t1, t1 + NET_SECONDS, "power2.out", E) });
+      const into: Pt = [to[0] - 0.1, to[1] + e.net], nf = netFor(e);
+      legs.push({ t0: t1, t1: t1 + nf, p: move(to, into, t1, t1 + nf, "power2.out", E) });
       ballAt = into;
     }
     if (e.type !== "touch") {
       kicks.push(e.at);
       const kind = e.line ?? (e.type === "shot" ? "zone" : "dashed");
-      if (kind !== "none") lines.push({ at: e.at, from: start, head: (m) => p(clamp(m, t0, t1)), kind });
+      if (kind !== "none") lines.push({ at: e.at, from: start, head: (m) => p(clamp(m, t0, t1)), kind, ...(e.lineWidth ? { width: e.lineWidth } : {}) });
     }
   }
   const ball = legs.length
@@ -142,36 +160,61 @@ export function compilePlay(def: PlayDef, E: EaseResolver = builtinEase): Compil
 }
 
 /**
- * The play's clock: reel seconds -> action seconds. The action starts at `start` (reel seconds),
- * runs at speed 1 except inside each slow-motion window (reel seconds from `beatStart`), and holds
- * once the play is over. Returns the warp and its inverse (action -> reel), for sounds and lines.
+ * The play's clock: reel seconds -> action seconds. The action starts at `start` (reel seconds) and
+ * runs at speed 1, except inside each window (beat seconds from `beatStart`): a slow-motion (or
+ * catch-up) window runs at its speed, a freeze stands still, a rewind runs back to its `to`. The
+ * action never passes the end of the play: it holds there until a rewind or the end of the beat.
+ * Returns the warp and its inverse (action -> reel, the first time), for sounds and pass lines.
  */
-export function actionClock(start: number, length: number, beatStart: number, slowmo: readonly Slowmo[] = []) {
+export function actionClock(start: number, length: number, beatStart: number, slowmo: readonly Slowmo[] = [], freeze: readonly Freeze[] = [], rewind?: Rewind) {
+  type W = { a: number; b: number; kind: "speed" | "freeze" | "rewind"; speed: number; to: number };
+  const wins: W[] = [
+    ...slowmo.map((s) => ({ a: beatStart + s.at, b: beatStart + s.at + s.for, kind: "speed" as const, speed: s.speed, to: 0 })),
+    ...freeze.map((s) => ({ a: beatStart + s.at, b: beatStart + s.at + s.for, kind: "freeze" as const, speed: 0, to: 0 })),
+    ...(rewind ? [{ a: beatStart + rewind.at, b: beatStart + rewind.at + rewind.for, kind: "rewind" as const, speed: 0, to: rewind.to ?? 0 }] : []),
+  ].sort((x, y) => x.a - y.a);
   const pts: [number, number][] = [[start, 0]];
-  let t = start, m = 0;
-  for (const s of [...slowmo].sort((a, b) => a.at - b.at)) {
-    const a = Math.max(beatStart + s.at, t), b = beatStart + s.at + s.for;
-    if (b <= t || m >= length) continue;
-    if (a > t) {
-      const run = Math.min(a - t, length - m);
-      t += run; m += run;
-      pts.push([t, m]);
-      if (m >= length) break;
+  let t = start, m = 0, rewound = false;
+  const push = () => {
+    const last = pts[pts.length - 1]!;
+    if (t > last[0] + 1e-9) pts.push([t, m]);
+    else last[1] = m;
+  };
+  /** run forward at a speed until reel time `until`, holding at the play's end */
+  const run = (until: number, speed: number) => {
+    if (until <= t) return;
+    if (speed > 0 && m < length) {
+      const reach = t + (length - m) / speed;
+      if (reach < until) {
+        t = reach; m = length; push();
+      } else {
+        m += (until - t) * speed; t = until; push(); return;
+      }
     }
-    const slowRun = Math.min(b - t, (length - m) / s.speed);
-    t += slowRun; m += slowRun * s.speed;
-    pts.push([t, m]);
+    t = until; push();
+  };
+  for (const w of wins) {
+    if (w.b <= t) continue;
+    run(w.a, 1);
+    if (w.kind === "rewind") {
+      t = Math.max(t, w.a); push();
+      t = w.b; m = Math.min(m, Math.max(0, w.to)); push();
+      rewound = true;
+    } else {
+      run(w.b, w.speed);
+      rewound = false;
+    }
   }
-  if (m < length) pts.push([t + (length - m), length]);
+  // played to its end; after a rewind it stays where it was rewound to (the next part plays on)
+  if (m < length && !rewound) run(t + (length - m), 1);
   if (pts.length === 1) pts.push([start + 1, 0]);
   const f = warp(pts);
   const inv = (am: number): number => {
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1]!, b = pts[i]!;
-      if (am <= b[1] && b[1] > a[1]) return a[0] + ((am - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
+      if (am <= b[1] && b[1] > a[1] && am >= a[1]) return a[0] + ((am - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
     }
     return pts[pts.length - 1]![0];
   };
   return { at: f, reelAt: inv, points: pts };
 }
-

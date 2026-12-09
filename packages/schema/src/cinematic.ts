@@ -105,6 +105,10 @@ export const MarkSchema = z.discriminatedUnion("mark", [
   }),
   /** the mystery zone: a big "?" on a plate in the zone's colour */
   z.strictObject({ mark: z.literal("?"), zone: z.string().min(1), at: Seconds.default(0), size: z.number().positive().optional() }),
+  /** the loss: a red ring on the grass around a spot, and a red flash over the picture */
+  z.strictObject({ mark: z.literal("ring"), spot: SpotSchema, at: Seconds.default(0), until: z.number().optional(), r: z.number().positive().optional(), flash: z.boolean().optional() }),
+  /** the right way: a green tick on the grass at a spot */
+  z.strictObject({ mark: z.literal("tick"), spot: SpotSchema, at: Seconds.default(0), until: z.number().optional(), size: z.number().positive().optional() }),
   /** a word painted flat on the grass */
   z.strictObject({
     mark: z.literal("paint"),
@@ -138,13 +142,14 @@ const PassTo = z.union([SpotSchema, z.string().min(1)]);
 const LineKind = z.enum(["dashed", "zone", "none"]);
 export const BallEventSchema = z.discriminatedUnion("type", [
   /** along the grass from a player's foot to a spot or a player */
-  z.strictObject({ type: z.literal("pass"), from: z.string(), to: PassTo, at: z.number().nonnegative(), d: z.number().positive(), ease: Ease.optional(), line: LineKind.optional(), foot: SpotSchema.optional() }),
-  /** the ball stays at the player's foot while he moves */
-  z.strictObject({ type: z.literal("dribble"), by: z.string(), at: z.number().nonnegative(), d: z.number().positive() }),
+  z.strictObject({ type: z.literal("pass"), from: z.string(), to: PassTo, at: z.number().nonnegative(), d: z.number().positive(), ease: Ease.optional(), line: LineKind.optional(), lineWidth: z.number().positive().optional(), foot: SpotSchema.optional() }),
+  /** the ball stays at the player's foot while he moves: 0.6 m ahead of him, or at `foot` (an offset),
+   *  where he will be `lead` seconds later; with `to`, it runs from where it is to that spot instead */
+  z.strictObject({ type: z.literal("dribble"), by: z.string(), at: z.number().nonnegative(), d: z.number().positive(), to: SpotSchema.optional(), ease: Ease.optional(), foot: SpotSchema.optional(), lead: z.number().nonnegative().optional() }),
   /** a short touch to a spot */
   z.strictObject({ type: z.literal("touch"), by: z.string(), to: SpotSchema, at: z.number().nonnegative(), d: z.number().positive(), ease: Ease.optional() }),
   /** a shot to a spot, lifted off the grass by `lift` metres at its highest; `net` metres rolled on into the net */
-  z.strictObject({ type: z.literal("shot"), from: z.string(), to: SpotSchema, at: z.number().nonnegative(), d: z.number().positive(), ease: Ease.optional(), lift: z.number().nonnegative().optional(), line: LineKind.optional(), foot: SpotSchema.optional(), net: z.number().nonnegative().optional() }),
+  z.strictObject({ type: z.literal("shot"), from: z.string(), to: SpotSchema, at: z.number().nonnegative(), d: z.number().positive(), ease: Ease.optional(), lift: z.number().nonnegative().optional(), line: LineKind.optional(), lineWidth: z.number().positive().optional(), foot: SpotSchema.optional(), net: z.number().nonnegative().optional(), netFor: z.number().positive().optional() }),
 ]);
 export const PlayDefSchema = z.strictObject({
   players: z.array(CinePlayerSchema).min(1),
@@ -152,23 +157,44 @@ export const PlayDefSchema = z.strictObject({
   /** seconds after the play's own appear time that the ball appears */
   ballDelay: z.number().nonnegative().optional(),
 });
-export const SlowmoSchema = z.strictObject({ at: Seconds, for: z.number().positive(), speed: z.number().positive().max(1) });
+/** A window of the play's clock at another speed (beat seconds): under 1 is slow motion (the edges
+ *  darken), over 1 catches up. */
+export const SlowmoSchema = z.strictObject({ at: Seconds, for: z.number().positive(), speed: z.number().positive().max(4) });
+/** The play stands still (beat seconds). */
+export const FreezeSchema = z.strictObject({ at: Seconds, for: z.number().positive() });
+/** The play runs back to action second `to` (default 0) over `for` seconds, with the rewind look. */
+export const RewindSchema = z.strictObject({ at: Seconds, for: z.number().positive(), to: z.number().nonnegative().optional() });
+const TimeControls = {
+  slowmo: z.union([SlowmoSchema, z.array(SlowmoSchema)]).optional(),
+  freeze: z.union([FreezeSchema, z.array(FreezeSchema)]).optional(),
+  rewind: RewindSchema.optional(),
+};
+/** One part of a play in several parts (the wrong way, the rewind, then the right way): a play of
+ *  its own with its own clock; a player id in several parts is the same player on the pitch. */
+export const PlayPartSchema = z
+  .strictObject({ id: z.string().optional(), def: PlayDefSchema.optional(), at: Seconds.default(0), ...TimeControls })
+  .refine((p) => !!p.id !== !!p.def, "a part has an id (from the library) or a def (written here), not both");
 export const PlayRefSchema = z
   .strictObject({
     /** a play of the library ("pitch-map/half-space") */
     id: z.string().optional(),
     /** or the play written here */
     def: PlayDefSchema.optional(),
+    /** or a play in parts, each starting at its own beat second */
+    parts: z.array(PlayPartSchema).min(1).optional(),
     /** beat seconds the action starts */
     at: Seconds.default(0),
     /** beat seconds the players appear and leave (default 0.2 and the beat's end) */
     show: z.number().optional(),
     hide: z.number().optional(),
+    /** beat seconds the pass lines leave (default 0.1 s before the players) */
+    linesHide: z.number().optional(),
     /** the zone whose colour a "zone" pass line takes */
     zone: z.string().optional(),
-    slowmo: z.union([SlowmoSchema, z.array(SlowmoSchema)]).optional(),
+    ...TimeControls,
   })
-  .refine((p) => !!p.id !== !!p.def, "a play has an id (from the library) or a def (written here), not both");
+  .refine((p) => [p.id, p.def, p.parts].filter((x) => x != null).length === 1, "a play has one of: an id (from the library), a def (written here), or parts")
+  .refine((p) => !p.parts || (p.slowmo == null && p.freeze == null && p.rewind == null), "a play in parts sets its clock on each part");
 
 export const TitleSchema = z.union([
   CopyKeySchema,
@@ -193,6 +219,18 @@ export const VoiceSchema = z.strictObject({
   style: z.enum(["calm", "lively"]).optional(),
 });
 
+/** The rule frame: zones lit one after another, one word of a copy list on each, to read. */
+export const RuleFrameSchema = z.strictObject({
+  zones: z.array(z.string().min(1)).min(1),
+  /** a copy key holding one word per zone ("ground.rule") */
+  words: CopyKeySchema,
+  at: Seconds.default(0.2),
+  /** seconds between two words */
+  step: z.number().positive().optional(),
+  fill: z.number().min(0).max(1.5).optional(),
+  size: z.number().positive().optional(),
+});
+
 export const BRANDS = ["hook", "endcard", "next-part"] as const;
 export const CinematicBeatSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9][\w-]{0,31}$/, "a short beat id such as hook or half-space"),
@@ -202,6 +240,7 @@ export const CinematicBeatSchema = z.strictObject({
   zones: z.array(ZoneActionSchema).optional(),
   marks: z.array(MarkSchema).optional(),
   play: PlayRefSchema.optional(),
+  rule: RuleFrameSchema.optional(),
   title: TitleSchema.optional(),
   caption: CaptionSchema.optional(),
   voice: VoiceSchema.optional(),
@@ -229,6 +268,10 @@ export type BallEvent = z.infer<typeof BallEventSchema>;
 export type PlayDef = z.infer<typeof PlayDefSchema>;
 export type PlayRef = z.infer<typeof PlayRefSchema>;
 export type Slowmo = z.infer<typeof SlowmoSchema>;
+export type Freeze = z.infer<typeof FreezeSchema>;
+export type Rewind = z.infer<typeof RewindSchema>;
+export type PlayPart = z.infer<typeof PlayPartSchema>;
+export type RuleFrame = z.infer<typeof RuleFrameSchema>;
 export type Title = z.infer<typeof TitleSchema>;
 export type Caption = z.infer<typeof CaptionSchema>;
 export type Voice = z.infer<typeof VoiceSchema>;

@@ -37,6 +37,12 @@ export const EDGES: Record<string, [Pt, Pt]> = {
 
 const MV = PAGE.movements, X = PAGE.examples;
 const plus = (p: Pt, d: Pt): Pt => [p[0] + d[0], p[1] + d[1]];
+const B = MV.thirds.buildup, M = MV.thirds.middle, Fi = MV.thirds.finishing;
+/** their 9 presses the right way only pressStop metres, along the line he pressed the wrong way */
+const press = (() => {
+  const d: Pt = [B.pressTo[0] - B.their9[0], B.pressTo[1] - B.their9[1]], l = Math.hypot(d[0], d[1]);
+  return plus(B.their9, [(d[0] / l) * B.pressStop, (d[1] / l) * B.pressStop]);
+})();
 
 /** Named plays: the one short movement per zone on the page (playbook/pitch-map.md, "movements"). */
 export const PLAYS: Record<string, PlayDef> = {
@@ -73,6 +79,54 @@ export const PLAYS: Record<string, PlayDef> = {
       { id: "8", kit: "home", at: MV.gap.from, delay: 0.05, trail: true, runs: [{ to: MV.gap.to, at: 0, d: MV.gap.seconds, ease: "power1.inOut" }] },
     ],
   },
+  // Zone 1 (a), the build-up's wrong way: our 4 dribbles inside and loses it to their pressing 9.
+  "pitch-map/buildup-wrong": {
+    players: [
+      { id: "4", kit: "home", at: B.our4, runs: [{ to: B.dribbleTo, at: 0, d: 1.15, ease: "power1.in" }] },
+      { id: "3", kit: "home", at: B.our3 },
+      { id: "their9", kit: "away", at: B.their9, runs: [{ to: B.pressTo, at: 0, d: 1.15, ease: "power1.out" }, { to: B.winTo, at: 1.25, d: 0.55, ease: "power1.inOut" }] },
+    ],
+    ball: [
+      { type: "dribble", by: "4", to: plus(B.dribbleTo, [0.4, 0.4]), at: 0, d: 1.15, ease: "power1.in", foot: [0.5, 0.45] },
+      { type: "touch", by: "their9", to: plus(B.winTo, [-0.1, -0.7]), at: 1.2, d: 0.6, ease: "power1.inOut" },
+    ],
+  },
+  // Zone 1 (b), the build-up's right way: same start, our 4 passes at once to the free 3; their 9 stops after about 2 m.
+  "pitch-map/buildup-right": {
+    players: [
+      { id: "4", kit: "home", at: B.our4 },
+      { id: "3", kit: "home", at: B.our3 },
+      { id: "their9", kit: "away", at: B.their9, runs: [{ to: press, at: 0, d: 0.6, ease: "power2.out" }] },
+    ],
+    ball: [{ type: "pass", from: "4", to: plus(B.our3, [0.5, -0.2]), at: 0, d: 1.45, ease: "power1.out", foot: [-0.5, 0.3] }],
+  },
+  // Zone 1 (c), the middle: 5 -> 6 (half-turned), a touch forwards, the pass between their 6 and 8 to the free 10.
+  "pitch-map/middle": {
+    players: [
+      { id: "5", kit: "home", at: M.our5 },
+      { id: "6", kit: "home", at: M.our6, runs: [{ to: M.touchTo, at: 1.0, d: 0.5, ease: "power1.out" }] },
+      { id: "10", kit: "home", at: M.our10 },
+      { id: "their6", kit: "away", at: M.their6 },
+      { id: "their8", kit: "away", at: M.their8 },
+    ],
+    ball: [
+      { type: "pass", from: "5", to: plus(M.our6, [0.3, -0.5]), at: 0, d: 1.0, ease: "power1.out", foot: [-0.5, 0.4] },
+      { type: "touch", by: "6", to: plus(M.touchTo, [0.1, 0.6]), at: 1.0, d: 0.5, ease: "power1.out" },
+      { type: "pass", from: "6", to: plus(M.our10, [-0.3, -0.6]), at: 1.6, d: 1.3, ease: "power1.out", line: "zone" },
+    ],
+  },
+  // Zone 1 (d), finishing: our 9 takes on their 4 and shoots low across goal; their keeper dives, too late.
+  "pitch-map/finishing": {
+    players: [
+      { id: "9", kit: "home", at: Fi.our9, runs: [{ to: Fi.at4, at: 0.2, d: 0.8, ease: "power1.inOut" }, { to: Fi.cutTo, at: 1.0, d: 1.2, ease: "power1.inOut" }, { to: Fi.shootFrom, at: 2.2, d: 0.4, ease: "power1.out" }] },
+      { id: "their4", kit: "away", at: Fi.their4, runs: [{ to: Fi.their4Out, at: 0, d: 0.6, ease: "power2.out" }, { to: Fi.their4Chase, at: 1.3, d: 1.1, ease: "power1.in" }] },
+      { id: "keeper", kit: "keeper", at: Fi.keeper, runs: [{ to: plus(Fi.keeper, [-1.3, 0.4]), at: 2.65, d: 0.55, ease: "power2.out" }] },
+    ],
+    ball: [
+      { type: "dribble", by: "9", at: 0, d: 2.6, foot: [0.15, 0.55], lead: 0.12 },
+      { type: "shot", from: "9", to: Fi.shotTo, at: 2.6, d: 0.75, lift: 0.2, net: 1.3, netFor: 0.25 },
+    ],
+  },
   // Zone 7: cut-back from our 7 to our 9, one-touch side-foot finish low, 1 m inside the left post.
   "pitch-map/golden": {
     players: [
@@ -81,7 +135,7 @@ export const PLAYS: Record<string, PlayDef> = {
     ],
     ball: [
       { type: "pass", from: "7", to: MV.golden.meet, at: 0, d: MV.golden.passSeconds, ease: "power1.out", foot: [-0.5, -0.3] },
-      { type: "shot", from: "9", to: MV.golden.shotTo, at: MV.golden.passSeconds, d: MV.golden.shotSeconds, lift: 0.25, net: 1.4 },
+      { type: "shot", from: "9", to: MV.golden.shotTo, at: MV.golden.passSeconds, d: MV.golden.shotSeconds, lift: 0.25, net: 1.4, lineWidth: 5 },
     ],
   },
 };
@@ -90,7 +144,8 @@ export const PLAYS: Record<string, PlayDef> = {
 export const BRAND_BLOCKS: Record<string, { seconds?: number; built: boolean }> = {
   hook: { seconds: 2.4, built: true },
   endcard: { built: true },
-  "next-part": { built: false },
+  /** the end card whose payoff teases the next part (a copy key with l1, l2 and sub, no label) */
+  "next-part": { built: true },
 };
 
 export { ZONE_IDS };

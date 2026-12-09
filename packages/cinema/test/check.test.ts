@@ -50,7 +50,7 @@ describe("the shot-list schema", () => {
     ["a play with both an id and a def", (l: any) => (l.beats[2].play.def = { players: [{ id: "8", kit: "home", at: [0, 0] }] }), "beats[2].play"],
     ["a ball event of no known type", (l: any) => (l.beats[2].play = { def: { players: [{ id: "8", kit: "home", at: [0, 0] }], ball: [{ type: "volley", from: "8", to: [1, 1], at: 0, d: 1 }] } }), "beats[2].play.def.ball[0]"],
     ["words in the shot list instead of a copy key", (l: any) => (l.beats[1].caption = "New third, new job"), "beats[1].caption"],
-    ["a slow motion faster than real time", (l: any) => (l.beats[2].play.slowmo.speed = 2), "beats[2].play.slowmo"],
+    ["a play's clock faster than 4x", (l: any) => (l.beats[2].play.slowmo.speed = 5), "beats[2].play.slowmo"],
   ])("rejects %s", (_name, edit, path) => {
     const l = clone(trailer);
     edit(l);
@@ -80,7 +80,7 @@ describe("pnpm check-cinematic", () => {
       ["a shot's target", (l) => (l.beats[0].shot = { type: "push-in", on: "their-corner" }), /no zone or spot "their-corner"/],
       ["an edge", (l) => (l.beats[1].marks = [{ mark: "line", edge: "third-line-3" }]), /no edge "third-line-3"/],
       ["a copy key", (l) => (l.beats[1].caption = "zone15"), /copy key "zone15"/],
-      ["a brand block not built yet", (l) => (l.beats[2].brand = "next-part"), /not in the library yet/],
+      ["a next part's tease with nothing to tease", (l) => ((l.beats[2].brand = "next-part"), delete l.beats[2].title), /needs a title key/],
       ["a voice file", (l) => (l.beats[1].voice.line = "golden"), /no voice file/],
     ])("%s", (_n, edit, msg) => {
       const l = small();
@@ -170,5 +170,46 @@ describe("the camera", () => {
     const a = p.camera(half.start + 0.1), b = p.camera(half.start + 0.2);
     expect(a.some((v, i) => Math.abs(v - b[i]!) > 0.01)).toBe(true); // moving
     expect(p.camera(p.total + 5)).toEqual(p.camera(p.stageEnd + 0.5));
+  });
+});
+
+describe("stage 2: reel 2's shot list and its blocks", () => {
+  const reel2 = JSON.parse(read("reels/pitch-map-02-thirds/cinematic.json"));
+  const copy2 = JSON.parse(read("reels/pitch-map-02-thirds/copy.json"));
+  const V2: Record<string, number> = { buildup: 8.763, finishing: 6.083, rule: 5.421, ask: 3.792 };
+  const check2 = (l: unknown) => checkCinematic(l, { copy: copy2, voiceSeconds: (line) => V2[line], profiles, stepMs: 100 });
+
+  it("parses: a play in parts, a ring, the rule frame, the next part's tease", () => {
+    const r = parseCinematic(reel2);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const p = compile(r.value, { copy: copy2.en });
+    expect(p.rewinds).toEqual([[3.8, 4.8]]);
+    expect(p.flashes).toHaveLength(1);
+    expect(p.flashes[0]).toBeCloseTo(3.1, 9);
+    expect(p.slowmo.map((w) => w.map((x) => +x.toFixed(3)))).toEqual([[1.4, 2.9], [13, 15.3]]); // the catch-up window has no vignette
+    expect(p.brand.endcard).toEqual({ start: 24.8, d: 4, title: "ask.next" });
+    expect(p.stageEnd).toBeCloseTo(25.4, 9); // the rule's last pose: the pitch stays under the end card's sheet
+    expect(p.wordsEnd).toBeCloseTo(25.0, 9); // the ask card until 2.2 s into its 2 s beat
+    expect(p.players.map((q) => q.id)).toEqual(["4", "3", "their9", "9", "their4", "keeper"]);
+  });
+  it("only the safe-area findings the approved reel has (players near the right buttons, the keeper low)", () => {
+    expect(rules(check2(reel2))).toEqual(["safe"]);
+  });
+  it.each<[string, (l: any) => void, RegExp]>([
+    ["a part's play", (l) => (l.beats[0].play.parts[1].id = "pitch-map/buildup-maybe"), /no play "pitch-map\/buildup-maybe"/],
+    ["a rule frame's zone", (l) => (l.beats[2].rule.zones[2] = "third-attack"), /no zone "third-attack"/],
+    ["a rule frame with too few words", (l) => l.beats[2].rule.zones.push("zone14"), /one word per zone/],
+    ["a next-part tease with no title", (l) => delete l.beats[4].title, /needs a title key/],
+  ])("library: %s", (_n, edit, msg) => {
+    const l = structuredClone(reel2);
+    edit(l);
+    const fs = check2(l);
+    expect(fs.some((f) => f.rule === "library" && msg.test(f.message))).toBe(true);
+  });
+  it("schema: a play in parts sets its clock on each part, not on the play", () => {
+    const l = structuredClone(reel2);
+    l.beats[0].play.slowmo = { at: 1, for: 1, speed: 0.5 };
+    expect(rules(check2(l))).toEqual(["schema"]);
   });
 });

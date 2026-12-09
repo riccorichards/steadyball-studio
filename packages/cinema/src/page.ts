@@ -29,6 +29,8 @@ export const PAGE = {
   },
   /** the colour that is never a zone colour (the loss, the wrong way) */
   red: "#FF4D6D",
+  /** the right way's mark (never a zone colour either) */
+  green: "#22C55E",
   labelInk: "#1B1446", // text on a label plate (the zone's colour)
   fill: 0.35, // "fill at about 35% opacity, edge line 100%"
 
@@ -79,6 +81,16 @@ export const PAGE = {
     pocket: { our6: [30, 50] as Pt, our10: [34, 69.3] as Pt, touchTo: [35, 71] as Pt, facingStart: -80, facingEnd: 0, passSeconds: 1.4 },
     // Zone 6: our 8 runs through the gap (no ball), sprinting about 7 m/s; CB and FB stay put.
     gap: { from: [24, 70] as Pt, to: [20, 85] as Pt, crosses: [21.95, 77.7] as Pt, seconds: 2.2 },
+    // Zone 1, the thirds reel (pitch-map-02-thirds). Their players face our goal.
+    thirds: {
+      // (a) build-up WRONG way: our 4 dribbles inside and loses it to their pressing 9 (red flash)
+      // (b) build-up RIGHT way: same start, our 4 passes at once to the free 3; their 9 stops after ~2 m
+      buildup: { our4: [24, 20] as Pt, dribbleTo: [27.5, 22.5] as Pt, our3: [6, 30] as Pt, their9: [31, 28] as Pt, pressTo: [28.3, 23.4] as Pt, winTo: [28, 22] as Pt, pressStop: 2 },
+      // (c) middle: 5 -> 6 (half-turned), touch forwards, pass between their 6 and 8 to the free 10
+      middle: { our5: [40, 40] as Pt, our6: [30, 50] as Pt, touchTo: [30.4, 51.4] as Pt, our10: [34, 69.3] as Pt, their6: [27.2, 60.9] as Pt, their8: [40.8, 60.9] as Pt },
+      // (d) finishing: our 9 takes on their 4 and shoots low across goal; their goalkeeper dives, too late
+      finishing: { our9: [36, 79] as Pt, at4: [36, 82] as Pt, cutTo: [40, 88] as Pt, shootFrom: [40, 90] as Pt, shotTo: [31.3, 105] as Pt, their4: [34, 87] as Pt, their4Out: [35, 84.5] as Pt, their4Chase: [36.5, 87] as Pt, keeper: [35.5, 102.5] as Pt },
+    },
     // Zone 7: cut-back from our 7 to our 9, one-touch side-foot finish low, 1 m inside the left post.
     golden: { our7: [48, 102] as Pt, meet: [32, 95.5] as Pt, our9From: [35, 90] as Pt, shotTo: [31.3, 105] as Pt, passSeconds: 1.2, shotSeconds: 0.45 },
   },
