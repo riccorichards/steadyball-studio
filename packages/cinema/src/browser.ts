@@ -1,0 +1,10 @@
+/**
+ * The library for the browser: cinematic/pitch-map/assets/cinema.js (pnpm --filter @pss/cinema bundle)
+ * puts it on window.Cinema for the HyperFrames compositions (compositions/cinema/*.html).
+ */
+import { compile, copyAt } from "./compile";
+import { buildStage, words } from "./stage";
+
+const api = { compile, buildStage, words, copyAt };
+(globalThis as unknown as { Cinema: typeof api }).Cinema = api;
+export default api;

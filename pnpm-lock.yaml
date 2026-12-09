@@ -157,6 +157,12 @@ importers:
 
   packages/checker-render: {}
 
+  packages/cinema:
+    dependencies:
+      '@pss/schema':
+        specifier: workspace:*
+        version: link:../schema
+
   packages/geometry: {}
 
   packages/player:

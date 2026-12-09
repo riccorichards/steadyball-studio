@@ -1,0 +1,46 @@
+/**
+ * The program drawn with the scene: every zone action, plate, line, word on the grass, player and
+ * ball in place, the camera set. After this, scene.render(t) draws any moment of the reel.
+ */
+import { copyAt, type Program } from "./compile";
+import { createScene, type SceneOptions } from "./scene";
+
+/** The words of a copy key in one language (an array or object key yields nothing). */
+export function words(copy: unknown, key: string): string {
+  const v = copyAt(copy, key);
+  return typeof v === "string" ? v : "";
+}
+
+export function buildStage(svg: SVGSVGElement, prog: Program, copy: unknown, opts: SceneOptions = {}) {
+  const map = createScene(svg, opts);
+  map.cameraFn(prog.camera);
+  for (const op of prog.zoneOps) {
+    const z = map.zone(op.zone);
+    if (!z) continue;
+    if (op.op === "light") z.light(op.t, op.d, op.o);
+    else if (op.op === "halo") z.halo(op.t, op.v, op.d);
+    else if (op.op === "dim") z.dim(op.t, op.level, op.d);
+    else if (op.op === "off") z.off(op.t, op.d);
+    else if (op.op === "breathe") z.breathe(op.t, op.until, op.depth);
+    else z.label(op.raw ? op.text : words(copy, op.text), op.t, { raw: op.raw, ...(op.size ? { size: op.size } : {}) });
+  }
+  for (const tg of prog.tags) {
+    const it = map.tag(tg.raw ? tg.text : words(copy, tg.text), tg.colour, tg.spot, { size: tg.size, ink: tg.ink, raw: tg.raw }).show(tg.t);
+    if (tg.hide != null) it.hide(tg.hide);
+  }
+  for (const l of prog.lines) {
+    const it = map.line(l.from, l.to, { color: l.colour, width: l.width, ...(l.dash ? { dash: l.dash } : {}) }).draw(l.t, l.d, l.ease);
+    if (l.hide != null) it.hide(l.hide);
+  }
+  for (const p of prog.paints) {
+    const it = map.paint(words(copy, p.text), p.spot, { ...(p.h ? { h: p.h } : {}), ...(p.colour ? { color: p.colour } : {}) }).show(p.t);
+    if (p.hide != null) it.hide(p.hide);
+  }
+  // the order the original scene made them in: players, then the ball of each beat
+  const beatsWithActors = [...new Set([...prog.players.map((p) => p.beat), ...prog.balls.map((b) => b.beat)])];
+  for (const id of beatsWithActors) {
+    for (const p of prog.players.filter((q) => q.beat === id)) map.player(p.pos, { kit: p.kit }).show(p.show).hide(p.hide);
+    for (const b of prog.balls.filter((q) => q.beat === id)) map.ball(b.pos, b.h).show(b.show).hide(b.hide);
+  }
+  return map;
+}

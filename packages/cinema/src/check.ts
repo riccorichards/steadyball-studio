@@ -1,0 +1,361 @@
+/**
+ * `pnpm check-cinematic <cinematic.json>` (docs/pm/specs/studio-library.md, "The check"). It fails when:
+ *   schema   the file doesn't match the schema;
+ *   library  a zone, play, shot, edge, brand block or copy key doesn't exist in the library or in
+ *            copy.json, in every language (or a voice file is missing);
+ *   voice    a voice line runs past its window: from its start to the next voice line (or the end
+ *            of the reel), in any language;
+ *   safe     a text or a key drawing (plate, "?", player, ball) leaves the social safe area;
+ *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone;
+ *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s).
+ * Every finding names the beat, the time and the element.
+ */
+import { parseCinematic, type Cinematic } from "@pss/schema";
+import { compile, copyAt, shotPoses, type Program } from "./compile";
+import { BRAND_BLOCKS, EDGES, PLAYS, isTarget, zoneRect } from "./library";
+import { NEAR, PLAYER_H, V, camera, scr, toCam } from "./maths";
+import { NO_THIRDS_UNDER, PAGE, SERIES, ZONES, zoneCentre, zoneDef, type Pt } from "./page";
+import { compilePlay } from "./play";
+
+export type CineRule = "schema" | "library" | "voice" | "safe" | "page" | "length";
+export const CINE_RULES: Record<CineRule, string> = {
+  schema: "the file matches the shot-list schema",
+  library: "every zone, play, shot, edge, brand block and copy key exists, in every language",
+  voice: "every voice line fits before the next one starts (and before the reel ends), in every language",
+  safe: "every text and key drawing inside the social safe area",
+  page: "the page's rules: no red, no third under Zone 14 or the golden zone",
+  length: "the reel's length is inside its series' range",
+};
+export interface CineFinding {
+  rule: CineRule;
+  /** the beat ("3 half-space"), or the file */
+  where: string;
+  /** reel seconds (from-to) */
+  from?: number;
+  to?: number;
+  element: string;
+  message: string;
+  langs?: string[];
+}
+export interface Box { x: number; y: number; w: number; h: number }
+export interface SafeProfile { name: string; covers: (Box & { name: string })[] }
+export interface CineCheckOptions {
+  /** copy.json: { en: {...}, ka: {...}, ru: {...} } */
+  copy: Record<string, unknown>;
+  /** the measured length of a voice line in seconds; undefined when the file is missing */
+  voiceSeconds: (line: string, lang: string) => number | undefined;
+  profiles: Record<string, SafeProfile>;
+  /** a text's width in px at a font size (default: a glyph-width estimate) */
+  textWidth?: (text: string, px: number) => number;
+  langs?: string[];
+  stepMs?: number;
+}
+
+/** A rough glyph-width estimate (the checker has no browser): Georgian and capitals are wide. */
+export function estimateWidth(text: string, px: number): number {
+  let em = 0;
+  for (const ch of text) {
+    if (ch === " ") em += 0.26;
+    else if (/[Ⴀ-ჿ]/.test(ch)) em += 0.62;
+    else if (/[0-9]/.test(ch)) em += 0.56;
+    else if (/[.,:;'!|·-]/.test(ch)) em += 0.3;
+    else if (ch !== ch.toLowerCase()) em += 0.64;
+    else em += 0.52;
+  }
+  return em * px;
+}
+
+const RED = PAGE.red.toUpperCase();
+/** red, or a colour close to it (a hue within 15° of red, saturated) */
+export function isRed(hex: string): boolean {
+  if (hex.toUpperCase() === RED) return true;
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx - mn < 0.35 || mx !== r) return false;
+  const hue = (60 * (g - b)) / (mx - mn);
+  return hue > -15 && hue < 15;
+}
+
+const sec = (n: number) => `${n.toFixed(2)} s`;
+const intersect = (a: Box, b: Box): Box | null => {
+  const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
+  const w = Math.min(a.x + a.w, b.x + b.w) - x, h = Math.min(a.y + a.h, b.y + b.h) - y;
+  return w > 0.5 && h > 0.5 ? { x, y, w, h } : null;
+};
+const caps = (s: string, lang: string) => (lang === "ka" ? s : s.toUpperCase());
+
+export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFinding[] {
+  const out: CineFinding[] = [];
+  const parsed = parseCinematic(raw);
+  if (!parsed.ok) {
+    for (const i of parsed.issues) out.push({ rule: "schema", where: "file", element: i.path || "(root)", message: i.message });
+    return out;
+  }
+  const list = parsed.value;
+  const langs = opts.langs ?? ["en", "ka", "ru"];
+  const tw = opts.textWidth ?? estimateWidth;
+  const whereOf = (i: number) => `beat ${i + 1} (${list.beats[i]!.id})`;
+
+  // ---------- library: every name exists ----------
+  const lib = (i: number, element: string, message: string, ls?: string[]) => out.push({ rule: "library", where: whereOf(i), element, message, ...(ls ? { langs: ls } : {}) });
+  const zoneOk = (id: string) => !!zoneDef(id);
+  const copyNeeds = (i: number, element: string, key: string, fields: string[]) => {
+    const missing = langs.filter((l) => {
+      const v = copyAt(opts.copy[l], key);
+      if (!fields.length) return typeof v !== "string";
+      return !v || typeof v !== "object" || fields.some((f) => typeof (v as Record<string, unknown>)[f] !== "string");
+    });
+    if (missing.length) lib(i, element, `copy key "${key}"${fields.length ? ` (${fields.join(", ")})` : ""} is missing in copy.json`, missing);
+  };
+  if (!SERIES[list.series]) out.push({ rule: "library", where: "file", element: "series", message: `no series "${list.series}" in the library (${Object.keys(SERIES).join(", ")})` });
+  list.beats.forEach((b, i) => {
+    if (b.brand && !BRAND_BLOCKS[b.brand]?.built) lib(i, `brand "${b.brand}"`, "this brand block is not in the library yet");
+    if (b.brand === "hook" || b.brand === "endcard") copyNeeds(i, `brand "${b.brand}"`, "end", b.brand === "hook" ? ["slogan"] : ["slogan", "cta"]);
+    if (b.shot) {
+      for (const tgt of [b.shot.on, b.shot.from, b.shot.to]) if (tgt != null && !isTarget(tgt)) lib(i, `shot ${b.shot.type}`, `no zone or spot "${String(tgt)}"`);
+      for (const p of shotPoses(b.shot, b.d)) {
+        if (p.frame && !zoneRect(p.frame)) lib(i, `shot ${b.shot.type}`, `no zone "${p.frame}" to frame`);
+        if (p.on != null && !isTarget(p.on)) lib(i, `shot ${b.shot.type}`, `no zone or spot "${String(p.on)}"`);
+      }
+    }
+    for (const z of b.zones ?? []) {
+      if (!zoneOk(z.id)) lib(i, `zone "${z.id}"`, `no zone "${z.id}" on the page (${ZONES.map((q) => q.id).join(", ")})`);
+      if (z.do === "label") {
+        if (!z.text) lib(i, `zone "${z.id}" label`, "a label needs a text key");
+        else copyNeeds(i, `zone "${z.id}" label`, z.text, []);
+      }
+    }
+    for (const m of b.marks ?? []) {
+      if (m.mark === "line" && m.edge && !EDGES[m.edge]) lib(i, `line "${m.edge}"`, `no edge "${m.edge}" (${Object.keys(EDGES).join(", ")})`);
+      if (m.mark === "line" && !m.edge && (!m.from || !m.to)) lib(i, "line", "a line needs an edge, or from and to");
+      if (m.mark === "?" && !zoneOk(m.zone)) lib(i, `"?" on "${m.zone}"`, `no zone "${m.zone}"`);
+      if (m.mark === "paint") copyNeeds(i, "painted word", m.text, []);
+    }
+    if (b.play) {
+      const def = b.play.def ?? (b.play.id ? PLAYS[b.play.id] : undefined);
+      if (!def) lib(i, `play "${b.play.id}"`, `no play "${b.play.id}" in the library (${Object.keys(PLAYS).join(", ")})`);
+      else
+        try {
+          compilePlay(def);
+        } catch (e) {
+          lib(i, "play", (e as Error).message);
+        }
+      if (b.play.zone && !zoneOk(b.play.zone)) lib(i, "play", `no zone "${b.play.zone}"`);
+    }
+    if (b.title) {
+      const t = typeof b.title === "string" ? { key: b.title, zone: undefined, style: undefined } : b.title;
+      if (t.zone && t.zone !== "thirds" && !zoneOk(t.zone)) lib(i, "title", `no zone "${t.zone}" for the bar`);
+      const card = b.brand === "endcard" || t.style === "card" || (!t.style && typeof copyAt(opts.copy[langs[0]!], `${t.key}.l1`) === "string");
+      copyNeeds(i, "title", t.key, card ? ["l1", "l2"] : ["label"]);
+    }
+    if (b.caption) copyNeeds(i, "caption", typeof b.caption === "string" ? b.caption : b.caption.key, ["screen"]);
+    if (b.voice) {
+      copyNeeds(i, "voice", b.voice.line, ["voice"]);
+      const missing = langs.filter((l) => opts.voiceSeconds(b.voice!.line, l) == null);
+      if (missing.length) lib(i, "voice", `no voice file for "${b.voice.line}" (assets/voice/${list.id}/${b.voice.line}.<lang>.m4a)`, missing);
+    }
+  });
+  if (out.length) return out; // the rest needs every name to exist
+
+  const prog = compile(list, { copy: opts.copy[langs[0]!] as Record<string, unknown> });
+
+  // ---------- length ----------
+  const series = SERIES[list.series]!;
+  if (!list.excerpt && (prog.total < series.minSeconds || prog.total > series.maxSeconds))
+    out.push({ rule: "length", where: "file", element: "reel", from: 0, to: prog.total, message: `${prog.total.toFixed(2)} s; the ${list.series} series allows ${series.minSeconds}-${series.maxSeconds} s` });
+
+  // ---------- voice ----------
+  prog.voices.forEach((v, k) => {
+    const next = prog.voices[k + 1];
+    const windowEnd = next ? next.start : prog.total;
+    const over = langs
+      .map((l) => [l, opts.voiceSeconds(v.line, l) ?? 0] as const)
+      .filter(([, s]) => v.start + s > windowEnd + 1e-6);
+    if (over.length) {
+      const i = prog.beats.findIndex((b) => b.id === v.beat);
+      out.push({
+        rule: "voice", where: whereOf(i), element: `voice "${v.line}"`, from: v.start, to: v.start + Math.max(...over.map((o) => o[1])), langs: over.map((o) => o[0]),
+        message: `runs ${over.map(([l, s]) => `${l} ${s.toFixed(2)} s`).join(", ")} from ${sec(v.start)}, past ${next ? `the next line ("${next.line}") at` : "the end of the reel at"} ${sec(windowEnd)}`,
+      });
+    }
+  });
+
+  // ---------- page ----------
+  list.beats.forEach((b, i) => {
+    const reds = [
+      ...(b.zones ?? []).filter((z) => z.colour && isRed(z.colour)).map((z) => `zone "${z.id}" ${z.do} colour ${z.colour}`),
+      ...(b.marks ?? []).filter((m) => (m.mark === "line" || m.mark === "paint") && m.colour && isRed(m.colour)).map((m) => `${m.mark} colour ${(m as { colour: string }).colour}`),
+    ];
+    for (const r of reds) out.push({ rule: "page", where: whereOf(i), element: r, message: `red (${PAGE.red}) is never a zone colour on this page` });
+  });
+  for (const span of thirdsUnder(prog)) {
+    const i = beatAt(prog, span.from);
+    out.push({ rule: "page", where: whereOf(i), element: `${span.third} under ${span.zone}`, from: span.from, to: span.to, message: `no third may be drawn under ${span.zone === "zone14" ? "Zone 14" : "the golden zone"}` });
+  }
+
+  // ---------- safe area ----------
+  out.push(...safeArea(list, prog, opts, langs, tw));
+  return out;
+}
+
+/** When each zone is shown: from a light/outline/halo until it is turned off or dimmed to 0. */
+export function zoneSpans(prog: Program): Record<string, [number, number][]> {
+  const spans: Record<string, [number, number][]> = {};
+  const open: Record<string, number> = {};
+  for (const op of [...prog.zoneOps].sort((a, b) => a.t - b.t)) {
+    if (op.op === "light" || (op.op === "halo" && op.v > 0)) {
+      if (open[op.zone] == null) open[op.zone] = op.t;
+    } else if (op.op === "off" || (op.op === "dim" && op.level === 0)) {
+      if (open[op.zone] != null) (spans[op.zone] ??= []).push([open[op.zone]!, op.t + op.d]), delete open[op.zone];
+    }
+  }
+  for (const [z, t] of Object.entries(open)) (spans[z] ??= []).push([t, prog.stageEnd]);
+  return spans;
+}
+function thirdsUnder(prog: Program) {
+  const spans = zoneSpans(prog), found: { third: string; zone: string; from: number; to: number }[] = [];
+  for (const th of ZONES.filter((z) => z.third))
+    for (const zone of NO_THIRDS_UNDER)
+      for (const a of spans[th.id] ?? [])
+        for (const b of spans[zone] ?? []) {
+          const from = Math.max(a[0], b[0]), to = Math.min(a[1], b[1]);
+          if (to - from > 0.05) found.push({ third: th.id, zone, from, to });
+        }
+  return found;
+}
+
+/** Every text and key drawing, sampled, against every profile's covers. */
+function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs: string[], tw: (t: string, px: number) => number): CineFinding[] {
+  const found = new Map<string, CineFinding>();
+  const step = (opts.stepMs ?? 100) / 1000;
+  const note = (beatIdx: number, element: string, t: number, lang: string, box: Box) => {
+    for (const prof of Object.values(opts.profiles))
+      for (const c of prof.covers) {
+        const o = intersect(box, c);
+        if (!o) continue;
+        const key = `${beatIdx}|${element}|${prof.name}|${c.name}`;
+        const had = found.get(key);
+        if (had) {
+          had.from = Math.min(had.from!, t); had.to = Math.max(had.to!, t);
+          if (!had.langs!.includes(lang)) had.langs!.push(lang);
+        } else
+          found.set(key, {
+            rule: "safe", where: `beat ${beatIdx + 1} (${list.beats[beatIdx]!.id})`, element, from: t, to: t, langs: [lang],
+            message: `under ${prof.name}: ${c.name} (x ${Math.round(box.x)}-${Math.round(box.x + box.w)}, y ${Math.round(box.y)}-${Math.round(box.y + box.h)})`,
+          });
+      }
+  };
+  const beatOf = (id: string) => prog.beats.findIndex((b) => b.id === id);
+  // zone-attached plates hide when their zone goes off
+  const offAfter = (zone: string, t: number) => prog.zoneOps.filter((o) => o.zone === zone && o.op === "off" && o.t > t).map((o) => o.t)[0] ?? prog.stageEnd;
+
+  for (const lang of langs) {
+    const copy = opts.copy[lang];
+    const str = (key: string) => {
+      const v = copyAt(copy, key);
+      return typeof v === "string" ? v : "";
+    };
+    // fixed layouts (compositions/cinema/*.html, brand.html, endcard.html)
+    const fixed: { beat: number; element: string; from: number; to: number; box: Box }[] = [];
+    const centred = (w: number, y: number, h: number): Box => ({ x: 510 - w / 2, y, w, h });
+    for (const ti of prog.titles) {
+      const c = copyAt(copy, ti.key) as Record<string, string> | undefined;
+      if (!c) continue;
+      const top = list.beats[beatOf(ti.beat)]?.brand === "hook" ? 410 : 280;
+      const lines = ti.style === "card" ? [c.l1 ?? "", c.l2 ?? ""] : [c.label ?? ""];
+      let size = ti.style === "card" ? (lang === "ka" ? 104 : 112) : lang === "ka" ? 120 : 132;
+      for (const l of lines) size = Math.min(size, Math.floor((size * 740) / Math.max(1, tw(caps(l, lang), size))));
+      const lh = size * (lang === "ka" ? 1.18 : 1.02);
+      const w = Math.max(...lines.map((l) => tw(caps(l, lang), size))) + 34;
+      const h = (ti.style === "card" ? 44 + 18 : 0) + lines.length * lh + (ti.style === "card" && c.sub ? 16 + 38 : 0);
+      fixed.push({ beat: beatOf(ti.beat), element: `title "${ti.key}"`, from: ti.start, to: ti.end, box: { x: 120, y: top, w, h } });
+    }
+    for (const ca of prog.captions) {
+      const text = str(`${ca.key}.screen`).replace(/\*/g, "");
+      const px = lang === "ka" ? 38 : 42, lh = px * (lang === "ka" ? 1.32 : 1.18);
+      const full = tw(text, px), rows = Math.max(1, Math.ceil(full / 724));
+      const w = Math.min(780, full / rows + 56), h = rows * lh + 30;
+      fixed.push({ beat: beatOf(ca.beat), element: `caption "${ca.key}"`, from: ca.start, to: ca.end, box: { x: 510 - w / 2, y: 1450 - h, w, h } });
+    }
+    if (prog.brand.hook) {
+      const b = prog.beats.findIndex((x) => x.beat.brand === "hook"), h = prog.brand.hook;
+      fixed.push({ beat: b, element: "brand logo", from: h.start, to: h.start + h.d, box: { x: 462, y: 222, w: 96, h: 96 } });
+      const px = lang === "ka" ? 29 : 32;
+      fixed.push({ beat: b, element: "brand slogan", from: h.start + 0.9, to: h.start + h.d, box: centred(tw(str("end.slogan"), px), 328, px * 1.3) });
+    }
+    if (prog.brand.endcard) {
+      const e = prog.brand.endcard, b = prog.beats.findIndex((x) => x.beat.brand === "endcard");
+      const T = (e.title ? copyAt(copy, e.title) : undefined) as Record<string, string> | undefined;
+      let size = lang === "ka" ? 92 : 100;
+      for (const l of [T?.l1 ?? "", T?.l2 ?? ""]) size = Math.min(size, Math.floor((size * 820) / Math.max(1, tw(caps(l, lang), size))));
+      const [cta = "", ctaSub = ""] = str("end.cta").split(" · ");
+      const parts: [string, Box][] = [
+        ["end card label", centred(tw(caps(T?.label ?? "", lang), 28) + 32, 262, 44)],
+        ["end card line 1", centred(tw(caps(T?.l1 ?? "", lang), size), 318, size * 1.1)],
+        ["end card line 2", centred(tw(caps(T?.l2 ?? "", lang), size) + 36, 424, size * 1.1)],
+        ["end card sub", centred(tw(caps(T?.sub ?? "", lang), 30), 548, 40)],
+        ["end card mark", { x: 415, y: 650, w: 190, h: 190 }],
+        ["end card word", centred(tw("SteadyBall", 100), 860, 100)],
+        ["end card slogan", centred(tw(str("end.slogan"), lang === "ka" ? 40 : 44), 990, 56)],
+        ["end card button", centred(tw(cta, lang === "ka" ? 28 : 32) + 60, 1082, 70)],
+        ["end card button line", centred(tw(ctaSub, 28), 1168, 36)],
+      ];
+      for (const [el, box] of parts) if (box.w > 1) fixed.push({ beat: b, element: el, from: e.start + 0.5, to: e.start + e.d, box });
+    }
+
+    for (let t = 0; t < prog.total; t += step) {
+      for (const f of fixed) if (t >= f.from && t < f.to) note(f.beat, f.element, +t.toFixed(2), lang, f.box);
+      if (t >= prog.stageEnd) continue;
+      const cam = camera(prog.camera(t));
+      const proj = (p: readonly number[]) => {
+        const c = toCam(cam, V(p));
+        return c[2] > NEAR ? { s: scr(cam, c), z: c[2] } : null;
+      };
+      const plate = (text: string, size: number, spot: Pt): Box | null => {
+        const P = proj(spot);
+        if (!P) return null;
+        const w = Math.max(size * 1.25, tw(text, size) + size * 0.9), h = size * 1.45;
+        return { x: P.s[0] - w / 2 - 7, y: P.s[1] - h / 2, w: w + 14, h };
+      };
+      for (const tg of prog.tags) {
+        if (t < tg.t + 0.4 || (tg.hide != null && t >= tg.hide)) continue;
+        const text = tg.raw ? tg.text : caps(str(tg.text), lang);
+        const box = plate(text, tg.size, tg.spot);
+        if (box) note(beatOf(tg.beat), `plate "${text}"`, +t.toFixed(2), lang, box);
+      }
+      for (const op of prog.zoneOps) {
+        if (op.op !== "label" || t < op.t + 0.4 || t >= offAfter(op.zone, op.t)) continue;
+        const text = op.raw ? op.text : caps(str(op.text), lang);
+        const box = plate(text, op.size ?? 40, zoneCentre(op.zone)!);
+        if (box) note(beatAt(prog, op.t), op.raw && op.text === "?" ? `"?" on ${op.zone}` : `plate "${text}"`, +t.toFixed(2), lang, box);
+      }
+      for (const p of prog.players) {
+        if (t < p.show + 0.3 || t >= p.hide) continue;
+        const at = p.pos(t), foot = proj(at), top = proj([at[0], at[1], PLAYER_H]);
+        if (!foot || !top || foot.z < NEAR + 0.5) continue;
+        const s = (foot.s[1] - top.s[1]) / 118;
+        note(beatOf(p.beat), `player ${p.id}`, +t.toFixed(2), lang, { x: foot.s[0] - 25 * s, y: foot.s[1] - 115 * s, w: 50 * s, h: 115 * s });
+      }
+      for (const b of prog.balls) {
+        if (t < b.show + 0.15 || t >= b.hide) continue;
+        const at = b.pos(t), c = proj([at[0], at[1], 0.3 + b.h(t)]);
+        if (!c) continue;
+        const r = Math.max(4, (cam.lens.f * 0.3) / c.z);
+        note(beatOf(b.beat), "ball", +t.toFixed(2), lang, { x: c.s[0] - r, y: c.s[1] - r, w: 2 * r, h: 2 * r });
+      }
+    }
+  }
+  return [...found.values()].sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
+}
+const beatAt = (prog: Program, t: number) => {
+  const i = prog.beats.findIndex((b) => t < b.end);
+  return i < 0 ? prog.beats.length - 1 : i;
+};
+
+/** The report: one line per finding. */
+export function formatCineFindings(fs: readonly CineFinding[]): string[] {
+  return fs.map((f) => {
+    const when = f.from == null ? "" : f.to == null || Math.abs(f.to - f.from) < 1e-6 ? `, ${sec(f.from)}` : `, ${sec(f.from)}-${sec(f.to)}`;
+    return `✗ [${f.rule}] ${f.where}${when}${f.langs?.length ? ` [${f.langs.join(", ")}]` : ""}: ${f.element}: ${f.message}`;
+  });
+}

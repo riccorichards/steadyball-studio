@@ -20,6 +20,8 @@ const LAYERS = {
   reels: { rank: 7, layer: "ui", dom: true, only: [] },
   // the reel team's dashboard numbers: Node only, reads files, imports no other package
   "team-stats": { rank: 7, layer: "tools", only: [] },
+  // the cinematic reel library (studio-library spec): the Pitch Map scene draws SVG, reads only the shot-list schema
+  cinema: { rank: 7, layer: "ui", dom: true, only: ["schema"] },
   "adapter-local": { rank: 2, layer: "adapters", only: ["schema"] },
   "adapter-supabase": { rank: 2, layer: "adapters", only: ["schema"] },
 };

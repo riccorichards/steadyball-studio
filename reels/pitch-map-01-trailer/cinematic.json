@@ -1,0 +1,114 @@
+{
+  "kind": "cinematic",
+  "id": "pitch-map-01-trailer",
+  "series": "pitch-map",
+  "page": "playbook/pitch-map.md",
+  "copy": "copy.json",
+  "excerpt": true,
+  "beats": [
+    {
+      "id": "hook",
+      "d": 3.45,
+      "brand": "hook",
+      "shot": {
+        "type": "low-angle",
+        "poses": [
+          { "at": 0, "on": [34, 40], "yaw": 0, "elev": 4, "dist": 26 },
+          { "at": 2.6, "on": [34, 46], "yaw": -8, "elev": 24, "dist": 62 }
+        ]
+      },
+      "zones": [
+        { "id": "zone14", "do": "light", "at": 0.4, "for": 0.6, "halo": 0.9 },
+        { "id": "zone14", "do": "off", "at": 3.2, "for": 0.35 }
+      ],
+      "title": { "key": "hook", "until": 3.3 },
+      "voice": { "line": "hook", "at": 0.15 }
+    },
+    {
+      "id": "thirds",
+      "d": 5.15,
+      "shot": {
+        "type": "sweep",
+        "poses": [
+          { "at": 0.15, "on": [30, 28], "yaw": -28, "elev": 40, "dist": 82 },
+          { "at": 1.55, "on": [32, 44], "yaw": -30, "elev": 42, "dist": 88 },
+          { "at": 3.15, "on": [34, 70], "yaw": -22, "elev": 44, "dist": 92 },
+          { "at": 4.55, "on": [34, 50], "yaw": -12, "elev": 54, "dist": 140 },
+          { "at": 5.55, "on": [34, 62], "yaw": 0, "elev": 19, "dist": 100 },
+          { "at": 8.65, "on": [34, 70], "yaw": 0, "elev": 22, "dist": 84 }
+        ]
+      },
+      "marks": [
+        { "mark": "line", "edge": "third-line-1", "at": 0.15, "for": 0.6, "until": 4.85 },
+        { "mark": "line", "edge": "third-line-2", "at": 0.3, "for": 0.6, "until": 4.85 }
+      ],
+      "zones": [
+        { "id": "third-buildup", "do": "light", "at": 0.35, "grow": 0.5 },
+        { "id": "third-buildup", "do": "label", "text": "ground.thirds.0", "spot": [44, 26], "at": 0.6, "until": 4.8 },
+        { "id": "third-middle", "do": "light", "at": 1.6, "grow": 0.5 },
+        { "id": "third-middle", "do": "label", "text": "ground.thirds.1", "spot": [34, 46], "at": 1.85, "until": 4.8 },
+        { "id": "third-finishing", "do": "light", "at": 2.85, "grow": 0.5 },
+        { "id": "third-finishing", "do": "label", "text": "ground.thirds.2", "spot": [34, 87.5], "at": 3.1, "until": 4.8 },
+        { "id": "third-buildup", "do": "off", "at": 4.85 },
+        { "id": "third-middle", "do": "off", "at": 4.85 },
+        { "id": "third-finishing", "do": "off", "at": 4.85 }
+      ],
+      "title": { "key": "thirds", "style": "zone", "zone": "thirds" },
+      "caption": { "key": "thirds", "at": 0.85, "until": 3.9 },
+      "voice": { "line": "thirds", "at": 1.05 }
+    },
+    {
+      "id": "half-space",
+      "d": 4.3,
+      "shot": {
+        "type": "push-in",
+        "on": "half-left",
+        "poses": [
+          { "at": -3.7, "on": [34, 62], "yaw": 0, "elev": 19, "dist": 100 },
+          { "at": -0.6, "on": [34, 70], "yaw": 0, "elev": 22, "dist": 84 },
+          { "at": 0.7, "on": [25, 84], "yaw": 40, "elev": 30, "dist": 40 },
+          { "at": 4.0, "on": [29, 87], "yaw": 33, "elev": 26, "dist": 31 },
+          { "at": 5.0, "on": [34, 64], "yaw": -14, "elev": 19, "dist": 27 },
+          { "at": 8.5, "on": [34, 68], "yaw": -6, "elev": 13, "dist": 21 }
+        ]
+      },
+      "zones": [
+        { "id": "half-left", "do": "light", "at": 0.05, "for": 0.3, "fill": 1.2, "edge": 1 },
+        { "id": "half-left", "do": "off", "at": 4.05 }
+      ],
+      "play": { "id": "pitch-map/half-space", "at": 1.1, "show": 0.2, "hide": 4.15, "slowmo": { "at": 1.45, "for": 1.85, "speed": 0.35135 } },
+      "title": { "key": "halfspace", "style": "zone", "zone": "half-left" },
+      "caption": { "key": "halfspace", "at": 0.6, "until": 4.15 },
+      "voice": { "line": "halfspace", "at": 0.2 }
+    },
+    {
+      "id": "stop",
+      "d": 5.0,
+      "shot": {
+        "type": "push-in",
+        "on": "zone14",
+        "poses": [
+          { "at": -3.1, "on": [33, 97], "yaw": 180, "elev": 16, "dist": 22 },
+          { "at": -0.3, "on": [33, 97], "yaw": 172, "elev": 13, "dist": 18 },
+          { "at": 1.1, "frame": "zone14", "yaw": 0, "elev": 56, "fill": 0.55, "shift": -1, "hold": true },
+          { "at": 5.2, "frame": "zone14", "yaw": 0, "elev": 56, "fill": 0.55, "shift": -1, "zoom": 0.96 }
+        ]
+      },
+      "zones": [
+        { "id": "zone14", "do": "light", "at": 0.45, "for": 0.4, "grow": 0.6 },
+        { "id": "zone14", "do": "halo", "at": 0.8, "halo": 1, "for": 0.5 },
+        { "id": "zone14", "do": "breathe", "at": 1.3, "depth": 0.45 }
+      ],
+      "marks": [{ "mark": "?", "zone": "zone14", "at": 0.75, "size": 96 }],
+      "title": { "key": "zone14", "style": "card", "zone": "zone14", "until": 5.0 },
+      "voice": { "line": "zone14", "at": 0.7 }
+    },
+    {
+      "id": "end",
+      "d": 5.4,
+      "brand": "endcard",
+      "title": "outro",
+      "voice": { "line": "outro", "at": 0.6 }
+    }
+  ]
+}
