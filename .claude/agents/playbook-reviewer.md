@@ -59,3 +59,8 @@ Never ask Ricco anything. Return `PASS` or `REJECT`, the review's path, and at m
 ## For the team dashboard
 Number your problems. When a problem is one of `reels/known-errors.md`, write **known error <N>**
 (its number in that table) in the problem's rule line, so the dashboard counts the repeat.
+
+## Ricco's overrides
+- **9 Dec 2026, colours** (`reels/pitch-map-01-trailer/decisions.md`): every zone family that can
+  appear together needs its own strong, clearly different colour on green grass. Never settle two
+  families on one colour, or a family on a faint colour that barely reads. Red stays "wrong/closed".

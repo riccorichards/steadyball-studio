@@ -15,9 +15,11 @@ players. Knowing the map tells a player what his job is where he stands.
 - **No play.** The Pitch Map series (10 cinematic reels, made in HyperFrames) shows zones, not a
   move. There is no wrong way or right way to stage, so the template's levels, Jobs by number and
   Measurable rules are replaced by **Zones** below.
-- **What a reel may show:** the pitch, its markings, the zones, labels, and players standing
-  still only where a zone needs them (the pocket, the gap). No passes, no runs, no goals. A reel
-  that wants movement needs that topic's own playbook page.
+- **What a reel may show:** the pitch, its markings, the zones, labels, the players a zone
+  needs, and, by Ricco's override of 9 Dec 2026, **one short illustrative movement** for four
+  zones: the half-space, the pocket, the gap and the golden zone (each zone's **Movement**
+  below). It may play in slow motion. A movement is exactly as written, with its players only;
+  nothing before it or after it. The thirds, the lanes and Zone 14 have no movement.
 - **Every zone size here is final** for the series and, later, for the app. A reel never redraws
   a zone by eye.
 
@@ -58,8 +60,9 @@ players. Knowing the map tells a player what his job is where he stands.
   - Build-up: keep the ball safe and start the attack. / ka: ბურთს ვუფრთხილდებით და შეტევას ვიწყებთ.
   - Middle: move the ball forward and find the free player. / ka: ბურთი წინ წაიღე და თავისუფალი თანაგუნდელი იპოვე.
   - Finishing: make the chance and shoot. / ka: შექმენი საგოლე მომენტი და დაარტყი კარში.
-- **Colour role:** thirds colour, lavender (#B8AEE8, `INK.muted`), one colour for all three, drawn
-  faint and stronger towards their goal (build-up faintest, finishing strongest).
+- **Colour role:** one strong colour per third: build-up blue (#2F6BFF), middle lavender
+  (#B8AEE8), finishing yellow (#FDE047). All three are filled at the same strength, so no third
+  looks weaker than another.
 
 ### 2. The 5 lanes (1.1.2, "vertical corridors"; we say "lanes")
 - **Edges:** four lines along the whole pitch, goal line to goal line: the two side lines of the
@@ -86,9 +89,9 @@ players. Knowing the map tells a player what his job is where he stands.
 - **Defending (reel 4):** the same five lanes. We close the centre first, then the half-spaces.
   The wing is the lane we let them have, because it is the furthest from our goal.
   / ka: დაცვისას ჯერ ცენტრს ვკეტავთ, ფლანგს კი მეტოქეს ვუთმობთ.
-- **Colour role:** lane colour, white (#FFFFFF), neutral map structure. All five shown: lane
-  edges in lane colour, every second lane faintly filled, so five strips read at a glance. One
-  lane picked: filled in lane colour, the others faint.
+- **Colour role:** lane colour, white (#FFFFFF). All five shown: lane edges in white, every second
+  lane filled white, so five strips read at a glance. If the half-spaces are named, they take the
+  half-space colour (violet) and the wings and centre stay white.
 
 ### 3. The half-space (1.1.3), two of the 5 lanes
 - **Edges:** lanes 2 and 4 above: left half-space mx 13.84–24.84, right half-space mx
@@ -101,7 +104,17 @@ players. Knowing the map tells a player what his job is where he stands.
 - **Why it matters (for the Scriptwriter, one idea only):** from the half-space a player sees the
   goal at an angle and the wing at the same time, and the defenders there (full-back or
   centre-back) are not sure who should take him.
-- **Colour role:** lane colour (white), lit: the two half-spaces filled, the other three lanes faint.
+- **Movement: a diagonal pass from the half-space into the box** (two of ours, nobody else):
+  - Our 8, the passer, stands in the left half-space in the finishing third, outside the box, at
+    (19, 80), normalized (27.94, 76.19). He plays a firm pass along the grass, forwards and
+    inwards, to (40, 93), normalized (58.82, 88.57): inside the box, 1 m outside the golden zone,
+    6 m to the right of the penalty spot. Pass 24.7 m.
+  - Our 9, the receiver, starts at (37, 84), normalized (54.41, 80), outside the box, and runs
+    straight into the box to meet the ball at (40, 93): 9.5 m. He sets off as the 8 strikes the
+    ball, so they arrive together (ball about 15 m/s, 1.6 s; the 9 at about 6 m/s).
+  - It ends when the 9 receives. No shot, no goal.
+- **Colour role:** half-space colour, violet (#A855F7), its own colour, never the lanes' white:
+  the two half-spaces filled violet, the other three lanes shown in white.
 
 ### 4. Zone 14 (1.2.1)
 - **Edges:** the name comes from a grid. Split the pitch into 3 columns across (each 22.67 m) and
@@ -141,8 +154,19 @@ players. Knowing the map tells a player what his job is where he stands.
     14.8 m deep.
   - Example position, our 10: (34, 69.3), normalized (50, 66): 10.8 m from each of their four
     players, in the middle of the pocket.
-- **Players a reel shows:** those four of theirs, standing still, and at most our 10 in the
-  example position. Nobody else.
+- **Players a reel shows:** those four of theirs, standing still, our 10 in the example
+  position, and for the movement our 6 as the passer. Nobody else.
+- **Movement: our 10 receives on the half-turn in the pocket:**
+  - Our 6 at (30, 50), normalized (44.12, 47.62), passes along the grass to our 10 at
+    (34, 69.3). Pass 19.7 m. It goes between their 6 and 8: 4.95 m from their 6 and 8.36 m from
+    their 8, so the lane is open (`lane_open`, 2.5 m).
+  - Our 10 waits side-on, half-turned: facing about −80 (chest towards the left touchline), so
+    he sees the ball coming from behind (bearing about −168) and their goal (bearing 0) at once
+    (`sees` with targets the ball carrier and `goal.opp`, 95°).
+  - He receives on his back foot (the one further from the ball, his right) and his first
+    touch takes the ball forwards to (35, 71), normalized (51.47, 67.62), still in the pocket. He
+    ends facing their goal (facing 0). It ends there: no pass after it.
+  - Their four players do not move.
 - **Where it is:** anywhere their two lines leave room: most often in the centre or a
   half-space, in the middle or finishing third. Never painted at a fixed place.
 - **What a player does there:** stand behind their midfielders and in front of their defenders,
@@ -172,6 +196,16 @@ players. Knowing the map tells a player what his job is where he stands.
   - The other side is the mirror: their other CB and their left-back, on our right.
 - **Players a reel shows:** the CB and the FB, standing still, and at most one of ours in the
   example position. Showing the whole back four is allowed only to show which gap is meant.
+- **Movement: our 8 runs through the gap** (no ball):
+  - Our 8 starts at (24, 70), normalized (35.29, 66.67): 7.7 m in front of their line, so
+    onside.
+  - He runs straight and diagonally, forwards and slightly outwards, to (20, 85), normalized
+    (29.41, 80.95): behind their line, in the left half-space, 3.5 m outside the box. Run 15.5 m,
+    at sprint speed (about 7 m/s).
+  - He crosses their line at (21.95, 77.7), 5.25 m from the CB and 6.99 m from the FB, inside
+    the gap.
+  - The CB and the FB only turn their heads towards him. It ends behind their line. No pass and
+    no shot are shown.
 - **What a player does there:** run into the gap between their centre-back and full-back; neither
   is sure who takes you. / ka: შეიჭერი ღიობში ცენტრალურ და განაპირა მცველს შორის: არცერთმა არ იცის, ვინ უნდა დაგიჭიროს.
 - **Colour role:** gap colour, pink (#FF7AC6).
@@ -189,23 +223,53 @@ players. Knowing the map tells a player what his job is where he stands.
   our goal (my 5.5–11) is only drawn if a reel is about defending it.
 - **What a player does there:** the best place to score from: get in here when the ball comes
   in. / ka: აქედან გოლის გატანა ყველაზე ადვილია: ჩაწოდებისას აქ შეიჭერი.
+- **Movement: a one-touch finish from the golden zone (a cut-back)** (two of ours, no goalkeeper,
+  no defenders):
+  - Our 7 is near the byline, inside the box on the right: (48, 102), normalized (70.59, 97.14).
+    He plays the cut-back along the grass, back and inwards, to (32, 95.5), normalized
+    (47.06, 90.95), inside the golden zone. Pass 17.3 m.
+  - Our 9 arrives from (35, 90), normalized (51.47, 85.71), and meets the ball at (32, 95.5):
+    6.3 m, timed to arrive with the ball.
+  - He shoots first time with the inside of the foot, low, to (31.3, 105), normalized
+    (46.03, 100): 1 m inside the left post. Shot 9.5 m.
+  - This is not known error 2: the 9 is closer to goal than the 7 (9.7 m from the middle of the
+    goal against 14.3 m), and the 7 has no angle. The ball crosses the line and the movement
+    ends: no celebration, no replay of a goal.
 - **Colour role:** golden zone colour, gold (#FFC81E): the name is the colour.
 
 ### Colour roles (whole series)
-| family | role name | colour (`packages/visuals/src/palette.ts`) |
-| --- | --- | --- |
-| thirds | thirds colour | lavender #B8AEE8 (`INK.muted`), drawn faint |
-| 5 lanes and the half-space | lane colour | white #FFFFFF |
-| Zone 14 | Zone 14 colour | orange #FF9A3C |
-| the pocket | pocket colour | cyan #45D6FF |
-| the gap | gap colour | pink #FF7AC6 |
-| the golden zone | golden zone colour | gold #FFC81E |
+Ricco's override, 9 Dec 2026: every zone family has its own strong, clearly different colour.
 
-Fill at about 20% opacity, edge line at full colour, labels in the zone's colour with the
-background violet (#1B1446) for text, as the app's zone drawings do. Red (#FF4D6D) is not a zone
-colour in the series: it stays for "wrong" and "closed" (a closed pocket, a quiz's wrong answer).
-Zone 14 (orange) and the golden zone (gold) can share a frame (trailer, quiz), so their labels are
-always shown with them.
+| zone | role name | colour | source |
+| --- | --- | --- | --- |
+| build-up third | build-up colour | blue #2F6BFF | `KITS.home.shirt` |
+| middle third | middle colour | lavender #B8AEE8 | `INK.muted` |
+| finishing third | finishing colour | yellow #FDE047 | the app's pass colour (`PITCH_COLORS.pass`) |
+| 5 lanes (wings, centre) | lane colour | white #FFFFFF | `INK.white` |
+| half-space | half-space colour | violet #A855F7 | `KITS.awayGK.shirt` |
+| Zone 14 | Zone 14 colour | orange #FF9A3C | `INK.orange` |
+| the pocket | pocket colour | cyan #45D6FF | `INK.cyan` |
+| the gap | gap colour | pink #FF7AC6 | `INK.pink` |
+| the golden zone | golden zone colour | gold #FFC81E | `INK.gold` |
+
+Sources are in `vendor/steadyball/packages/visuals/src/palette.ts` and
+`packages/playback/src/overlay-shapes.ts`. None is green, so every colour stands off the grass
+(#3F9A35 / #4BAA3E).
+
+- **Strength:** fill at about 35% opacity, edge line 100%, so every zone reads strongly on
+  grass. Labels: zone colour behind, violet (#1B1446) text.
+- **Which zones share a frame:** the lanes with the half-space; Zone 14 with the golden zone; the
+  pocket with the gap; any zone shown one after another in the
+  trailer and quiz. Every one of these pairs is clearly different in hue: white vs violet, orange
+  vs gold (labels always shown), cyan vs pink.
+- **Two pairs are close and never share a frame:** lavender (middle third) and violet
+  (half-space); yellow (finishing third) and gold (golden zone). So the thirds are never filled
+  in the same frame as the lanes or as a smaller zone. When Zone 14 or the golden zone is
+  drawn, the thirds are not drawn at all; Zone 14's back edge already marks the line into the
+  finishing third (my 70).
+- **Red (#FF4D6D) is never a zone colour:** it stays for "wrong" and "closed" (a closed pocket, a
+  quiz's wrong answer). The app's red/white/cyan thirds drawing and its gold pocket should follow
+  this table (PM to raise with the Engineer).
 
 ## Final mission
 The zones are the map for every other concept. A mission may name a zone ("receive in the
@@ -232,9 +296,17 @@ worked out from the players in the scene.
 - The golden zone drawn as the whole box, including the six-yard box, past the penalty spot, or
   wider than the six-yard box.
 - One zone family in another family's colour, or two families in one colour.
-- Any pass, run, shot or goal in a Pitch Map reel. So known errors 1 (a straight pressing run)
-  and 2 (a back pass to a teammate further from goal who scores) cannot appear; a reel that adds
-  a play needs that topic's own approved page.
+- Any movement other than the four written here (half-space pass, pocket receive, gap run,
+  golden zone finish). No movement on the thirds, the lanes or Zone 14.
+- More than one movement per zone, a movement that goes on into a full play (a second pass, a
+  dribble, a rebound), or other players joining it.
+- A movement that leaves its zone's start or end positions, or a player moved off a worked
+  example position.
+- A pass through an opponent's shadow or within 2.5 m of an opponent.
+- A goal celebration, or a goal anywhere but in the golden zone movement.
+- A player passes back to a teammate who is further from goal, and that teammate scores (known
+  error 2). The cut-back goes to a player closer to goal. Known error 1 (a straight pressing run)
+  cannot appear: no reel in the series presses.
 
 ## Kid mistakes
 Common misunderstandings about where a zone is or what it is for. They become the quiz's wrong
@@ -287,12 +359,25 @@ Numbers for the voice: "მე-14" is read "მეთოთხმეტე".
    It already exists in the engine, so the reel and the app draw the same shape.
 7. **The golden zone excludes the six-yard box.** The taxonomy says "between the penalty spot and
    the 6-yard box", and the six-yard box is mostly the keeper's.
-8. **Colours (settled by the Playbook reviewer, review 1):** six families, six colours, each
-   keeping its app meaning. Golden zone gold (the name is the colour); pocket cyan (the app's
-   "free, go here" colour); lanes white and thirds lavender (neutral map structure); Zone 14
-   orange; gap pink. Red is never a zone colour: it means "wrong" or "closed".
+8. **Colours: Ricco's override, 9 Dec 2026** (`reels/pitch-map-01-trailer/feedback-1.md` point 2,
+   `decisions.md`), replacing review 1's colours (lanes and half-space white, faint lavender
+   thirds). Every zone gets its own strong colour: thirds blue / lavender / yellow, lanes white,
+   half-space violet. Zone 14 orange, pocket cyan, gap pink and golden zone gold stay. Most come
+   from the brand palette. The palette has only seven accent colours, and red is ruled out, so
+   the blue and violet kit colours and the app's pass yellow are added. The two close pairs
+   (lavender and violet, yellow and gold) never share a frame (Colour roles). Red is never a zone
+   colour.
 9. **Defending the lanes: close the centre, let them have the wing.** A general principle true
    in any zone and any system, not a team strategy; the wing is furthest from our goal.
 10. **Georgian zone words:** "ზოლი" for lane (simple, not the passing-lane word პასის ხაზი),
     "ღიობი" for the gap, "აგების / შუა / დასრულების მესამედი" for the thirds. The Language
     reviewer checks them.
+11. **One movement per zone: Ricco's override, 9 Dec 2026** (feedback 1 point 4, brief v2),
+    replacing "no passes, no runs, no goals". Four movements (half-space diagonal pass, pocket
+    half-turn receive, gap run, golden zone one-touch finish), each built from the zone's worked
+    example. Each uses only the players it needs and stops at the key moment, so the viewer sees
+    one idea. Defenders are left out of the half-space pass and the golden zone finish, because
+    the zone is the lesson and not beating defenders.
+12. **The golden zone finish comes from a cut-back, not a cross.** A cut-back along the grass is
+    the simplest finish a youth coach teaches from that zone: a one-touch side-foot shot, no
+    header.
