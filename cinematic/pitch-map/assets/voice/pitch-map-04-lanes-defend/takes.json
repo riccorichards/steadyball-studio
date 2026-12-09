@@ -1,0 +1,21 @@
+{
+  "_readme": "Written by pnpm voice-cinematic: each voice line's hash (its spoken text, voice, model, style). A line whose hash is unchanged is not recorded again.",
+  "ask.en": "6f73fd393f4a",
+  "ask.ka": "594923d80dbb",
+  "ask.ru": "0124a6c8e095",
+  "hook.en": "c9cdd0d99af0",
+  "hook.ka": "cfff6529779f",
+  "hook.ru": "c72be0d19618",
+  "lanes.en": "cd38683313c3",
+  "lanes.ka": "39550a154a21",
+  "lanes.ru": "3b1d89a58a1f",
+  "right.en": "b6ee2a05a0e1",
+  "right.ka": "ac4d849c0b05",
+  "right.ru": "49815692e4ed",
+  "rule.en": "dd5cc87aa55b",
+  "rule.ka": "cd49d050332c",
+  "rule.ru": "d99311518810",
+  "wrong.en": "9132bb271443",
+  "wrong.ka": "ba39a5bd6891",
+  "wrong.ru": "003fe2456cd6"
+}
