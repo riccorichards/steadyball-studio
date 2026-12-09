@@ -31,13 +31,22 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 11 | App pocket drawing follows `playbook/pitch-map.md`: cyan (not gold), closed below 4 x 4 m (now opens from 2 m deep) | Engineer | from pitch-map review; spec waits for Ricco's OK |
 | 12 | Post copy needs much more creativity (Ricco 9 Dec: "I don't like it" on the trailer's post); a new creative role for post copy, later | PM (design the role) | later, Ricco's call |
 | 13 | The Studio as one library: cinematic shot lists (`cinematic.json`) beside lessons, plays as data, `check-cinematic`, Studio preview and Library page (`specs/studio-library.md`, stages 1-5) | Engineer | Ricco OK 9 Dec (key-moment rebuild); stage 1 done, accepted by PM (7994c76, f44d959, fc64bf1); stages 1-2 done, accepted by PM (0cddf3e, 77e731b); stages 3-5 wait for Ricco |
-| 14 | `check-cinematic`: only a beat's focus must be inside the safe area, not every player (`reels/pitch-map-03-lanes-attack/library-request.md`); unlocks closer push-ins | Engineer | waits for Ricco's view of reel 3 |
+| 14 | `check-cinematic`: only a beat's focus must be inside the safe area, not every player (`reels/pitch-map-03-lanes-attack/library-request.md`); unlocks closer push-ins | Engineer | in progress (10 Dec) |
 | 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **10 Dec: reel 3 passes (Ricco). Lean team starts** (Ricco: giving every role the same context
+  is "unprofessional"; reel 3 used ~12 agent runs). Each role reads only its kit: the PM writes
+  `reels/<id>/kit.md`; a **words writer** does hook + en + ka + ru in one run (`words-writer.md`);
+  the Language reviewer reads only copy.json + `cinematic/pitch-map/glossary.md`; the shot-list writer
+  reads only the kit, the copy, the block catalog and one template, and **never renders or looks at
+  frames**: Ricco watches. Feedback reruns only the role that owns it. No agent reads
+  `docs/reel-team.md` any more. Engineer: block catalog, focus-only safe area (#14),
+  `voice-cinematic` / `make-cinematic` (voice only re-made when words change). Reel 4
+  `pitch-map-04-lanes-defend` started the lean way.
 - **10 Dec: reel 3 rendered from a shot list only** (`a7caa12`, `7aabf05`), 43.4 s, check passes in
   ka/en/ru, one Gemini voice take per language. PM had the camera push in on the interception and
   the reception (players were ~25 px tall); the push-in is limited by the safe-area check (backlog #14).
