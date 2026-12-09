@@ -64,8 +64,9 @@ Ricco gives a topic (from the plan)
 ```
 PM brief → Playbook writer → Playbook reviewer   (only for movements the page lacks)
  → Hook writer → Scriptwriter → Localizer → Language reviewer
- → Shot-list writer (`cinematic.json`, check-cinematic, voice, render-cinematic)
- → Content strategist (post folder) → Ricco watches
+ → Shot-list writer (`cinematic.json` from the kit, `packages/cinema/CATALOG.md`; passes check-cinematic)
+ → PM runs `pnpm make-cinematic reels/<id>/cinematic.json` (check, voice only for changed lines, render)
+ → Ricco watches
 ```
 A block the cinema library lacks goes to the Engineer as `reels/<id>/library-request.md`, never as
 code in the reel. Small exact fixes from a reviewer (one line, wording given) are applied by the PM
