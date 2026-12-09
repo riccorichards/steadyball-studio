@@ -73,6 +73,16 @@ window.PM_PAGE = {
     pocket: { our6: [30, 50], our10: [34, 69.3], touchTo: [35, 71], facingStart: -80, facingEnd: 0, passSeconds: 1.4 },
     // Zone 6: our 8 runs through the gap (no ball), sprinting about 7 m/s; CB and FB stay put.
     gap: { from: [24, 70], to: [20, 85], crosses: [21.95, 77.7], seconds: 2.2 },
+    // Zone 1, the thirds reel only (pitch-map-02-thirds). Their players face our goal.
+    thirds: {
+      // (a) build-up WRONG way: our 4 dribbles inside and loses it to their pressing 9 (red flash)
+      // (b) build-up RIGHT way: same start, our 4 passes at once to the free 3; their 9 stops after ~2 m
+      buildup: { our4: [24, 20], dribbleTo: [27.5, 22.5], our3: [6, 30], their9: [31, 28], pressTo: [28.3, 23.4], winTo: [28, 22], pressStop: 2 },
+      // (c) middle: 5 -> 6 (half-turned), touch forwards, pass between their 6 and 8 to the free 10
+      middle: { our5: [40, 40], our6: [30, 50], touchTo: [30.4, 51.4], our10: [34, 69.3], their6: [27.2, 60.9], their8: [40.8, 60.9] },
+      // (d) finishing: our 9 takes on their 4 and shoots low across goal; their goalkeeper dives, too late
+      finishing: { our9: [36, 79], at4: [36, 82], cutTo: [40, 88], shootFrom: [40, 90], shotTo: [31.3, 105], their4: [34, 87], their4Out: [35, 84.5], their4Chase: [36.5, 87], keeper: [35.5, 102.5] },
+    },
     // Zone 7: cut-back from our 7 to our 9, one-touch side-foot finish low, 1 m inside the left post.
     golden: { our7: [48, 102], meet: [32, 95.5], our9From: [35, 90], shotTo: [31.3, 105], passSeconds: 1.2, shotSeconds: 0.45 },
   },

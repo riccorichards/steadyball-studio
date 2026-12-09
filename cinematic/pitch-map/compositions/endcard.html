@@ -78,9 +78,12 @@
   <script>
     (function () {
       const SB = window.SB, copy = SB.copy(), lang = SB.lang(), end = copy.end;
-      const T = copy[(window.SB_REEL && window.SB_REEL.endTitle) || "t4"] || { label: "", l1: "", l2: "", sub: "" };
+      // the reel's payoff card: a copy key, or a dotted path ("ask.next"); a missing label shows no pill
+      const key = (window.SB_REEL && window.SB_REEL.endTitle) || "t4";
+      const T = key.split(".").reduce((o, k) => (o ? o[k] : undefined), copy) || { label: "", l1: "", l2: "", sub: "" };
       document.getElementById("root").classList.add(lang);
-      document.getElementById("end-label").textContent = SB.caps(T.label);
+      document.getElementById("end-label").textContent = SB.caps(T.label || "");
+      if (!T.label) document.getElementById("end-label").style.display = "none";
       document.getElementById("end-l1").textContent = SB.caps(T.l1);
       document.querySelector("#end-l2 .txt").textContent = SB.caps(T.l2);
       document.getElementById("end-sub").textContent = SB.caps(T.sub);

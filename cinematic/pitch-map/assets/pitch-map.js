@@ -18,7 +18,7 @@
   const PAGE = window.PM_PAGE;
   const COL = {
     sky: "#1B1446", deep: "#120C33", apron: "#468F30", stripeA: "#4A9B33", stripeB: "#58AC3D",
-    away: "#BE123C", awayEdge: "#FDA4AF", home: "#0284C7", homeEdge: "#7DD3FC", dark: "#0F172A", head: "#F2C9A0",
+    away: "#BE123C", awayEdge: "#FDA4AF", home: "#0284C7", homeEdge: "#7DD3FC", keeper: "#7C3AED", keeperEdge: "#C4B5FD", dark: "#0F172A", head: "#F2C9A0",
   };
 
   // ---------- small maths ----------
@@ -315,7 +315,7 @@
 
     /** A player standing still (only where a zone needs them: the pocket, the gap). */
     function makePlayer(at0, o = {}) {
-      const kit = o.kit === "home" ? [COL.home, COL.homeEdge] : [COL.away, COL.awayEdge];
+      const kit = o.kit === "home" ? [COL.home, COL.homeEdge] : o.kit === "keeper" ? [COL.keeper, COL.keeperEdge] : [COL.away, COL.awayEdge];
       const shirt = o.shirt || kit[0], edgeC = o.edge || kit[1];
       const posF = typeof at0 === "function" ? at0 : () => at0;
       const g = el("g", { opacity: 0 }, L.actors);

@@ -4,7 +4,7 @@
 //   node build-copy.mjs                      (every reel in REELS)
 //   node build-copy.mjs pitch-map-01-trailer
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-export const REELS = ["pitch-map-01-trailer"];
+export const REELS = ["pitch-map-01-trailer", "pitch-map-02-thirds"];
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : REELS;
 mkdirSync(new URL("./assets/copy/", import.meta.url), { recursive: true });
 for (const id of ids) {
