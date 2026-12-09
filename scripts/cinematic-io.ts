@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { checkCinematic } from "../packages/cinema/src/index";
+import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -23,6 +25,9 @@ export function mediaSeconds(file: string): number | undefined {
   return s;
 }
 
+/** Forget the measured lengths (after new voice takes were written). */
+export const forgetLengths = () => lengths.clear();
+
 export function loadCinematic(file: string) {
   const path = resolve(file);
   const raw = JSON.parse(readFileSync(path, "utf8")) as { id?: string; series?: string; copy?: string };
@@ -30,6 +35,28 @@ export function loadCinematic(file: string) {
   const copyPath = join(dir, raw.copy ?? "copy.json");
   const copy = existsSync(copyPath) ? (JSON.parse(readFileSync(copyPath, "utf8")) as Record<string, unknown>) : {};
   const project = projectOf(raw.series ?? "pitch-map");
-  const voiceFile = (line: string, lang: string) => join(project, "assets/voice", raw.id ?? "", `${line}.${lang}.m4a`);
-  return { path, raw, dir, copy, project, voiceFile, voiceSeconds: (line: string, lang: string) => mediaSeconds(voiceFile(line, lang)) };
+  const voiceDir = join(project, "assets/voice", raw.id ?? "");
+  const voiceFile = (line: string, lang: string) => join(voiceDir, `${line}.${lang}.m4a`);
+  return { path, raw, dir, copy, project, voiceDir, voiceFile, voiceSeconds: (line: string, lang: string) => mediaSeconds(voiceFile(line, lang)) };
+}
+
+/** The safe-area profiles of a target (social, tiktok, reels, shorts): docs/pm/data/platforms.json. */
+export function profilesOf(target = "social") {
+  const platforms = JSON.parse(readFileSync(join(root, "docs/pm/data/platforms.json"), "utf8")) as PlatformsFile;
+  try {
+    return profilesFor(platforms, target);
+  } catch (e) {
+    throw new Error(`${(e as Error).message}. Targets: ${[...Object.keys(platforms.groups), ...Object.keys(platforms.profiles)].join(", ")}`);
+  }
+}
+
+/** pnpm check-cinematic's findings for a loaded shot list. */
+export function checkLoaded(
+  io: ReturnType<typeof loadCinematic>,
+  o: { target?: string; langs?: string[]; stepMs?: number; voiceSeconds?: (line: string, lang: string) => number | undefined } = {},
+) {
+  return checkCinematic(io.raw, {
+    copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px),
+    langs: o.langs ?? ["en", "ka", "ru"], stepMs: o.stepMs ?? 100,
+  });
 }

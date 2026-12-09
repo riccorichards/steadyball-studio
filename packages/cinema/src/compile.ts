@@ -4,7 +4,7 @@
  * brand blocks, slow-motion windows and sounds. The program has no DOM: stage.ts draws it with the
  * scene, the check measures it, the HyperFrames entry lays out its clips from it.
  */
-import type { CamPose, Cinematic, CinematicBeat, PlayDef, Shot } from "@pss/schema";
+import type { CamPose, Cinematic, CinematicBeat, Focus, PlayDef, Shot } from "@pss/schema";
 import { BRAND_BLOCKS, EDGES, PLAYS, spotOf, zoneRect } from "./library";
 import { ease as builtinEase, frame, spline, type CamKey, type EaseResolver, type Pose } from "./maths";
 import { PAGE, inkOn, zoneDef, type Pt } from "./page";
@@ -67,6 +67,8 @@ export interface Program {
   sfx: SfxOp[];
   /** marks of the "?": where and when (the check's key drawings) */
   mysteries: { beat: string; zone: string; t: number; size: number }[];
+  /** what a beat is about at reel time t: the playing part's focus, else the beat's; undefined = every drawing */
+  focus: (beat: string, t: number) => Focus | undefined;
 }
 
 export const THIRDS_BAR = `linear-gradient(90deg,${PAGE.colour.buildup} 0 33.3%,${PAGE.colour.middle} 33.3% 66.6%,${PAGE.colour.finishing} 66.6%)`;
@@ -184,6 +186,14 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     camera: buildCamera(beats),
     zoneOps: [], tags: [], lines: [], paints: [], players: [], balls: [], titles: [], captions: [], voices: [],
     brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], sfx: [], mysteries: [],
+    focus: (id, t) => {
+      const b = beats.find((x) => x.id === id);
+      if (!b) return undefined;
+      const parts = b.beat.play?.parts ?? [];
+      let k = -1;
+      for (let i = 0; i < parts.length; i++) if (i === 0 || t >= b.start + parts[i]!.at) k = i;
+      return (k >= 0 ? parts[k]!.focus : undefined) ?? b.beat.focus;
+    },
   };
   const swoosh = "assets/sfx/swoosh.mp3", kick = "assets/sfx/kick.mp3", ding = "assets/sfx/ding.mp3";
 

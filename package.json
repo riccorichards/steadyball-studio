@@ -26,7 +26,10 @@
     "check-reel": "tsx scripts/check-reel.ts",
     "team-stats": "tsx scripts/team-stats.ts",
     "check-cinematic": "tsx --conditions=source scripts/check-cinematic.ts",
-    "render-cinematic": "tsx --conditions=source scripts/render-cinematic.ts"
+    "render-cinematic": "tsx --conditions=source scripts/render-cinematic.ts",
+    "cinema-catalog": "tsx --conditions=source scripts/cinema-catalog.ts",
+    "voice-cinematic": "tsx --conditions=source scripts/voice-cinematic.ts",
+    "make-cinematic": "tsx --conditions=source scripts/make-cinematic.ts"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

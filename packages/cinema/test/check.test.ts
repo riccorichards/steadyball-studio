@@ -207,6 +207,49 @@ describe("stage 2: reel 2's shot list and its blocks", () => {
     const fs = check2(l);
     expect(fs.some((f) => f.rule === "library" && msg.test(f.message))).toBe(true);
   });
+  describe("safe: a beat's focus (library request #14)", () => {
+    const safeOf = (l: unknown) => check2(l).filter((f) => f.rule === "safe" && f.where === "beat 1 (buildup)");
+    const who = (fs: CineFinding[]) => [...new Set(fs.map((f) => f.element))].sort();
+    it("no focus: every player and the ball count, as before", () => {
+      expect(who(safeOf(reel2))).toEqual(["player 3", "player 4", "player their9"]);
+    });
+    it("a beat's focus: only its players must stay inside; the others may go under the buttons", () => {
+      const l = structuredClone(reel2);
+      l.beats[0].focus = { players: ["4", "their9"], ball: true };
+      expect(who(safeOf(l))).toEqual(["player 4", "player their9"]);
+      l.beats[0].focus = { players: ["3"] };
+      expect(who(safeOf(l))).toEqual(["player 3"]); // the 4 and their 9 are free; the 3 is still found
+      expect(rules(check2(l).filter((f) => f.where !== "beat 1 (buildup)"))).toEqual(["safe"]); // other beats: as before
+    });
+    it("a play part's focus holds while that part plays, the beat's focus elsewhere", () => {
+      const l = structuredClone(reel2);
+      l.beats[0].play.parts[1].focus = { players: ["3"] }; // the right way: about the free 3
+      const fs = safeOf(l);
+      expect(who(fs)).toEqual(["player 3", "player their9"]); // the 4 was only out during the right way
+      const t9 = fs.filter((f) => f.element === "player their9");
+      expect(Math.max(...t9.map((f) => f.to!))).toBeLessThan(5.2); // their 9: only during the wrong way
+      expect(who(fs.filter((f) => f.from! >= 5.2))).toEqual(["player 3"]);
+    });
+    it("a focus never frees texts, plates or the brand", () => {
+      const l = structuredClone(reel2);
+      l.beats[0].focus = { players: [] };
+      l.beats[0].zones = [...(l.beats[0].zones ?? []), { id: "third-buildup", do: "label", text: "ground.thirds.0", spot: [34, 30], at: 1, until: 3 }];
+      const fs = check2(l);
+      expect(rules(fs)).toEqual(["safe"]);
+      expect(fs.some((f) => f.where === "beat 1 (buildup)" && /^plate/.test(f.element))).toBe(true);
+    });
+    it("library: a focus names a player of the beat's play", () => {
+      const l = structuredClone(reel2);
+      l.beats[0].play.parts[0].focus = { players: ["7"] };
+      const fs = check2(l);
+      expect(fs.some((f) => f.rule === "library" && f.element === 'focus player "7"')).toBe(true);
+    });
+    it("schema: a focus has players, ball and marks only", () => {
+      const l = structuredClone(reel2);
+      l.beats[0].focus = { player: "4" };
+      expect(rules(check2(l))).toEqual(["schema"]);
+    });
+  });
   it("schema: a play in parts sets its clock on each part, not on the play", () => {
     const l = structuredClone(reel2);
     l.beats[0].play.slowmo = { at: 1, for: 1, speed: 0.5 };

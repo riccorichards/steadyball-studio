@@ -7,11 +7,9 @@
 // next one; a text or key drawing leaves the safe area of the target's platforms (the same profiles
 // as check-reel: docs/pm/data/platforms.json); a page rule is broken; or the reel's length is outside
 // its series' range. Every failure names the beat, the time and the element.
-import { readFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { CINE_RULES, checkCinematic, formatCineFindings } from "../packages/cinema/src/index";
-import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
-import { loadCinematic, root } from "./cinematic-io";
+import { relative } from "node:path";
+import { CINE_RULES, formatCineFindings } from "../packages/cinema/src/index";
+import { checkLoaded, loadCinematic, profilesOf } from "./cinematic-io";
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {
@@ -24,18 +22,17 @@ if (!file) {
   process.exit(2);
 }
 const target = opt("target") ?? "social";
-const platforms = JSON.parse(readFileSync(join(root, "docs/pm/data/platforms.json"), "utf8")) as PlatformsFile;
 let profiles;
 try {
-  profiles = profilesFor(platforms, target);
+  profiles = profilesOf(target);
 } catch (e) {
-  console.error(`${(e as Error).message}. Targets: ${[...Object.keys(platforms.groups), ...Object.keys(platforms.profiles)].join(", ")}`);
+  console.error((e as Error).message);
   process.exit(2);
 }
 const langs = opt("lang")?.split(",") ?? ["en", "ka", "ru"];
 const stepMs = Number(opt("step") ?? 100) || 100;
 const io = loadCinematic(file);
-const findings = checkCinematic(io.raw, { copy: io.copy, voiceSeconds: io.voiceSeconds, profiles, textWidth: (t, px) => textWidth(t, px), langs, stepMs });
+const findings = checkLoaded(io, { target, langs, stepMs });
 
 console.log(`check-cinematic --target ${target} (${Object.values(profiles).map((p) => p.name).join(", ")}), ${langs.join(", ")}, every ${stepMs} ms`);
 for (const [rule, text] of Object.entries(CINE_RULES)) {

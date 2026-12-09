@@ -1,0 +1,199 @@
+/**
+ * The block catalog, packages/cinema/CATALOG.md (`pnpm cinema-catalog`): every block a shot list may
+ * use, one line each, with its JSON fields read from the schema and a one-line "use it for". It is
+ * what the shot-list writer reads instead of old reels. A test fails when the file is stale, and
+ * when a block of the schema or the library has no "use it for" line here.
+ */
+import {
+  BRANDS, BallEventSchema, CamPoseSchema, CaptionSchema, CinePlayerSchema, CineRunSchema, CinematicBeatSchema, FocusSchema, FreezeSchema, MarkSchema,
+  PlayDefSchema, PlayPartSchema, PlayRefSchema, RewindSchema, RuleFrameSchema, SHOT_TYPES, ShotSchema, SlowmoSchema, TitleSchema,
+  VoiceSchema, ZONE_ACTIONS, ZoneActionSchema,
+} from "@pss/schema";
+import { BRAND_BLOCKS, EDGES, PLAYS, SPOTS } from "./library";
+import { SERIES, ZONES } from "./page";
+
+/** "Use it for", per block. A block with no line here fails the catalog test. */
+export const USE: Record<string, string> = {
+  // camera shot types (beat.shot.type)
+  "shot/establish": "the whole pitch, still, from high: the reel's first look, or a reset (on, yaw, elev, dist)",
+  "shot/sweep": "a travelling move along the pitch from one spot to another (from, to)",
+  "shot/push-in": "move in close on a zone (frames it) or a spot (dist): the moment the beat is about",
+  "shot/low-angle": "a dramatic low look at the box or a finish, creeping in",
+  "shot/top-down": "a map view straight down: shapes, widths, lanes",
+  "shot/orbit": "circle a spot from yaw to toYaw: show a zone from another side",
+  "shot/pull-back": "ease back out to see the whole pitch at the beat's end",
+  "shot/hold": "a still camera on a spot while a play or the words run",
+  // zone actions (beat.zones[].do)
+  "zone/light": "fill a zone with its colour (grow, drawEdge, fill, edge, halo)",
+  "zone/outline": "draw only a zone's edge, no fill",
+  "zone/halo": "make a lit zone glow (halo = strength)",
+  "zone/dim": "fade a zone down to level, keep it faintly",
+  "zone/off": "remove a zone (and its plate)",
+  "zone/breathe": "a lit zone pulses softly until a time: it stays the subject",
+  "zone/label": "a plate with words (text = copy key) on the zone, or at spot",
+  // marks (beat.marks[].mark)
+  "mark/line": "a line drawn on along the grass: a named edge or from/to",
+  "mark/?": "the mystery zone: a big \"?\" plate in the zone's colour (a ding)",
+  "mark/ring": "the loss: a red ring on the grass and a red flash",
+  "mark/tick": "the right way: a green tick on the grass",
+  "mark/paint": "a word painted flat on the grass (text = copy key)",
+  // ball events (play.def.ball[].type)
+  "ball/pass": "a pass along the grass from a player to a spot or a player",
+  "ball/dribble": "the ball stays at a player's foot while he runs",
+  "ball/touch": "a short touch to a spot",
+  "ball/shot": "a shot to a spot, lifted by lift metres, rolling net metres into the net",
+  // time effects (play, or each play part)
+  "time/slowmo": "slow the play down (speed < 1, the edges darken) or catch up (speed > 1)",
+  "time/freeze": "the play stands still for a moment",
+  "time/rewind": "the play runs back to action second `to` with the rewind look (wrong way, then right way)",
+  // brand blocks (beat.brand)
+  "brand/hook": "the logo and slogan over the opening beat (2.4 s)",
+  "brand/endcard": "the locked end card: title (l1, l2, sub), slogan, call to action",
+  "brand/next-part": "the end card that teases the next part (title key with l1, l2, sub)",
+  // plays of the library (beat.play.id or a part's id)
+  "play/pitch-map/half-space": "Zone 3: the 8's diagonal pass into the box, the 9 runs on to it",
+  "play/pitch-map/pocket": "Zone 5: our 6 finds our 10 between their lines; he turns and touches forwards",
+  "play/pitch-map/gap": "Zone 6: our 8 runs through the gap between their CB and FB (no ball)",
+  "play/pitch-map/buildup-wrong": "build-up, wrong way: our 4 dribbles inside and loses it to their 9",
+  "play/pitch-map/buildup-right": "build-up, right way: our 4 passes at once to the free 3",
+  "play/pitch-map/middle": "middle third: 5 to 6 half-turned, a touch, the pass between their 6 and 8 to the 10",
+  "play/pitch-map/finishing": "finishing: our 9 takes on their 4 and shoots low across goal",
+  "play/pitch-map/golden": "Zone 7: the 7's cut-back, the 9's one-touch finish",
+};
+
+type Z = { _zod: { def: Record<string, unknown> & { type: string } } };
+const def = (s: unknown) => (s as Z)._zod.def;
+
+/** A field's type in a few characters. */
+function typeOf(s: unknown): string {
+  const d = def(s);
+  switch (d.type) {
+    case "optional":
+    case "default":
+      return typeOf(d.innerType);
+    case "number":
+      return "n";
+    case "string":
+      return "str";
+    case "boolean":
+      return "bool";
+    case "literal":
+      return (d.values as unknown[]).map((v) => JSON.stringify(v)).join("|");
+    case "enum":
+      return Object.values(d.entries as Record<string, string>).join("|");
+    case "tuple":
+      return (d.items as unknown[]).length === 2 && (d.items as unknown[]).every((i) => def(i).type === "number") ? "[mx,my]" : "[…]";
+    case "array": {
+      const t = typeOf(d.element);
+      return t.includes("|") ? `(${t})[]` : `${t}[]`;
+    }
+    case "union":
+      return [...new Set((d.options as unknown[]).map(typeOf))].join("|");
+    case "object":
+      return "{…}";
+    default:
+      return d.type;
+  }
+}
+const optional = (s: unknown) => ["optional", "default"].includes(def(s).type);
+const shapeOf = (s: unknown) => def(s).shape as Record<string, unknown>;
+/** An object's fields: `name?: type`, required ones first as written. */
+function fields(s: unknown, skip: string[] = []): string {
+  return Object.entries(shapeOf(s))
+    .filter(([k]) => !skip.includes(k))
+    .map(([k, v]) => `${k}${optional(v) ? "?" : ""}: ${typeOf(v)}`)
+    .join(", ");
+}
+const objectOf = (s: unknown): unknown => (def(s).type === "union" ? (def(s).options as unknown[]).find((o) => def(o).type === "object") : s);
+
+function use(key: string): string {
+  const u = USE[key];
+  if (!u) throw new Error(`No "use it for" line for ${key} in packages/cinema/src/catalog.ts (USE)`);
+  return u;
+}
+const code = (s: string) => `\`${s}\``;
+
+export const CATALOG_EXAMPLE = {
+  id: "half-space",
+  d: 5,
+  shot: { type: "push-in", on: "half-right" },
+  zones: [
+    { id: "half-right", do: "light", drawEdge: 0.6 },
+    { id: "half-right", do: "label", text: "halfspace.label", at: 0.8 },
+  ],
+  play: { id: "pitch-map/half-space", at: 1.2, slowmo: { at: 2.4, for: 1, speed: 0.5 } },
+  caption: "halfspace",
+  voice: { line: "halfspace" },
+  focus: { players: ["9"], ball: true },
+};
+
+/** The catalog's markdown. */
+export function catalogMarkdown(): string {
+  const L: string[] = [];
+  const h = (t: string) => L.push("", `## ${t}`, "");
+  const row = (name: string, flds: string, u: string) => L.push(`- ${code(name)}${flds ? ` {${flds}}` : ""}: ${u}`);
+  L.push(
+    "# Cinema block catalog",
+    "",
+    "<!-- GENERATED by `pnpm cinema-catalog` from packages/schema/src/cinematic.ts and packages/cinema/src (catalog.ts, library.ts, page.ts). Edit those, not this file; a test fails when it is stale. -->",
+    "",
+    "Every block a shot list (`reels/<id>/cinematic.json`) may use. `?` = optional; `n` = number, `str` = string,",
+    "`[mx,my]` = a spot in page metres (across from the left touchline, up from OUR goal line). Beat times are",
+    "seconds from the beat's start. Every text is a copy.json key, never words. Check with `pnpm check-cinematic`.",
+  );
+
+  h("File and beat");
+  L.push(`- file {kind: "cinematic", id, series (${Object.keys(SERIES).join(", ")}), page, copy?, excerpt?, beats}`);
+  L.push(`- beat {${fields(CinematicBeatSchema)}}`);
+
+  h("Camera shots (`shot`)");
+  L.push(`Fields {${fields(ShotSchema)}}. A pose {${fields(CamPoseSchema)}}.`, "");
+  for (const t of SHOT_TYPES) row(t, "", use(`shot/${t}`));
+
+  h("Zone actions (`zones[]`)");
+  L.push(`Fields {${fields(ZoneActionSchema)}}.`, "");
+  for (const a of ZONE_ACTIONS) row(a, "", use(`zone/${a}`));
+  L.push("", `Zones: ${ZONES.map((z) => code(z.id)).join(", ")}.`);
+  L.push(`Spots (a zone id is a spot too): ${Object.keys(SPOTS).map(code).join(", ")}. Edges: ${Object.keys(EDGES).map(code).join(", ")}.`);
+
+  h("Play events (`play`)");
+  L.push(`- play {${fields(PlayRefSchema)}}: one of id, def or parts`);
+  L.push(`- part {${fields(PlayPartSchema)}}: one of id or def; the same player id is the same player in every part`);
+  L.push(`- def {${fields(PlayDefSchema)}}: a play written in the beat (the playbook's movement)`);
+  L.push(`- player {${fields(CinePlayerSchema)}}; a run {${fields(CineRunSchema)}} (action seconds)`);
+  for (const o of def(BallEventSchema).options as unknown[]) {
+    const type = (def(shapeOf(o).type).values as string[])[0]!;
+    row(`ball ${type}`, fields(o, ["type"]), use(`ball/${type}`));
+  }
+  L.push("", "Library plays (`play.id`):", "");
+  for (const id of Object.keys(PLAYS)) row(id, "", use(`play/${id}`));
+
+  h("Time effects (on `play`, or on each part)");
+  row("slowmo", fields(SlowmoSchema), use("time/slowmo"));
+  row("freeze", fields(FreezeSchema), use("time/freeze"));
+  row("rewind", fields(RewindSchema), use("time/rewind"));
+
+  h("Marks (`marks[]`)");
+  for (const o of def(MarkSchema).options as unknown[]) {
+    const kind = (def(shapeOf(o).mark).values as string[])[0]!;
+    row(kind, fields(o, ["mark"]), use(`mark/${kind}`));
+  }
+
+  h("Brand blocks (`brand`)");
+  for (const b of BRANDS) row(b, "", `${use(`brand/${b}`)}${BRAND_BLOCKS[b]?.built ? "" : " (not built yet)"}`);
+
+  h("Rule frame (`rule`)");
+  row("rule", fields(RuleFrameSchema), "zones lit one after another, one word of a copy list (words) on each: the reel's rule");
+
+  h("Words");
+  row("title", fields(objectOf(TitleSchema)), "a big title: style card (label, l1, l2, sub) or zone (one word on a bar); or just the key");
+  row("caption", fields(objectOf(CaptionSchema)), "the on-screen line (key.screen; *stars* = the highlighted word); or just the key");
+  row("voice", fields(VoiceSchema), "the spoken line (key.voice); file assets/voice/<reel>/<line>.<lang>.m4a (`pnpm voice-cinematic`)");
+
+  h("Focus (`focus`, on a beat or a play part)");
+  row("focus", fields(FocusSchema), "what the beat is about: only it (and every text, plate, \"?\" and brand block) must stay inside the safe area; other players, the ball and marks may go under the platforms' buttons. No focus: everything counts.");
+
+  h("Example beat");
+  L.push("```json", JSON.stringify(CATALOG_EXAMPLE, null, 2), "```");
+  return L.join("\n") + "\n";
+}

@@ -157,6 +157,18 @@ export const PlayDefSchema = z.strictObject({
   /** seconds after the play's own appear time that the ball appears */
   ballDelay: z.number().nonnegative().optional(),
 });
+/** What a beat (or a play part) is about: only these drawings, and every text, plate, "?" and brand
+ *  block, must stay inside the social safe area; the other players, the ball and the marks may run
+ *  under the platforms' buttons (specs/platform-targets.md rule 2). No focus: every drawing is key. */
+export const FocusSchema = z.strictObject({
+  /** the play's player ids the beat is about */
+  players: z.array(z.string().min(1)).optional(),
+  /** the ball is what the beat is about */
+  ball: z.boolean().optional(),
+  /** the beat's red rings and green ticks are what it is about */
+  marks: z.boolean().optional(),
+});
+
 /** A window of the play's clock at another speed (beat seconds): under 1 is slow motion (the edges
  *  darken), over 1 catches up. */
 export const SlowmoSchema = z.strictObject({ at: Seconds, for: z.number().positive(), speed: z.number().positive().max(4) });
@@ -172,7 +184,7 @@ const TimeControls = {
 /** One part of a play in several parts (the wrong way, the rewind, then the right way): a play of
  *  its own with its own clock; a player id in several parts is the same player on the pitch. */
 export const PlayPartSchema = z
-  .strictObject({ id: z.string().optional(), def: PlayDefSchema.optional(), at: Seconds.default(0), ...TimeControls })
+  .strictObject({ id: z.string().optional(), def: PlayDefSchema.optional(), at: Seconds.default(0), ...TimeControls, /** what this part is about (default: the beat's focus) */ focus: FocusSchema.optional() })
   .refine((p) => !!p.id !== !!p.def, "a part has an id (from the library) or a def (written here), not both");
 export const PlayRefSchema = z
   .strictObject({
@@ -244,6 +256,8 @@ export const CinematicBeatSchema = z.strictObject({
   title: TitleSchema.optional(),
   caption: CaptionSchema.optional(),
   voice: VoiceSchema.optional(),
+  /** what the beat is about: only it must stay inside the safe area (default: every drawing) */
+  focus: FocusSchema.optional(),
 });
 
 export const CinematicSchema = z.strictObject({
@@ -270,6 +284,7 @@ export type PlayRef = z.infer<typeof PlayRefSchema>;
 export type Slowmo = z.infer<typeof SlowmoSchema>;
 export type Freeze = z.infer<typeof FreezeSchema>;
 export type Rewind = z.infer<typeof RewindSchema>;
+export type Focus = z.infer<typeof FocusSchema>;
 export type PlayPart = z.infer<typeof PlayPartSchema>;
 export type RuleFrame = z.infer<typeof RuleFrameSchema>;
 export type Title = z.infer<typeof TitleSchema>;

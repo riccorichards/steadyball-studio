@@ -6,3 +6,4 @@ export * from "./compile";
 export * from "./stage";
 export * from "./scene";
 export * from "./check";
+export * from "./catalog";

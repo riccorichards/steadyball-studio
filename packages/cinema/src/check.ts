@@ -5,7 +5,10 @@
  *            copy.json, in every language (or a voice file is missing);
  *   voice    a voice line runs past its window: from its start to the next voice line (or the end
  *            of the reel), in any language;
- *   safe     a text or a key drawing (plate, "?", player, ball) leaves the social safe area;
+ *   safe     a text or a key drawing (plate, "?", player, ball) leaves the social safe area; when a
+ *            beat (or a play part) names its `focus`, only the focus' players, ball and marks are key
+ *            drawings: the others may run under the platforms' buttons (texts, plates, "?" and brand
+ *            blocks always count);
  *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone;
  *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s).
  * Every finding names the beat, the time and the element.
@@ -22,7 +25,7 @@ export const CINE_RULES: Record<CineRule, string> = {
   schema: "the file matches the shot-list schema",
   library: "every zone, play, shot, edge, brand block and copy key exists, in every language",
   voice: "every voice line fits before the next one starts (and before the reel ends), in every language",
-  safe: "every text and key drawing inside the social safe area",
+  safe: "every text and key drawing (the beat's focus, when it names one) inside the social safe area",
   page: "the page's rules: no red, no third under Zone 14 or the golden zone",
   length: "the reel's length is inside its series' range",
 };
@@ -145,6 +148,10 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
       }
       if (b.play.zone && !zoneOk(b.play.zone)) lib(i, "play", `no zone "${b.play.zone}"`);
     }
+    // a focus names players of the beat's play
+    const ids = new Set((b.play ? (b.play.parts ?? [b.play]) : []).flatMap((p) => (p.def ?? (p.id ? PLAYS[p.id] : undefined))?.players.map((q) => q.id) ?? []));
+    for (const f of [b.focus, ...(b.play?.parts ?? []).map((p) => p.focus)])
+      for (const id of f?.players ?? []) if (!ids.has(id)) lib(i, `focus player "${id}"`, `no player "${id}" in this beat's play${ids.size ? ` (${[...ids].join(", ")})` : ""}`);
     if (b.rule) {
       for (const z of b.rule.zones) if (!zoneOk(z)) lib(i, "rule frame", `no zone "${z}"`);
       const short = langs.filter((l) => {
@@ -257,6 +264,14 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
       }
   };
   const beatOf = (id: string) => prog.beats.findIndex((b) => b.id === id);
+  /** a drawing the beat is not about (it names a focus without it) may run under the buttons */
+  const offFocus = (beat: string, t: number, what: { player?: string; ball?: true; mark?: true }) => {
+    const f = prog.focus(beat, t);
+    if (!f) return false;
+    if (what.player != null) return !(f.players ?? []).includes(what.player);
+    if (what.ball) return !f.ball;
+    return !f.marks;
+  };
   // zone-attached plates hide when their zone goes off
   const offAfter = (zone: string, t: number) => prog.zoneOps.filter((o) => o.zone === zone && o.op === "off" && o.t > t).map((o) => o.t)[0] ?? prog.stageEnd;
 
@@ -341,21 +356,21 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         if (box) note(beatAt(prog, op.t), op.raw && op.text === "?" ? `"?" on ${op.zone}` : `plate "${text}"`, +t.toFixed(2), lang, box);
       }
       for (const m of prog.marks) {
-        if (t < m.t + 0.35 || t >= m.hide) continue;
+        if (t < m.t + 0.35 || t >= m.hide || offFocus(m.beat, t, { mark: true })) continue;
         const pts = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => proj([m.spot[0] + dx! * m.size, m.spot[1] + dy! * m.size]));
         if (pts.some((q) => !q)) continue;
         const xs = pts.map((q) => q!.s[0]), ys = pts.map((q) => q!.s[1]);
         note(beatOf(m.beat), `${m.kind === "ring" ? "red ring" : "green tick"}`, +t.toFixed(2), lang, { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
       }
       for (const p of prog.players) {
-        if (t < p.show + 0.3 || t >= p.hide) continue;
+        if (t < p.show + 0.3 || t >= p.hide || offFocus(p.beat, t, { player: p.id })) continue;
         const at = p.pos(t), foot = proj(at), top = proj([at[0], at[1], PLAYER_H]);
         if (!foot || !top || foot.z < NEAR + 0.5) continue;
         const s = (foot.s[1] - top.s[1]) / 118;
         note(beatOf(p.beat), `player ${p.id}`, +t.toFixed(2), lang, { x: foot.s[0] - 25 * s, y: foot.s[1] - 115 * s, w: 50 * s, h: 115 * s });
       }
       for (const b of prog.balls) {
-        if (t < b.show + 0.15 || t >= b.hide) continue;
+        if (t < b.show + 0.15 || t >= b.hide || offFocus(b.beat, t, { ball: true })) continue;
         const at = b.pos(t), c = proj([at[0], at[1], 0.3 + b.h(t)]);
         if (!c) continue;
         const r = Math.max(4, (cam.lens.f * 0.3) / c.z);
