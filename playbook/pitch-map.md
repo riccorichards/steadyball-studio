@@ -1,6 +1,8 @@
 # Pitch Map: the zones of the pitch
 
 Status: approved
+Zone 2's two lanes movements for reel 3, (a) and (b), added 10 Dec 2026 at Ricco's request:
+approved (review 9, 10 Dec 2026).
 Concept: pitch-map (one page for taxonomy 1.1.1, 1.1.2, 1.1.3, 1.2.1, 1.3.3, 1.3.1, 1.2.2)
 Playbook: core (no system or strategy)
 
@@ -21,8 +23,9 @@ players. Knowing the map tells a player what his job is where he stands.
   below). It may play in slow motion. A movement is exactly as written, with its players only;
   nothing before it or after it. The thirds have four movements, for the thirds reel
   (`pitch-map-02-thirds`) only: one wrong way and one right way in the build-up third, and one
-  each in the middle and finishing thirds (zone 1, **Movements**). The lanes and Zone 14 have no
-  movement.
+  each in the middle and finishing thirds (zone 1, **Movements**). The lanes have two movements,
+  for the lanes reel (`pitch-map-03-lanes-attack`) only: one wrong way and one right way (zone 2,
+  **Movements**). Zone 14 has no movement.
 - **Every zone size here is final** for the series and, later, for the app. A reel never redraws
   a zone by eye.
 
@@ -140,6 +143,74 @@ players. Knowing the map tells a player what his job is where he stands.
   - Wings: stay wide and make the pitch big. / ka: იდექი ფართოდ, ხაზთან, და მოედანი დიდი გახადე.
   - Half-spaces: see zone 3.
   - Centre: the shortest way to goal, and the busiest. / ka: კარამდე ყველაზე მოკლე გზაა, მაგრამ აქ ყველაზე მეტი მეტოქეა.
+  - **Movements (lanes reel `pitch-map-03-lanes-attack` only).** One wrong way
+    and one right way, at the end of the middle third, so the camera behind our goal sees all five
+    lanes and both back lines.
+    Camera for both movements: behind our goal and high, about 45° up, about 95-100 m from
+    (34, 65), so the pass up the centre in (a) does not stack our 8, their 6 and our 7, and both
+    wingers stay inside the safe area. Not lower than about 40°.
+    They use only the nine players listed, nobody else, and stop where
+    written. Their players face our goal (facing 180) unless the text says otherwise.
+    - **Start (the same for (a) and (b)):**
+      - Our 8 with the ball, centre lane, at (40, 54), normalized (58.82, 51.43), facing 0.
+      - Our 9, centre lane, at (34, 73), normalized (50, 69.52): 2 m in front of their back line,
+        so onside. He does not move in (a) or (b): he holds their two centre-backs in the centre.
+      - Our 7, right wing, at (60, 64), normalized (88.24, 60.95). Our 11, left wing, at (8, 64),
+        normalized (11.76, 60.95).
+      - Their 6, centre lane, at (38.5, 62), normalized (56.62, 59.05), 8.1 m in front of our 8.
+      - Their back four: their 2 (right-back, on our left) in the left half-space at (19, 75),
+        normalized (27.94, 71.43); their 5 (centre-back) at (29, 76), normalized (42.65, 72.38);
+        their 4 (centre-back) at (39, 76), normalized (57.35, 72.38); their 3 (left-back, on our
+        right) in the right half-space at (50, 75), normalized (73.53, 71.43). Both full-backs
+        stand narrow, in the half-spaces, as a back four does when the ball is in the centre.
+    - **(a) WRONG way: both wingers come inside, the pass into the crowded centre is cut out.**
+      - At 0 s both wingers leave the wings and run inside, straight and slightly forwards, at
+        about 5 m/s: our 7 from (60, 64) to (41, 67), normalized (60.29, 63.81); our 11 from
+        (8, 64) to (27, 67), normalized (39.71, 63.81). Each run 19.2 m, about 3.8 s. Both end inside
+        the centre lane (mx 24.84–43.16).
+      - Nobody else moves during the runs: their full-backs are already narrow, so nothing pulls
+        their back four wide.
+      - At about 3.8 s, the centre lane between my 55 and my 80 holds six players (our 7, 9 and 11,
+        their 6, 5 and 4) and both wings hold none of ours (`count_in_zone`, below).
+      - As our 7 arrives, our 8 passes along the grass straight up the centre to him: aimed at
+        (41, 67), 13.0 m, ball about 13 m/s. Their 6 stands 2.1 m from the pass line, so the lane
+        is not open (`lane_open`, 2.5 m, fails).
+      - Their 6 sets off as the ball is struck and steps across 2.2 m to (40.6, 61.5), normalized
+        (59.71, 58.57). He meets the ball there, 7.5 m from our 8, about 0.6 s after the strike,
+        and stops it at his feet (slow motion, red ring, red flash).
+      - It ends there. Their 6 does not dribble, pass or counter. Our 7 never touches the ball.
+    - **(b) RIGHT way: the same start, our 7 stays wide, their 3 must go out, the pass goes to
+      him.**
+      - At 0 s our 7 does not come inside. He steps out to the touchline and stays there: (60, 64)
+        to (65, 66), normalized (95.59, 62.86), 3 m from the touchline. Run 5.4 m, about 4 m/s,
+        done at about 1.4 s. Our 11 stays wide at (8, 64) and does not move.
+      - As the pass is struck, at about 0.5 s, their 3 has to go out to the free winger. He runs
+        straight, out and forwards, from (50, 75) to (58, 71), normalized (85.29, 67.62): 8.9 m at
+        about 4 m/s, arriving at about 2.7 s. He ends in the right wing (mx 54.16–68).
+      - The space opens: the distance between their 4 and their 3 grows from 11.0 m to 19.6 m
+        (`gap_width`). Nobody runs into it; the reel only shows it open.
+      - At about 0.5 s, and their 3 sets off as the ball is struck, our 8 passes along the grass
+        out to where our 7 is going, (65, 66): 27.7 m, ball about 12 m/s, about 2.3 s. At the
+        strike our 7 is still stepping out, at (61.9, 64.7), and he is in place at about 1.4 s,
+        before the ball. The pass line is 7.9 m from their 6 and at least 7.5 m from their 3 on
+        his whole run; their 3 never comes closer than 8.2 m to the ball in flight (`lane_open`,
+        2.5 m).
+      - Our 7 receives at about 2.8 s (slow motion), side-on and open: facing about −55, so he
+        sees the ball (bearing about −116, 61° off) and straight up the pitch (55° off) at once.
+        Their 3 is still 8.6 m away when he receives: our 7 is free.
+      - It ends when he receives: no touch after it, no dribble, no cross. Their 6, 5, 4 and 2 and
+        our 9 do not move.
+    - **Measurable rules (both at the strike unless said):**
+      - (a) Centre lane crowded: `count_in_zone` {x0 36.53, x1 63.47, y0 52.38, y1 76.19}, team
+        `home`, min 3; and team `away`, min 3.
+      - (a) Wings empty: `count_in_zone` {x0 0, x1 20.35, y0 52.38, y1 76.19} and {x0 79.65,
+        x1 100, y0 52.38, y1 76.19}, team `home`, max 0.
+      - (a) The pass is not on: `lane_open` from our 8 to our 7, 2.5 m, fails.
+      - (b) Wings held: our 7 `in_zone` {x0 79.65, x1 100, y0 52.38, y1 76.19} and our 11
+        `in_zone` {x0 0, x1 20.35, y0 52.38, y1 76.19}, all through (b).
+      - (b) The pass is on: `lane_open` from our 8 to our 7, 2.5 m.
+      - (b) The space opens: `gap_width` their 4 and their 3, m 18, at the end.
+      - (b) Our 7 is free when he receives: `min_distance` our 7 from `{team: away}`, 8 m.
 - **Defending (reel 4):** the same five lanes. We close the centre first, then the half-spaces.
   The wing is the lane we let them have, because it is the furthest from our goal.
   / ka: დაცვისას ჯერ ცენტრს ვკეტავთ, ფლანგს კი მეტოქეს ვუთმობთ.
@@ -361,10 +432,16 @@ worked out from the players in the scene.
 - One zone family in another family's colour, or two families in one colour.
 - Any movement other than those written here: the half-space pass, the pocket receive, the gap
   run and the golden zone finish, plus, in the thirds reel (`pitch-map-02-thirds`) only, the
-  thirds' movements (a)-(d). No movement on the lanes or Zone 14. The thirds' movements never
+  thirds' movements (a)-(d), and in the lanes reel (`pitch-map-03-lanes-attack`) only, the
+  lanes' movements (a) and (b). No movement on Zone 14. The thirds' and the lanes' movements never
   appear in another reel.
-- More than one movement per zone (in the build-up third: the wrong way and the right way, once
-  each). A movement that goes on into a full play (a second pass, a dribble, a rebound) beyond
+- In the lanes movements: a winger said to be "in the wing" outside mx 0–13.84 or 54.16–68, or a
+  player said to be "in the centre" outside mx 24.84–43.16; our 9 or their centre-backs pulled
+  wide; their 6 countering or scoring after the interception in (a); in (b), the pass going
+  anywhere but to the wide winger, or anyone running into the space that opens. The wrong way (a)
+  is shown as wrong (red flash) and is always followed by the right way (b).
+- More than one movement per zone (in the build-up third and in the lanes: the wrong way and the
+  right way, once each). A movement that goes on into a full play (a second pass, a dribble, a rebound) beyond
   what it says, or other players joining it.
 - In the build-up wrong way (a): their 9 shoots or scores, or the ball is lost anywhere but near
   our box. The wrong way is shown as wrong (red flash) and is always followed by the right way (b).
@@ -388,6 +465,8 @@ answers (reel 10, and the app's version).
 - Dribbles near his own box instead of making the safe pass, and loses the ball in front of his
   own goal (`wrong_concept`: the brave move of the finishing third, used in the build-up third).
 - Thinks the five lanes are all the same width (`wrong_zone`).
+- A winger leaves the wing to be near the ball, so the centre gets crowded (`wrong_zone`).
+- Passes into the crowded centre when a winger is free wide (`pass_lane_blocked`).
 - Thinks the half-space is the wing (`wrong_zone`).
 - Mixes up left and right with the opponent's left and right (`wrong_zone`).
 - Thinks Zone 14 is inside the box (`wrong_zone`).
@@ -466,3 +545,13 @@ Numbers for the voice: "მე-14" is read "მეთოთხმეტე".
     from behind the goal, so the goal cannot be empty. He starts at his near post against the 7
     and is still moving across when the cut-back is finished. The shot goes 3.5 m from him, to
     the far side. This is the reason a cut-back is taught.
+15. **The lanes get two movements, for the lanes reel only** (Ricco's request, brief
+    `pitch-map-03-lanes-attack`, 10 Dec 2026). Nine players: our 8, 9, 7 and
+    11, their 6 and back four. That is the fewest that show "crowded" (six in the centre lane) and
+    "space" (a back four whose full-back can be pulled out). It is set at the end of the middle
+    third so the camera behind our goal sees all five lanes and both lines. In (b) both wingers
+    stay wide (the fix for "both came inside") and the pass goes to the ball-side one, our 7. Their
+    3 is pulled out but arrives late (8.6 m away), so "the space opens" is shown as the gap
+    between their 4 and 3 growing (11.0 to 19.6 m) and the winger receiving free; nobody runs into
+    the gap, which would be a second idea (zone 6). Like the thirds' wrong way, (a) stops at the
+    lost ball.
