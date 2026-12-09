@@ -1,0 +1,46 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    #root { position: absolute; inset: 0; font-family: "Exo 2", sans-serif; }
+    #cine-caps { position: absolute; inset: 0; }
+    /* The old reels' caption box. Centred on x 510, bottom edge at y 1450: inside the social safe
+       area (x 60-960, y 210-1600). */
+    .cap { position: absolute; left: 90px; width: 840px; bottom: 470px; text-align: center; overflow: visible; visibility: hidden; }
+    .box {
+      display: inline-block; max-width: 780px; padding: 14px 28px 16px; background: #120c33; color: #ffffff;
+      font-weight: 700; font-size: 42px; line-height: 1.18; text-wrap: balance;
+    }
+    .box b { font-weight: 700; color: #45d6ff; }
+    #root.ka .box { font-family: "Noto Sans Georgian", sans-serif; font-size: 38px; line-height: 1.32; }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <!-- One caption per beat caption of the shot list: copy.json's "screen" line; *stars* mark the highlighted word. -->
+    <div id="cine-caps" class="clip" data-start="0" data-duration="3600"></div>
+  </div>
+  <script>
+    (function () {
+      const SB = window.SB, copy = SB.copy();
+      document.getElementById("root").classList.add(SB.lang());
+      const host = document.getElementById("cine-caps");
+      const prog = Cinema.compile(window.SB_SHOTS, { copy });
+      const tl = gsap.timeline({ paused: true });
+      prog.captions.forEach((c) => {
+        const cap = document.createElement("div");
+        cap.className = "cap";
+        cap.innerHTML = '<div class="box"></div>';
+        const box = cap.querySelector(".box");
+        box.innerHTML = SB.accent(Cinema.words(copy, c.key + ".screen"));
+        host.appendChild(cap);
+        const s = c.start, e = c.end;
+        tl.set(cap, { visibility: "hidden" }, 0);
+        tl.set(cap, { visibility: "visible" }, s);
+        tl.set(cap, { visibility: "hidden" }, e);
+        tl.fromTo(box, { opacity: 0, filter: "blur(6px)", skewX: -6 }, { opacity: 1, filter: "blur(0px)", skewX: 0, duration: 0.16, ease: "power3.out" }, s);
+        tl.to(box, { opacity: 0, duration: 0.12, ease: "power2.in" }, e - 0.14);
+        tl.set(box, { opacity: 0 }, e - 0.01);
+      });
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

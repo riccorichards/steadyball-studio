@@ -1,0 +1,54 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #cine-svg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    /* slow motion: the edges darken while the action slows */
+    #cine-slow {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background: radial-gradient(ellipse 75% 60% at 50% 58%, rgba(18, 12, 51, 0) 55%, rgba(18, 12, 51, 0.85) 100%);
+    }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <!-- The library's pitch (packages/cinema, bundled to assets/cinema.js), drawn every frame from the
+         reel's shot list (window.SB_SHOTS = reels/<id>/cinematic.json). No reel writes code here. -->
+    <svg id="cine-svg" class="clip" data-start="0" data-duration="3600" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+      <defs>
+        <linearGradient id="cine-fade-g" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="800">
+          <stop offset="0" stop-color="#000" />
+          <stop offset="1" stop-color="#fff" />
+        </linearGradient>
+        <mask id="cine-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+          <rect x="0" y="0" width="1080" height="1920" fill="url(#cine-fade-g)" />
+        </mask>
+      </defs>
+    </svg>
+    <div id="cine-slow" class="clip" data-start="0" data-duration="3600" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const go = () => {
+        const SB = window.SB, copy = SB.copy();
+        const ease = (n) => (n === "linear" ? (p) => p : gsap.parseEase(n));
+        const prog = Cinema.compile(window.SB_SHOTS, { ease, copy });
+        const map = Cinema.buildStage(document.getElementById("cine-svg"), prog, copy, { lang: SB.lang(), mask: "cine-fade", ease });
+        const DUR = prog.stageEnd;
+        const tl = gsap.timeline({ paused: true });
+        // slow motion: the edges darken while the action slows
+        prog.slowmo.forEach(([a, b]) => {
+          tl.fromTo("#cine-slow", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, a - 0.1);
+          tl.to("#cine-slow", { opacity: 0, duration: 0.35, ease: "power2.in" }, b);
+        });
+        const clock = { t: 0 };
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => map.render(clock.t) }, 0);
+        map.render(0);
+        window.__timelines["stage"] = tl;
+      };
+      Promise.all([
+        document.fonts.load('italic 800 27px "Exo 2"'),
+        document.fonts.load('800 27px "Noto Sans Georgian"', "ა"),
+      ]).then(go, go);
+    })();
+  </script>
+</template>
