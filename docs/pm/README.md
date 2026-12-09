@@ -5,6 +5,9 @@ new chat picks up where the last one stopped. Read it, then `docs/reel-team.md`,
 work. Newest first in each section. Ricco's words are quoted where they set a rule.
 
 ## Status (update at the end of every session)
+- **9 Dec 2026 (later).** Reel 2 (`pitch-map-02-thirds`) passes and is posted. The trailer: 7k views,
+  +39 followers; Ricco has 30 reels posted. The plan to make the Studio one library for both kinds of
+  reel is written (`specs/studio-library.md`) and waits for Ricco's OK; nothing is built.
 - **9 Dec 2026.** Pitch Map series agreed (10 cinematic reels, before the content plan); its pilot
   plan waits for Ricco's OK. Recorded plays decided (see the log): Ricco records each level's play in the
   Studio. Docs updated only; nothing built yet. The spec `specs/playbook-recorder.md` is the next
@@ -27,12 +30,19 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 10 | `split` format: render a question-only cut and an answer cut | Engineer | spec + Ricco's OK when the first split reel is due |
 | 11 | App pocket drawing follows `playbook/pitch-map.md`: cyan (not gold), closed below 4 x 4 m (now opens from 2 m deep) | Engineer | from pitch-map review; spec waits for Ricco's OK |
 | 12 | Post copy needs much more creativity (Ricco 9 Dec: "I don't like it" on the trailer's post); a new creative role for post copy, later | PM (design the role) | later, Ricco's call |
+| 13 | The Studio as one library: cinematic shot lists (`cinematic.json`) beside lessons, plays as data, `check-cinematic`, Studio preview and Library page (`specs/studio-library.md`, stages 1-5) | Engineer | plan written 9 Dec; waits for Ricco's OK |
 | 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **9 Dec: reel 2 passes; Ricco posted it.** "reel 2 is perfect". The trailer's results: 7k views
+  and 39 new followers, "the best" so far; the cinematic format is the right direction. Ricco asked
+  for a plan to make the Studio "a big library that will handle both directions" (lesson reels and
+  cinematic reels): `specs/studio-library.md`. PM calls in it: keep the approved look by moving
+  `pitch-map.js` into a package (not redrawing it), keep HyperFrames as the cinematic renderer,
+  plays as data shared by both kinds (incl. the Playbook-mode recordings), no code per reel.
 - **9 Dec: Ricco posts the trailer himself** "in a few hours"; he did not like the post copy
   (backlog #12). Reel 2 (`pitch-map-02-thirds`) started.
 - **9 Dec: `pitch-map-01-trailer` passes** (v2, after feedback 1). Ricco: "completely different. It
