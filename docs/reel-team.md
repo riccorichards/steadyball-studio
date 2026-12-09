@@ -32,7 +32,10 @@ A team fixes this in four ways:
    drawing inside the safe zone, nothing covering what the beat is about. A reel that renders badly
    from a valid JSON is an engine bug, fixed in the engine and never worked around in the JSON. The
    Engineer owns the engine and makes these fixes. The hand-written HyperFrames
-   reels in `steadyball-reels/` are kept only as a reference for the look.
+   reels in `steadyball-reels/` are kept only as a reference for the look. **Cinematic reels** (the
+   Pitch Map series) follow the same rule: one shot list, `reels/<id>/cinematic.json`, read by the
+   cinema library in `packages/cinema` and checked by `pnpm check-cinematic`
+   (`docs/pm/specs/studio-library.md`).
 2. **The playbook is the heart.** Every player movement in a reel, and every interactive challenge,
    comes from a playbook page. A play the playbook doesn't describe is not allowed.
 3. **Every rejection is written down.** A reviewer never just says "no". Ricco can read the
@@ -56,6 +59,17 @@ Ricco gives a topic (from the plan)
  → Ricco watches the finished reel → tells the product manager: pass, or feedback
      (the product manager sends each point to the role that owns it, or has the reel rebuilt)
 ```
+
+**Cinematic series** (Pitch Map):
+```
+PM brief → Playbook writer → Playbook reviewer   (only for movements the page lacks)
+ → Hook writer → Scriptwriter → Localizer → Language reviewer
+ → Shot-list writer (`cinematic.json`, check-cinematic, voice, render-cinematic)
+ → Content strategist (post folder) → Ricco watches
+```
+A block the cinema library lacks goes to the Engineer as `reels/<id>/library-request.md`, never as
+code in the reel. Small exact fixes from a reviewer (one line, wording given) are applied by the PM
+instead of a new round.
 
 Each arrow into a reviewer loops back to the maker until the reviewer passes the work. The
 reviewers approve: the Playbook reviewer sets the page's `Status: approved`, the Brief reviewer the

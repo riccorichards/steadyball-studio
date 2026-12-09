@@ -30,13 +30,20 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 10 | `split` format: render a question-only cut and an answer cut | Engineer | spec + Ricco's OK when the first split reel is due |
 | 11 | App pocket drawing follows `playbook/pitch-map.md`: cyan (not gold), closed below 4 x 4 m (now opens from 2 m deep) | Engineer | from pitch-map review; spec waits for Ricco's OK |
 | 12 | Post copy needs much more creativity (Ricco 9 Dec: "I don't like it" on the trailer's post); a new creative role for post copy, later | PM (design the role) | later, Ricco's call |
-| 13 | The Studio as one library: cinematic shot lists (`cinematic.json`) beside lessons, plays as data, `check-cinematic`, Studio preview and Library page (`specs/studio-library.md`, stages 1-5) | Engineer | Ricco OK 9 Dec (key-moment rebuild); stage 1 done, accepted by PM (7994c76, f44d959, fc64bf1); stage 2 in progress (Ricco's go 10 Dec) |
+| 13 | The Studio as one library: cinematic shot lists (`cinematic.json`) beside lessons, plays as data, `check-cinematic`, Studio preview and Library page (`specs/studio-library.md`, stages 1-5) | Engineer | Ricco OK 9 Dec (key-moment rebuild); stage 1 done, accepted by PM (7994c76, f44d959, fc64bf1); stages 1-2 done, accepted by PM (0cddf3e, 77e731b); stages 3-5 wait for Ricco |
 | 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **10 Dec: studio-library stage 2 accepted (PM).** Reel 2's build-up (ring, rewind, right way),
+  finishing (keeper dive) and rule moments rebuilt from `reels/pitch-map-02-thirds/cinematic.json`,
+  match the approved MP4 (PM looked at ring and rule frames). Per-reel compositions of reels 1-2
+  deleted (git history and test fixtures keep them); the full originals can no longer be
+  re-rendered, only excerpts; approved MP4s untouched. Motion designer becomes the **shot-list
+  writer** (same agent file, no code). Reel 3's words passed (language review 1; the PM applied its two
+  one-line fixes) and its movements passed (playbook reviews 8-9).
 - **10 Dec: stage 2 and reel 3 start together** (Ricco). Reel 3 `pitch-map-03-lanes-attack` is the
   first reel made only from a shot list. Brief written (PM): wrong way (everyone in the centre,
   intercepted), rewind, right way (winger stays wide); no thirds in any frame. Playbook writer adds
