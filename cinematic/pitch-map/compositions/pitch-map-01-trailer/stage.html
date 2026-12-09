@@ -1,0 +1,101 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #pm01-svg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <!-- The pitch-map scene (assets/pitch-map.js, zones from assets/zones.js = playbook/pitch-map.md),
+         drawn every frame from timeline time. This file is only the trailer's choreography. -->
+    <svg id="pm01-svg" class="clip" data-start="0" data-duration="16.6" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+      <defs>
+        <linearGradient id="pm01-fade-g" gradientUnits="userSpaceOnUse" x1="0" y1="600" x2="0" y2="820">
+          <stop offset="0" stop-color="#000" />
+          <stop offset="1" stop-color="#fff" />
+        </linearGradient>
+        <mask id="pm01-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+          <rect x="0" y="0" width="1080" height="1920" fill="url(#pm01-fade-g)" />
+        </mask>
+      </defs>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const go = () => {
+        const SB = window.SB, copy = SB.copy(), G = copy.ground;
+        const map = PitchMap.create(document.getElementById("pm01-svg"), { lang: SB.lang(), mask: "pm01-fade" });
+        const P = map.PAGE, Z = map.zones;
+        const DUR = 16.6;
+
+        // ---------- camera: [t, [target mx, my], yaw, elevation, distance, hold] ----------
+        // Wide (whole pitch between the title and the caption) for the thirds and lanes, then a push
+        // into their half for the secret zones, then a push-in that rests on Zone 14.
+        const z14 = map.frame(P.zone14.rect, { elev: 54, fill: 0.52, shift: -1 });
+        map.camera([
+          [0.0, [34, 55], 0, 66, 150],
+          [2.1, [34, 56], -3, 65, 148],
+          [4.3, [34, 56], 3, 65, 146],
+          [6.35, [34, 58], 0, 64, 140],
+          [7.1, [33, 76], 0, 55, 80],
+          [8.0, [31, 73], -4, 53, 68],
+          [9.0, [30, 75], -2, 53, 66],
+          [9.8, [34, 88], 2, 55, 68],
+          [11.5, z14[0], 0, z14[2], z14[3], true],
+          [16.6, z14[0], 0, z14[2], z14[3] * 0.97],
+        ]);
+
+        // ---------- beat 2a (2.15-4.3): the 3 thirds, lavender, stronger towards their goal ----------
+        const thirdLines = P.thirdLines.map((my) => map.line([0, my], [68, my], { color: P.colour.thirds, width: 4 }));
+        thirdLines[0].draw(2.15, 0.6); thirdLines[1].draw(2.3, 0.6);
+        P.thirds.forEach((t, i) => Z[t.id].light(2.45 + i * 0.12, 0.4, { fill: 1, edge: 0 }));
+        const thirdTags = [[34, 20], [34, 46], [34, 84]].map((at, i) => map.tag(G.thirds[i], P.colour.thirds, at, { size: 34 }));
+        thirdTags.forEach((w, i) => w.show(2.7 + i * 0.18));
+        thirdTags.forEach((w) => w.hide(4.15));
+        P.thirds.forEach((t) => Z[t.id].off(4.2, 0.35));
+        thirdLines.forEach((l) => l.hide(4.25));
+
+        // ---------- beat 2b (4.3-6.5): the 5 lanes, white; lanes 2 and 4 faintly filled ----------
+        const laneLines = P.laneEdges.map((mx) => map.line([mx, 0], [mx, 105], { color: P.colour.lanes, width: 3.5 }));
+        laneLines.forEach((l, i) => l.draw(4.35 + i * 0.1, 0.65));
+        P.lanes.filter((l) => l.second).forEach((l) => Z[l.id].light(4.8, 0.4, { fill: 0.6, edge: 0 }));
+        // wings lower and the middle three higher, so five plates never touch
+        const laneTags = P.lanes.map((l, i) => map.tag(G.lanes[i], P.colour.lanes, [(l.rect[0] + l.rect[1]) / 2, i % 4 === 0 ? 30 : i === 2 ? 52 : 40], { size: 30, raw: G.lanes[i] === "?" }));
+        laneTags.forEach((w, i) => w.show(5.0 + [0, 1, 2, 1, 0][i] * 0.12));
+        laneTags.forEach((w) => w.hide(6.35));
+        P.lanes.filter((l) => l.second).forEach((l) => Z[l.id].off(6.4));
+        laneLines.forEach((l) => l.fade(6.45, 0.3));
+
+        // ---------- beat 2c (6.5-10): the secret zones flash in their colours, "?" for a name ----------
+        const M = G.mystery, Q = { raw: true, size: 54 };
+        ["half-left", "half-right"].forEach((id) => Z[id].light(6.6, 0.3, { grow: 0.55 }));
+        Z["half-left"].label(M.half, 6.85, { ...Q, at: [19.34, 80] });
+        Z["half-right"].label(M.half, 6.9, { ...Q, at: [48.66, 80] });
+        ["half-left", "half-right"].forEach((id) => Z[id].off(7.5));
+
+        // the pocket and the gap exist only between their players: the page's worked examples
+        const their = ["their6", "their8", "theirCBLeft", "theirCBRight", "theirFBLeft"].map((k) => map.players[k]);
+        their.forEach((p, i) => p.show(7.3 + i * 0.04));
+        Z.pocket.light(7.6, 0.3).label(M.pocket, 7.75, Q).off(8.45);
+        Z.gap.light(8.5, 0.3).label(M.gap, 8.65, Q).off(9.3);
+        their.forEach((p) => p.hide(9.25));
+        Z.golden.light(9.35, 0.3).label(M.golden, 9.5, Q).off(10.15);
+        laneLines.forEach((l) => l.hide(10.0, 0.4));
+
+        // ---------- beat 3 (10-16.6): the stop on Zone 14, orange, glowing, no name ----------
+        Z.zone14.light(10.3, 0.35, { grow: 0.5 }).halo(10.6, 1, 0.5).breathe(11.0, DUR, 0.45);
+        Z.zone14.label(M.zone14, 10.8, { raw: true, size: 72 });
+
+        const tl = gsap.timeline({ paused: true });
+        const clock = { t: 0 };
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => map.render(clock.t) }, 0);
+        map.render(0);
+        window.__timelines["stage"] = tl;
+      };
+      Promise.all([
+        document.fonts.load('italic 800 27px "Exo 2"'),
+        document.fonts.load('800 27px "Noto Sans Georgian"', "ა"),
+      ]).then(go, go);
+    })();
+  </script>
+</template>

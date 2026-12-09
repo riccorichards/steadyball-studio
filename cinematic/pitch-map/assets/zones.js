@@ -1,0 +1,82 @@
+// Every zone of the Pitch Map series, copied from playbook/pitch-map.md (Status: approved).
+// That page is the only source: change a number there first, then here. Never draw a zone by eye.
+//
+// Units are the page's metres: mx 0-68 across from the left touchline, my 0-105 along from OUR goal
+// line. Our team attacks up (towards my = 105); left and right are our team's, attacking up.
+// A rectangle is [mx0, mx1, my0, my1].
+window.PM_PAGE = {
+  pitch: { w: 68, l: 105 },
+
+  // "Colour roles (whole series)". Red (#FF4D6D) is never a zone colour.
+  colour: {
+    thirds: "#B8AEE8", // lavender, drawn faint
+    lanes: "#FFFFFF", // the 5 lanes and the half-space
+    zone14: "#FF9A3C", // orange
+    pocket: "#45D6FF", // cyan
+    gap: "#FF7AC6", // pink
+    golden: "#FFC81E", // gold
+  },
+  labelInk: "#1B1446", // text on a label plate (the zone's colour)
+  fill: 0.2, // "Fill at about 20% opacity, edge line at full colour"
+
+  // Zone 1: the 3 thirds, 35 m each (build-up at the bottom: our goal).
+  // Faint, stronger towards their goal (build-up faintest, finishing strongest).
+  thirds: [
+    { id: "third-buildup", rect: [0, 68, 0, 35], strength: 0.45 },
+    { id: "third-middle", rect: [0, 68, 35, 70], strength: 0.7 },
+    { id: "third-finishing", rect: [0, 68, 70, 105], strength: 1 },
+  ],
+  thirdLines: [35, 70],
+
+  // Zone 2: the 5 lanes, edges = box and six-yard box side lines, goal line to goal line.
+  // "every second lane faintly filled" = lanes 2 and 4.
+  laneEdges: [13.84, 24.84, 43.16, 54.16],
+  lanes: [
+    { id: "lane-left-wing", rect: [0, 13.84, 0, 105], second: false },
+    { id: "lane-left-half", rect: [13.84, 24.84, 0, 105], second: true },
+    { id: "lane-centre", rect: [24.84, 43.16, 0, 105], second: false },
+    { id: "lane-right-half", rect: [43.16, 54.16, 0, 105], second: true },
+    { id: "lane-right-wing", rect: [54.16, 68, 0, 105], second: false },
+  ],
+
+  // Zone 3: the half-space = lanes 2 and 4 (lane colour). Reels show it in their half.
+  halfSpaces: [
+    { id: "half-left", rect: [13.84, 24.84, 0, 105] },
+    { id: "half-right", rect: [43.16, 54.16, 0, 105] },
+  ],
+
+  // Zone 4: Zone 14, the grid cell (3 columns x 6 rows, numbered from our goal line).
+  zone14: { id: "zone14", rect: [22.67, 45.33, 70, 87.5] },
+
+  // Zone 7: the golden zone, their box, six-yard line to the penalty spot, six-yard box wide.
+  golden: { id: "golden", rect: [24.84, 43.16, 94, 99.5] },
+
+  // Zones 5 and 6 move with their players; these are the page's worked examples.
+  examples: {
+    their6: [27.2, 60.9],
+    their8: [40.8, 60.9],
+    theirCBLeft: [27.2, 77.7], // their centre-back on our left
+    theirCBRight: [40.8, 77.7],
+    theirFBLeft: [14.96, 77.7], // their right-back, on our left side
+  },
+};
+
+/** Zone 5, the pocket: a rectangle from two neighbouring midfielders and the two nearest defenders. */
+window.PM_PAGE.pocket = function (M1, M2, D1, D2) {
+  const x0 = Math.min(M1[0], M2[0]), x1 = Math.max(M1[0], M2[0]);
+  const y0 = (M1[1] + M2[1]) / 2 + 1, y1 = (D1[1] + D2[1]) / 2 - 1;
+  const open = x1 - x0 >= 4 && y1 - y0 >= 4; // under 4 x 4 m it is closed
+  return { rect: [x0, x1, y0, y1], open };
+};
+
+/** Zone 6, the gap: the CB-FB segment, 1 m in from each player, widened 5 m to each side. */
+window.PM_PAGE.gap = function (CB, FB) {
+  const dx = FB[0] - CB[0], dy = FB[1] - CB[1], len = Math.hypot(dx, dy);
+  const u = [dx / len, dy / len], n = [-u[1], u[0]];
+  const a = [CB[0] + u[0], CB[1] + u[1]], b = [FB[0] - u[0], FB[1] - u[1]];
+  const poly = [
+    [a[0] + n[0] * 5, a[1] + n[1] * 5], [b[0] + n[0] * 5, b[1] + n[1] * 5],
+    [b[0] - n[0] * 5, b[1] - n[1] * 5], [a[0] - n[0] * 5, a[1] - n[1] * 5],
+  ];
+  return { poly, width: len };
+};

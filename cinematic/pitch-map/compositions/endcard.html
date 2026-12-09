@@ -1,0 +1,140 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black_Italic.ttf"); font-weight: 900; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_600SemiBold.ttf"); font-weight: 600; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian SC"; src: url("assets/fonts/NotoSansGeorgianSemiCondensed-Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_600SemiBold.ttf"); font-weight: 600; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Exo 2", sans-serif; }
+    #end-sheet { position: absolute; left: -40px; top: 0; width: 1160px; height: 2200px; }
+    #end-sheet svg { position: absolute; inset: 0; width: 1160px; height: 2200px; }
+    /* Everything is centred on x 510, the middle of the social safe band (x 60-960, y 210-1600). */
+    .col { position: absolute; left: 60px; width: 900px; text-align: center; }
+    #end-label-wrap { top: 262px; }
+    #end-label {
+      display: inline-block; padding: 6px 16px 7px; background: #45d6ff; color: #1b1446;
+      font-weight: 800; font-style: italic; font-size: 28px; letter-spacing: 0.08em; line-height: 1;
+    }
+    .end-line { font-weight: 900; font-style: italic; line-height: 1.04; letter-spacing: -0.01em; white-space: nowrap; color: #ffffff; }
+    #end-l1 { top: 318px; }
+    #end-l2-wrap { top: 424px; }
+    #end-l2 { position: relative; display: inline-block; padding: 0 22px 4px 14px; color: #1b1446; }
+    #end-bar { position: absolute; left: 0; top: 6%; width: 100%; height: 92%; background: #45d6ff; transform-origin: 0 50%; }
+    #end-l2 .txt { position: relative; }
+    #end-sub { top: 548px; font-weight: 600; font-size: 30px; letter-spacing: 0.1em; color: #b8aee8; }
+    #end-mark { position: absolute; left: 415px; top: 650px; width: 190px; height: 190px; }
+    #end-word { top: 860px; font-weight: 900; font-size: 100px; line-height: 1; letter-spacing: -0.01em; color: #ffffff; white-space: nowrap; }
+    #end-word .ch { display: inline-block; }
+    #end-word .b { color: #45d6ff; }
+    #end-slogan { top: 990px; font-weight: 700; font-size: 44px; line-height: 1.2; color: #ffffff; }
+    #end-cta-wrap { top: 1082px; }
+    #end-cta {
+      display: inline-block; padding: 14px 30px 16px; border-radius: 40px; background: #45d6ff; color: #1b1446;
+      font-weight: 700; font-size: 32px; line-height: 1.15; white-space: nowrap;
+    }
+    #end-cta-sub { top: 1168px; font-weight: 700; font-size: 28px; color: #b8aee8; }
+    /* Georgian: upright, no capitals, no wide tracking, taller lines (as in the app) */
+    #root.ka #end-label { font-family: "Noto Sans Georgian", sans-serif; font-style: normal; letter-spacing: 0.02em; padding-top: 8px; }
+    #root.ka .end-line { font-family: "Noto Sans Georgian SC", sans-serif; font-style: normal; line-height: 1.18; letter-spacing: 0; }
+    #root.ka #end-sub { font-family: "Noto Sans Georgian", sans-serif; letter-spacing: 0.02em; }
+    #root.ka #end-slogan, #root.ka #end-cta, #root.ka #end-cta-sub { font-family: "Noto Sans Georgian", sans-serif; }
+    #root.ka #end-slogan { font-size: 40px; line-height: 1.32; }
+    #root.ka #end-cta { font-size: 28px; padding: 15px 26px 17px; }
+    #root.ka #end-cta-sub { font-size: 28px; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1080" data-height="1920">
+    <div id="end-card" class="clip" data-start="0" data-duration="5.5" data-layout-allow-overflow>
+      <div id="end-sheet">
+        <svg viewBox="0 0 1160 2200" xmlns="http://www.w3.org/2000/svg">
+          <path id="end-rim" fill="#45D6FF" />
+          <path id="end-body" fill="#1B1446" />
+        </svg>
+      </div>
+      <!-- the reel's payoff: the copy key named by window.SB_REEL.endTitle (label, l1, l2, sub) -->
+      <div id="end-label-wrap" class="col"><span id="end-label"></span></div>
+      <div id="end-l1" class="col end-line"></div>
+      <div id="end-l2-wrap" class="col"><span id="end-l2" class="end-line"><span id="end-bar"></span><span class="txt"></span></span></div>
+      <div id="end-sub" class="col"></div>
+      <!-- The SteadyBall mark (apps/mobile/assets/brand/mark.svg), drawn on as in the old reels' end card. -->
+      <svg id="end-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(50 50) scale(1) translate(-50 -47.5)">
+          <path id="m-trail" d="M42 60 L80 22" fill="none" stroke="#45D6FF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3.5 3.5" opacity="0" />
+          <path id="m-line" d="M8 60 H92" pathLength="100" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="100 200" stroke-dashoffset="100" opacity="0" />
+          <path id="m-circle" d="M42 39 A21 21 0 1 1 42 81 A21 21 0 1 1 42 39 A21 21 0 0 1 49 40.2" pathLength="104" stroke="#FFFFFF" stroke-width="9" fill="none" stroke-dasharray="104 200" stroke-dashoffset="104" opacity="0" />
+          <circle id="m-spot" cx="42" cy="60" r="6" fill="#FFFFFF" />
+          <circle id="m-ball" cx="42" cy="60" r="6" fill="#45D6FF" opacity="0" />
+        </g>
+      </svg>
+      <div id="end-word" class="col"><span class="ch">S</span><span class="ch">t</span><span class="ch">e</span><span class="ch">a</span><span class="ch">d</span><span class="ch">y</span><span class="ch b">B</span><span class="ch b">a</span><span class="ch b">l</span><span class="ch b">l</span></div>
+      <div id="end-slogan" class="col"></div>
+      <div id="end-cta-wrap" class="col"><span id="end-cta"></span></div>
+      <div id="end-cta-sub" class="col"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const SB = window.SB, copy = SB.copy(), lang = SB.lang(), end = copy.end;
+      const T = copy[(window.SB_REEL && window.SB_REEL.endTitle) || "t4"] || { label: "", l1: "", l2: "", sub: "" };
+      document.getElementById("root").classList.add(lang);
+      document.getElementById("end-label").textContent = SB.caps(T.label);
+      document.getElementById("end-l1").textContent = SB.caps(T.l1);
+      document.querySelector("#end-l2 .txt").textContent = SB.caps(T.l2);
+      document.getElementById("end-sub").textContent = SB.caps(T.sub);
+      if (!T.sub) document.getElementById("end-sub").style.display = "none";
+      document.getElementById("end-slogan").textContent = end.slogan;
+      // "Join … · link in bio": the action goes in the pill, the part after the dot under it
+      const [ctaMain, ctaSub = ""] = (end.cta || "").split(" · ");
+      document.getElementById("end-cta").textContent = ctaMain;
+      document.getElementById("end-cta-sub").textContent = ctaSub;
+
+      let s = 11;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      const top = [];
+      for (let i = 0; i <= 40; i++) top.push([(1160 * i) / 40, 60 + (rnd() - 0.5) * 40 + (i % 2 ? 14 : -14)]);
+      const d = (grow) => "M" + top.map(([x, y]) => `${x.toFixed(1)} ${(y - grow).toFixed(1)}`).join("L") + "L1160 2200L0 2200Z";
+      document.getElementById("end-rim").setAttribute("d", d(18));
+      document.getElementById("end-body").setAttribute("d", d(0));
+
+      const build = () => {
+        // one size for both lines, fitted inside 840 px
+        const face = SB.display();
+        let size = lang === "ka" ? 92 : 100;
+        [T.l1, T.l2].forEach((txt) => {
+          if (window.__hyperframes && window.__hyperframes.fitTextFontSize)
+            size = Math.min(size, window.__hyperframes.fitTextFontSize(SB.caps(txt), { fontFamily: face.family, fontWeight: face.weight, maxWidth: 820 }).fontSize);
+        });
+        document.querySelectorAll("#root .end-line").forEach((e) => (e.style.fontSize = size + "px"));
+
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#end-sheet", { y: 1980 }, { y: -120, duration: 0.5, ease: "power3.inOut" }, 0);
+        // the payoff first
+        tl.fromTo("#end-label", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 0.42);
+        tl.fromTo("#end-l1", { opacity: 0, y: 20, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "expo.out" }, 0.5);
+        tl.fromTo("#end-l2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "expo.out" }, 0.62);
+        tl.fromTo("#end-bar", { scaleX: 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.38, ease: "expo.out" }, 0.75);
+        tl.fromTo("#end-sub", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power2.out" }, 0.95);
+        // the mark draws itself: halfway line, centre circle, kick-off spot; the ball lands one pass ahead
+        tl.fromTo("#m-line", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.2);
+        tl.fromTo("#m-line", { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.4, ease: "power2.inOut" }, 1.2);
+        tl.fromTo("#m-circle", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.36);
+        tl.fromTo("#m-circle", { attr: { "stroke-dashoffset": 104 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power2.inOut" }, 1.36);
+        tl.fromTo("#m-spot", { attr: { r: 0 } }, { attr: { r: 6 }, duration: 0.3, ease: "back.out(3)" }, 1.76);
+        tl.fromTo("#m-ball", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.96);
+        tl.fromTo("#m-ball", { attr: { cx: 42, cy: 60, r: 6 } }, { attr: { cx: 80, cy: 22, r: 10 }, duration: 0.45, ease: "power3.out" }, 1.98);
+        tl.fromTo("#m-trail", { opacity: 0 }, { opacity: 0.9, duration: 0.12, ease: "none" }, 2.0);
+        tl.to("#m-trail", { opacity: 0, duration: 0.4, ease: "power2.in" }, 2.5);
+        tl.fromTo("#end-word .ch", { opacity: 0, filter: "blur(10px)", y: 24 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.22, stagger: 0.045, ease: "expo.out" }, 2.2);
+        tl.fromTo("#end-slogan", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 2.7);
+        tl.fromTo("#end-cta", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 3.0);
+        tl.fromTo("#end-cta-sub", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 3.3);
+        window.__timelines["endcard"] = tl;
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+      else build();
+    })();
+  </script>
+</template>

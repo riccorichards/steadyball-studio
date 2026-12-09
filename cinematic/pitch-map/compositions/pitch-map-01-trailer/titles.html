@@ -1,0 +1,93 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black_Italic.ttf"); font-weight: 900; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_600SemiBold.ttf"); font-weight: 600; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian SC"; src: url("assets/fonts/NotoSansGeorgianSemiCondensed-Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_600SemiBold.ttf"); font-weight: 600; font-style: normal; }
+    #root { position: absolute; inset: 0; font-family: "Exo 2", sans-serif; }
+    /* The old reels' title card. Left edge 120, widest line 730 px: inside the safe band x 60-960. */
+    .chapter { position: absolute; left: 120px; top: 280px; width: 780px; }
+    #t1 { top: 410px; } /* under the logo and slogan */
+    .label {
+      display: inline-block; padding: 6px 16px 7px; background: #45d6ff; color: #1b1446;
+      font-weight: 800; font-style: italic; font-size: 28px; letter-spacing: 0.08em; line-height: 1;
+    }
+    .line { position: relative; font-weight: 900; font-style: italic; line-height: 1.02; letter-spacing: -0.01em; white-space: nowrap; color: #4b3f94; }
+    .l1 { margin-top: 18px; }
+    .l2 { display: inline-block; padding: 0 22px 4px 12px; margin-left: -12px; }
+    .bar { position: absolute; left: 0; top: 6%; width: 100%; height: 92%; background: #45d6ff; transform-origin: 0 50%; }
+    .txt { position: relative; }
+    .w { display: inline-block; }
+    .sub { margin-top: 16px; font-weight: 600; font-size: 28px; letter-spacing: 0.12em; color: #b8aee8; }
+    #root.ka .label { font-family: "Noto Sans Georgian", sans-serif; font-style: normal; letter-spacing: 0.02em; padding-top: 8px; }
+    #root.ka .line { font-family: "Noto Sans Georgian SC", sans-serif; font-style: normal; line-height: 1.18; letter-spacing: 0; }
+    #root.ka .sub { font-family: "Noto Sans Georgian", sans-serif; letter-spacing: 0.02em; }
+  </style>
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- Each chapter id is a key in reels/pitch-map-01-trailer/copy.json (label, l1, l2, sub).
+         data-first: drawn from frame 1 (the hook). The end card shows t4 itself. -->
+    <div id="t1" class="clip chapter" data-start="0" data-duration="2.35" data-first>
+      <div class="inner"><div class="label"></div><div class="line l1"></div><div class="line l2"><span class="bar"></span><span class="txt"></span></div><div class="sub"></div></div>
+    </div>
+    <div id="t2" class="clip chapter" data-start="2.35" data-duration="7.65">
+      <div class="inner"><div class="label"></div><div class="line l1"></div><div class="line l2"><span class="bar"></span><span class="txt"></span></div><div class="sub"></div></div>
+    </div>
+    <div id="t3" class="clip chapter" data-start="10.0" data-duration="6.0">
+      <div class="inner"><div class="label"></div><div class="line l1"></div><div class="line l2"><span class="bar"></span><span class="txt"></span></div><div class="sub"></div></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const SB = window.SB, copy = SB.copy(), lang = SB.lang();
+      const root = document.getElementById("root");
+      root.classList.add(lang);
+      const chapters = [...root.querySelectorAll(".chapter")];
+      const words = (s) => SB.caps(s).split(" ").map((w) => `<span class="w">${w}</span>`).join(" ");
+      chapters.forEach((el) => {
+        const c = copy[el.id];
+        el.querySelector(".label").textContent = SB.caps(c.label);
+        el.querySelector(".l1").innerHTML = words(c.l1);
+        el.querySelector(".l2 .txt").innerHTML = words(c.l2);
+        el.querySelector(".sub").textContent = SB.caps(c.sub);
+        if (!c.sub) el.querySelector(".sub").style.display = "none";
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      const GHOST = "#4B3F94", INK = "#FFFFFF", ON_BAR = "#1B1446";
+      const face = SB.display();
+      const build = () => {
+        chapters.forEach((el) => {
+          const t0 = parseFloat(el.dataset.start), t1 = t0 + parseFloat(el.dataset.duration);
+          const first = el.hasAttribute("data-first");
+          const inner = el.querySelector(".inner");
+          const lines = [...el.querySelectorAll(".line")];
+          // one size per chapter: both lines fitted inside 730 px
+          let size = lang === "ka" ? 104 : 112;
+          lines.forEach((ln) => {
+            if (window.__hyperframes && window.__hyperframes.fitTextFontSize)
+              size = Math.min(size, window.__hyperframes.fitTextFontSize(ln.textContent.trim(), { fontFamily: face.family, fontWeight: face.weight, maxWidth: 730 }).fontSize);
+          });
+          lines.forEach((ln) => (ln.style.fontSize = size + "px"));
+          const label = el.querySelector(".label");
+          const w1 = [...el.querySelectorAll(".l1 .w")], w2 = [...el.querySelectorAll(".l2 .w")];
+          const bar = el.querySelector(".bar"), sub = el.querySelector(".sub");
+          const s = first ? t0 : t0 + 0.08;
+          tl.fromTo(inner, { opacity: 1, filter: "blur(0px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.01 }, t0);
+          tl.fromTo(label, { opacity: first ? 1 : 0, x: first ? 0 : -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, s);
+          // ghost words fill to ink, one after another; the bar wipes in behind line 2
+          tl.fromTo(w1, { color: first ? INK : GHOST, opacity: first ? 1 : 0 }, { color: INK, opacity: 1, duration: 0.18, stagger: 0.08, ease: "power2.out" }, s + 0.05);
+          tl.fromTo(w2, { color: first ? ON_BAR : GHOST, opacity: first ? 1 : 0 }, { opacity: 1, duration: 0.12, stagger: 0.08, ease: "power2.out" }, s + 0.12);
+          tl.fromTo(bar, { scaleX: first ? 1 : 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.38, ease: "expo.out" }, s + 0.3);
+          tl.fromTo(w2, { color: first ? ON_BAR : GHOST }, { color: ON_BAR, duration: 0.1, stagger: 0.06, ease: "none" }, s + 0.36);
+          tl.fromTo(sub, { opacity: first ? 1 : 0, filter: first ? "blur(0px)" : "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, s + 0.55);
+          tl.to(inner, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, t1 - 0.22);
+        });
+        window.__timelines["titles"] = tl;
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+      else build();
+    })();
+  </script>
+</template>
