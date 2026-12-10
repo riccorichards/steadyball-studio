@@ -38,6 +38,13 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **10 Dec: half-space reel 1 kept** (Ricco: "weak but I will keep it"). **Turkish added** (next
+  market; social accounts start now, to build an audience for the beta): `tr` in the cinema
+  engine, Gemini drafts Turkish (`pnpm translate-copy`, Ricco trusts Gemini as for ka), glossary
+  gets a tr column. Engineer building it. The recorder (Studio Playbook mode, #3 / stage 4) is
+  **not built**; PM writes its spec next, Ricco approves before any build. Savings agreed: the PM
+  applies reviewer fixes himself, always; plays reuse one base start per series; the shot list edits
+  the previous reel's JSON.
 - **10 Dec: reels 3 and 4 (lanes) are wrong (Ricco)**: not posted, not reused except as library
   plays. New direction: **the half-space only, attacking then defending**, one point per reel,
   40-50 s, explain interesting things. PM web research (FourFourTwo, Mastermind, Jobs in
