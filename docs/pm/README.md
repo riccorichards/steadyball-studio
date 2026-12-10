@@ -38,6 +38,11 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **11 Dec: no full re-renders** of the trailer and reel 2 (Turkish channel still undecided). New
+  reels keep getting tr. The Studio preview page for cinematic reels (stage 3) is off the plan:
+  nobody but Ricco watches frames now, renders cost no tokens. Music: suggested to add trending
+  in-app sounds at posting first; built-in music only if Ricco asks. Next build on the table: the
+  recorder (`specs/playbook-recorder.md`), waiting for Ricco's OK.
 - **10 Dec: half-space reel 1 kept** (Ricco: "weak but I will keep it"). **Turkish added** (next
   market; social accounts start now, to build an audience for the beta): `tr` in the cinema
   engine, Gemini drafts Turkish (`pnpm translate-copy`, Ricco trusts Gemini as for ka), glossary
