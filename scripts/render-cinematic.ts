@@ -1,6 +1,8 @@
 // Render a cinematic reel from its shot list, with no code of its own (docs/pm/specs/studio-library.md):
 //
-//   pnpm render-cinematic <cinematic.json> [ka] [en] [ru] [--html-only] [--draft]
+//   pnpm render-cinematic <cinematic.json> [ka] [en] [ru] [tr] [--html-only] [--draft]
+//
+// No language named: every language copy.json carries (ka, en, ru, and tr when it has a tr block).
 //
 // 1. copy.json -> assets/copy/<id>.js (build-copy.mjs) and the shot list -> assets/shots/<id>.js
 //    (a render may not fetch files, but it can run a local script);
@@ -13,20 +15,25 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { parseCinematic } from "../packages/schema/src/index";
+import { CINE_LANGS, isCineLang, parseCinematic } from "../packages/schema/src/index";
 import { compile, type Program } from "../packages/cinema/src/index";
 import { loadCinematic, root } from "./cinematic-io";
 
 const CLI = "C:/Users/user/.claude/plugins/cache/hyperframes/hyperframes/0.10.15/skills/hyperframes/scripts/plugin-cli.mjs";
 const args = process.argv.slice(2);
-const file = args.find((a) => !a.startsWith("--") && !/^(ka|en|ru)$/.test(a));
+const file = args.find((a) => !a.startsWith("--") && !isCineLang(a));
 if (!file) {
-  console.error("Usage: pnpm render-cinematic <cinematic.json> [ka] [en] [ru] [--html-only] [--draft]");
+  console.error("Usage: pnpm render-cinematic <cinematic.json> [ka] [en] [ru] [tr] [--html-only] [--draft]");
   process.exit(2);
 }
-const langs = args.filter((a) => /^(ka|en|ru)$/.test(a));
-if (!langs.length) langs.push("ka", "en", "ru");
 const io = loadCinematic(file);
+const asked = args.filter(isCineLang);
+const langs: string[] = asked.length ? asked : io.langs;
+const missing = langs.filter((l) => !io.langs.includes(l as never));
+if (missing.length) {
+  console.error(`copy.json has no ${missing.join(", ")} block: run pnpm translate-copy first`);
+  process.exit(1);
+}
 const parsed = parseCinematic(io.raw);
 if (!parsed.ok) {
   for (const i of parsed.issues) console.error(`✗ ${i.path}: ${i.message}`);
@@ -47,7 +54,7 @@ writeFileSync(
 // 2. the library for the browser
 run("pnpm", ["--silent", "--filter", "@pss/cinema", "bundle"], root);
 
-const LANG_LABEL: Record<string, string> = { ka: "ქართული", en: "English", ru: "Русский" };
+const LANG_LABEL: Record<string, string> = { ka: "ქართული", en: "English", ru: "Русский", tr: "Türkçe" };
 const n = (v: number) => +v.toFixed(3);
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -55,7 +62,7 @@ function rootHtml(prog: Program, lang: string): string {
   const voices = prog.voices.map((v) => ({ ...v, src: relative(project, io.voiceFile(v.line, lang)).replace(/\\/g, "/"), d: io.voiceSeconds(v.line, lang) }));
   for (const v of voices) if (v.d == null) throw new Error(`No voice file ${v.src} (beat ${v.beat})`);
   const vars = [
-    { id: "lang", type: "enum", label: "Language", default: lang, options: ["ka", "en", "ru"].map((l) => ({ value: l, label: LANG_LABEL[l] })) },
+    { id: "lang", type: "enum", label: "Language", default: lang, options: CINE_LANGS.filter((l) => io.langs.includes(l)).map((l) => ({ value: l, label: LANG_LABEL[l] })) },
     ...voices.map((v) => ({ id: `voice-${v.line}`, type: "string", label: `Voice: ${v.line}`, default: v.src })),
   ];
   const end = prog.brand.endcard;

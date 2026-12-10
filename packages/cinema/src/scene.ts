@@ -11,6 +11,7 @@
  * Positions are the page's metres (page.ts): mx across from the left touchline, my along from OUR
  * goal line; our team attacks up, so their goal is at the top of the screen.
  */
+import { caps as capsFor } from "./lang";
 import { PAGE, ZONES, type Pt } from "./page";
 import {
   LENS,
@@ -88,7 +89,7 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
   const E = opts.ease ?? builtinEase;
   const Track = (v: number): Track => track(v, E);
   const KA = lang === "ka";
-  const caps = (s: string) => (KA ? s : String(s).toUpperCase());
+  const caps = (s: string) => capsFor(s, lang);
   const FONT = KA ? '"Noto Sans Georgian", sans-serif' : '"Exo 2", sans-serif', STYLE = KA ? "normal" : "italic";
   const lens = { cx: opts.cx ?? LENS.cx, cy: opts.cy ?? LENS.cy, f: opts.f ?? LENS.f };
   const F = lens.f;

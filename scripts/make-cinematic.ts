@@ -6,7 +6,7 @@
 // 2. voice, only the lines whose text changed since the last take (pnpm voice-cinematic): a re-run
 //    after a camera fix makes no paid call;
 // 3. check again, with the measured voice lengths;
-// 4. render ka, en, ru (pnpm render-cinematic).
+// 4. render ka, en, ru, and tr when copy.json has a tr block (pnpm render-cinematic).
 // It prints only the problems and the MP4 paths; it stops at the first step with a problem.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -16,7 +16,6 @@ import { parseCinematic } from "../packages/schema/src/index";
 import { checkLoaded, forgetLengths, loadCinematic, root } from "./cinematic-io";
 import { masterDirOf, planVoice, realDeps, recordVoice, voiceLines } from "./cinematic-voice";
 
-const LANGS = ["ka", "en", "ru"];
 const args = process.argv.slice(2);
 const opt = (name: string) => {
   const i = args.indexOf(`--${name}`);
@@ -33,6 +32,7 @@ const stop = (lines: string[]) => {
   process.exit(1);
 };
 const io = loadCinematic(file);
+const LANGS: string[] = io.langs;
 
 // 1. check before any paid call: a missing voice file counts as 0 s, and the voice rule waits for the takes
 const first = checkLoaded(io, { target, voiceSeconds: (l, lang) => io.voiceSeconds(l, lang) ?? 0 }).filter((f) => f.rule !== "voice");

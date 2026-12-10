@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SERIES } from "../packages/cinema/src/page";
 import { checkCinematic } from "../packages/cinema/src/index";
+import { cineLangs, type CineLang } from "../packages/schema/src/index";
 import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
@@ -38,7 +39,9 @@ export function loadCinematic(file: string) {
   const project = projectOf(raw.series ?? "pitch-map");
   const voiceDir = join(project, "assets/voice", raw.id ?? "");
   const voiceFile = (line: string, lang: string) => join(voiceDir, `${line}.${lang}.m4a`);
-  return { path, raw, dir, copy, project, voiceDir, voiceFile, voiceSeconds: (line: string, lang: string) => mediaSeconds(voiceFile(line, lang)) };
+  /** the reel's languages: ka, en, ru, and tr when copy.json has a tr block */
+  const langs: CineLang[] = cineLangs(copy);
+  return { path, raw, dir, copy, langs, project, voiceDir, voiceFile, voiceSeconds: (line: string, lang: string) => mediaSeconds(voiceFile(line, lang)) };
 }
 
 /** The safe-area profiles of a target (social, tiktok, reels, shorts): docs/pm/data/platforms.json. */
@@ -51,13 +54,13 @@ export function profilesOf(target = "social") {
   }
 }
 
-/** pnpm check-cinematic's findings for a loaded shot list. */
+/** pnpm check-cinematic's findings for a loaded shot list (default: in every language its copy carries). */
 export function checkLoaded(
   io: ReturnType<typeof loadCinematic>,
   o: { target?: string; langs?: string[]; stepMs?: number; voiceSeconds?: (line: string, lang: string) => number | undefined } = {},
 ) {
   return checkCinematic(io.raw, {
     copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px),
-    langs: o.langs ?? ["en", "ka", "ru"], stepMs: o.stepMs ?? 100,
+    ...(o.langs ? { langs: o.langs } : {}), stepMs: o.stepMs ?? 100,
   });
 }

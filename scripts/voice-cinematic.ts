@@ -1,28 +1,29 @@
 // Voice a cinematic reel from copy.json (no temporary lesson JSON):
 //
-//   pnpm voice-cinematic <cinematic.json> [ka] [en] [ru] [--force] [--adopt] [--dry]
+//   pnpm voice-cinematic <cinematic.json> [ka] [en] [ru] [tr] [--force] [--adopt] [--dry]
 //
 // One Gemini take per language, of the lines whose text changed since the last take (takes.json);
-// unchanged lines are kept, at no cost. The cut files go where render-cinematic reads them:
+// unchanged lines are kept, at no cost. No language named: every language copy.json carries (tr only
+// when it has a tr block). The cut files go where render-cinematic reads them:
 // cinematic/<series>/assets/voice/<reel id>/<line>.<lang>.m4a.
 //   --force  record every line again (a paid call per language)
 //   --adopt  no call: mark the files that exist as made from today's text (takes made before takes.json)
 //   --dry    no call: only say what would be recorded
 // The key comes only from GEMINI_API_KEY, and is needed only when a line must be recorded.
 import { relative } from "node:path";
-import { parseCinematic } from "../packages/schema/src/index";
+import { isCineLang, parseCinematic } from "../packages/schema/src/index";
 import { loadCinematic, root } from "./cinematic-io";
 import { adoptVoice, takesFile, masterDirOf, planVoice, realDeps, recordVoice, voiceLines } from "./cinematic-voice";
 
 const args = process.argv.slice(2);
-const file = args.find((a) => !a.startsWith("--") && !/^(ka|en|ru)$/.test(a));
+const file = args.find((a) => !a.startsWith("--") && !isCineLang(a));
 if (!file) {
-  console.error("Usage: pnpm voice-cinematic <cinematic.json> [ka] [en] [ru] [--force] [--adopt] [--dry]");
+  console.error("Usage: pnpm voice-cinematic <cinematic.json> [ka] [en] [ru] [tr] [--force] [--adopt] [--dry]");
   process.exit(2);
 }
-const langs = args.filter((a) => /^(ka|en|ru)$/.test(a));
-if (!langs.length) langs.push("ka", "en", "ru");
 const io = loadCinematic(file);
+const asked = args.filter(isCineLang);
+const langs: string[] = asked.length ? asked : io.langs;
 const parsed = parseCinematic(io.raw);
 if (!parsed.ok) {
   console.error(`✗ the shot list doesn't match the schema: run pnpm check-cinematic ${file}`);

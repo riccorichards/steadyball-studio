@@ -17,6 +17,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { TEXT_MODEL, askJson } from "./gemini-text";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -35,7 +36,7 @@ if (!KEY) {
   console.error("GEMINI_API_KEY is not set (set it in your Windows environment, then open a new terminal).");
   process.exit(2);
 }
-const model = opt("model", "gemini-3.8-flash")!;
+const model = opt("model", TEXT_MODEL)!;
 
 type Json = Record<string, unknown>;
 type Text = { en: string; ka?: string; ru?: string };
@@ -87,32 +88,7 @@ Answer with JSON only: an array with one object per input text, in the same orde
 const input = todo.map((t, i) => ({ i, path: t.path, en: t.obj.en }));
 const prompt = `${RULES}\n\nReference material:\n\n${context}\n\nTexts (index, path in the lesson, English):\n${JSON.stringify(input, null, 1)}`;
 
-async function ask(): Promise<{ i: number; ka: string; ru: string; doubt?: string }[]> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": KEY! },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.3 },
-      }),
-    });
-    const body = (await res.json().catch(() => ({}))) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-      error?: { message?: string; status?: string };
-    };
-    if (res.ok) {
-      const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-      return JSON.parse(text);
-    }
-    if ((res.status === 429 || res.status >= 500) && attempt < 4) {
-      await new Promise((r) => setTimeout(r, 2000 * attempt));
-      continue;
-    }
-    throw new Error(`Gemini ${res.status}: ${body.error?.status ?? ""} ${body.error?.message ?? ""}`.trim());
-  }
-}
+const ask = () => askJson<{ i: number; ka: string; ru: string; doubt?: string }[]>(prompt, { key: KEY!, model });
 
 const answer = await ask();
 const byIndex = new Map(answer.map((a) => [a.i, a]));

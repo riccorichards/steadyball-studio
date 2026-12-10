@@ -8,7 +8,7 @@ they were read, text without stars, keyStart the key's first character in its li
 keyMs counts from the line's own start.
 
 Forced alignment with Meta's MMS aligner (torchaudio.pipelines.MMS_FA): we know every word, so the
-model only has to find where each one is in the audio. Georgian and Russian are romanised first
+model only has to find where each one is in the audio. Georgian, Russian and Turkish are romanised first
 (uroman), and digits are spelled out, because the aligner knows only letters. Offline, CPU, about
 20 ms precise; the model (~1.2 GB) downloads once into torch's cache.
 """
@@ -27,8 +27,9 @@ NUMBERS = {
     "en": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"],
     "ru": ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать"],
     "ka": ["ნული", "ერთი", "ორი", "სამი", "ოთხი", "ხუთი", "ექვსი", "შვიდი", "რვა", "ცხრა", "ათი", "თერთმეტი"],
+    "tr": ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on", "on bir"],
 }
-UROMAN_LANG = {"ka": "kat", "ru": "rus", "en": "eng"}
+UROMAN_LANG = {"ka": "kat", "ru": "rus", "en": "eng", "tr": "tur"}
 LEAD_MS = 120  # kept before a line's first sound
 TAIL_MS = 300  # kept after its last
 

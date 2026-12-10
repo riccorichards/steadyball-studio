@@ -7,8 +7,9 @@ window.SB = {
     return "ka";
   },
   copy() { return (window.SB_COPY || {})[this.lang()] || (window.SB_COPY || {}).ka; },
-  /** Capitals for en and ru only: Georgian is never set in capitals (as in the app, theme.ts caps()). */
-  caps(s) { return this.lang() === "ka" ? s : s.toUpperCase(); },
+  /** Capitals for en, ru and tr only: Georgian is never set in capitals (as in the app, theme.ts caps());
+   *  Turkish uses its own (i -> İ, ı -> I). The same as packages/cinema/src/lang.ts caps(). */
+  caps(s) { const l = this.lang(); return l === "ka" ? s : l === "tr" ? String(s).toLocaleUpperCase("tr") : String(s).toUpperCase(); },
   /** Display face per language: Exo 2 Black Italic, or condensed Noto Sans Georgian (upright). */
   display() { return this.lang() === "ka" ? { family: "Noto Sans Georgian SC", weight: 900, style: "normal" } : { family: "Exo 2", weight: 900, style: "italic" }; },
   body() { return this.lang() === "ka" ? "Noto Sans Georgian" : "Exo 2"; },

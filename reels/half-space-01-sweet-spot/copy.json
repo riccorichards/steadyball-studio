@@ -186,5 +186,64 @@
       "slogan": "Думай на пас вперёд.",
       "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле"
     }
+  },
+  "tr": {
+    "hook": {
+      "label": "Half-space · 1. Bölüm",
+      "l1": "Kanat mı? Merkez mi?",
+      "l2": "Yoksa aradaki yol mu?",
+      "sub": "",
+      "voice": "Kanat mı? Merkez mi? Yoksa aradaki yol mu?"
+    },
+    "where": {
+      "label": "Half-space",
+      "voice": "Burası half-space. Kanatla merkezin arası.",
+      "screen": "Kanatla merkezin *arasında*"
+    },
+    "wing": {
+      "label": "Kanat",
+      "voice": "Önce kanadı dene. Kaleye çok uzak, orta uzaklaştırıldı.",
+      "screen": "Çok *uzak*"
+    },
+    "centre": {
+      "label": "Merkez",
+      "voice": "Başa sar. Şimdi merkezden. Çok kalabalık, engellendi.",
+      "screen": "Çok *kalabalık*"
+    },
+    "half": {
+      "label": "Half-space",
+      "voice": "Başa sar. Half-space'e, sonra ceza sahasına. Kaleye yakın, hareket alanı var. Tam kararında.",
+      "screen": "Tam *kararında*"
+    },
+    "rule": {
+      "label": "Kural",
+      "voice": "Kanat uzak. Merkez kalabalık. Half-space açık.",
+      "screen": "Bir sonraki *maçın* için kaydet"
+    },
+    "ask": {
+      "label": "Senin cevabın",
+      "l1": "En çok nerede",
+      "l2": "top alıyorsun? 👇",
+      "sub": "",
+      "voice": "En çok nerede top alıyorsun? Sırada: savunmacı kazanamaz.",
+      "next": {
+        "l1": "2. Bölüm:",
+        "l2": "savunmacı kazanamaz",
+        "sub": "Tüm harita için takip et"
+      }
+    },
+    "ground": {
+      "rule": [
+        "uzak",
+        "açık",
+        "kalabalık",
+        "açık",
+        "uzak"
+      ]
+    },
+    "end": {
+      "slogan": "Bir pas sonrasını düşün.",
+      "cta": "SteadyBall'da bu haftanın ligine katıl · link bio'da"
+    }
   }
 }

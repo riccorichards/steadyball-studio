@@ -5,9 +5,20 @@ import { z } from "zod";
  * A reel is a list of beats; each beat names blocks of the library (packages/cinema): a camera
  * shot, zone actions, marks, a play, a title, a caption and a voice line. Beat times follow from
  * the durations; every time inside a beat is in seconds from the beat's start. Every text is a key
- * into the reel's copy.json (ka/en/ru), never words. Whether the names exist (zones, plays, copy
- * keys, voice files) is the check's job (`pnpm check-cinematic`), not the schema's.
+ * into the reel's copy.json (ka/en/ru, and tr when the reel has it), never words. Whether the names
+ * exist (zones, plays, copy keys, voice files) is the check's job (`pnpm check-cinematic`), not the schema's.
  */
+
+/** The languages of a cinematic reel. ka, en and ru are in every reel; tr only when copy.json has a `tr` block. */
+export const CINE_LANGS = ["ka", "en", "ru", "tr"] as const;
+export type CineLang = (typeof CINE_LANGS)[number];
+export const REQUIRED_LANGS: readonly CineLang[] = ["ka", "en", "ru"];
+export const OPTIONAL_LANGS: readonly CineLang[] = ["tr"];
+export const isCineLang = (s: string): s is CineLang => (CINE_LANGS as readonly string[]).includes(s);
+/** The languages a reel's copy.json carries: ka, en, ru, and each optional language whose block is there. */
+export function cineLangs(copy: Record<string, unknown>): CineLang[] {
+  return CINE_LANGS.filter((l) => REQUIRED_LANGS.includes(l) || (!!copy[l] && typeof copy[l] === "object"));
+}
 
 /** A spot on the pitch in the page's metres: [mx across from the left touchline, my from OUR goal line]. */
 export const SpotSchema = z.tuple([z.number(), z.number()]);

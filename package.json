@@ -21,6 +21,7 @@
     "vendor:update": "git submodule update --init --remote vendor/steadyball && pnpm install",
     "voice": "tsx scripts/voice.ts",
     "translate": "tsx scripts/translate.ts",
+    "translate-copy": "tsx --conditions=source scripts/translate-copy.ts",
     "create-reel": "node scripts/create.mjs",
     "measure-story": "tsx scripts/measure-story.ts",
     "check-reel": "tsx scripts/check-reel.ts",

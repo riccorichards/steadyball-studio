@@ -13,11 +13,12 @@
  *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space: 40-50 s).
  * Every finding names the beat, the time and the element.
  */
-import { parseCinematic, type Cinematic } from "@pss/schema";
+import { cineLangs, parseCinematic, type Cinematic } from "@pss/schema";
 import { compile, copyAt, shotPoses, type Program } from "./compile";
 import { BRAND_BLOCKS, EDGES, PLAYS, isTarget, zoneRect } from "./library";
 import { NEAR, PLAYER_H, V, camera, scr, toCam } from "./maths";
 import { NO_THIRDS_UNDER, PAGE, SERIES, ZONES, zoneCentre, zoneDef, type Pt } from "./page";
+import { caps } from "./lang";
 import { compilePlay } from "./play";
 
 export type CineRule = "schema" | "library" | "voice" | "safe" | "page" | "length";
@@ -43,13 +44,14 @@ export interface CineFinding {
 export interface Box { x: number; y: number; w: number; h: number }
 export interface SafeProfile { name: string; covers: (Box & { name: string })[] }
 export interface CineCheckOptions {
-  /** copy.json: { en: {...}, ka: {...}, ru: {...} } */
+  /** copy.json: { en: {...}, ka: {...}, ru: {...}, tr?: {...} } */
   copy: Record<string, unknown>;
   /** the measured length of a voice line in seconds; undefined when the file is missing */
   voiceSeconds: (line: string, lang: string) => number | undefined;
   profiles: Record<string, SafeProfile>;
   /** a text's width in px at a font size (default: a glyph-width estimate) */
   textWidth?: (text: string, px: number) => number;
+  /** the languages to check (default: every language the copy carries, cineLangs) */
   langs?: string[];
   stepMs?: number;
 }
@@ -85,7 +87,6 @@ const intersect = (a: Box, b: Box): Box | null => {
   const w = Math.min(a.x + a.w, b.x + b.w) - x, h = Math.min(a.y + a.h, b.y + b.h) - y;
   return w > 0.5 && h > 0.5 ? { x, y, w, h } : null;
 };
-const caps = (s: string, lang: string) => (lang === "ka" ? s : s.toUpperCase());
 
 export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFinding[] {
   const out: CineFinding[] = [];
@@ -95,7 +96,8 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
     return out;
   }
   const list = parsed.value;
-  const langs = opts.langs ?? ["en", "ka", "ru"];
+  // every language the copy carries (ka, en, ru, and tr when it has a tr block); en first: it decides a title's style
+  const langs = opts.langs ?? ["en", ...cineLangs(opts.copy).filter((l) => l !== "en")];
   const tw = opts.textWidth ?? estimateWidth;
   const whereOf = (i: number) => `beat ${i + 1} (${list.beats[i]!.id})`;
 
