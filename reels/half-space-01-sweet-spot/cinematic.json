@@ -66,11 +66,11 @@
       "d": 6,
       "shot": {
         "type": "push-in",
-        "on": "lane-left-half"
+        "on": "lane-right-half"
       },
       "zones": [
         {
-          "id": "lane-left-half",
+          "id": "lane-right-half",
           "do": "halo",
           "at": 0.5,
           "halo": 0.8
@@ -79,7 +79,7 @@
       "title": {
         "key": "where",
         "style": "zone",
-        "zone": "lane-left-half"
+        "zone": "lane-right-half"
       },
       "caption": {
         "key": "where",
