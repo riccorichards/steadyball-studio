@@ -42,7 +42,8 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 |---|---|---|---|---|
 | 2 | SAFE / FORWARD / BRAVE | ფრთხილად / წინ / გაბედულად | Надёжно / Вперёд / Смело | güvenli / ileri / cesur |
 | 3 | WIDE / BUSY | ფართოდ / სავსე | Широко / Тесно | geniş / kalabalık |
-| 4 | LET / CLOSE | დაუთმე / დახურე | Отдай / Закрой | bırak / kapat |
+| 4 | LET / CLOSE | დაუთმე / დახურე | Отдай / Закрой |
+| hs-1 | painted ru half-space word: Чисто (Свободно is too wide for the lane plate) | | | bırak / kapat |
 | Half-space 1 | FAR / OPEN / BUSY | შორს / ღია / სავსე | Далеко / Свободно / Тесно | uzak / açık / kalabalık |
 
 In the spoken rule line ru says "в центре тесно" (never "центр тесно").
