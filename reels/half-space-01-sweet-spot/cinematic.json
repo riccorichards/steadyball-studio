@@ -346,7 +346,7 @@
                 "t4",
                 "9"
               ],
-              "ball": true,
+              "ball": false,
               "marks": true
             }
           },
