@@ -160,8 +160,8 @@ export function inkOn(colour: string): string {
   return c === PAGE.colour.buildup || c === PAGE.colour.half ? "#FFFFFF" : PAGE.labelInk;
 }
 
-/** Each series: its page, and how long a reel may be. */
-export const SERIES: Record<string, { page: string; minSeconds: number; maxSeconds: number }> = {
-  "pitch-map": { page: "playbook/pitch-map.md", minSeconds: 35, maxSeconds: 45 },
-  "half-space": { page: "playbook/pitch-map.md", minSeconds: 40, maxSeconds: 50 },
+/** Each series: its page, the HyperFrames project folder under cinematic/ it renders in, and how long a reel may be. */
+export const SERIES: Record<string, { page: string; project: string; minSeconds: number; maxSeconds: number }> = {
+  "pitch-map": { page: "playbook/pitch-map.md", project: "pitch-map", minSeconds: 35, maxSeconds: 45 },
+  "half-space": { page: "playbook/pitch-map.md", project: "pitch-map", minSeconds: 40, maxSeconds: 50 },
 };

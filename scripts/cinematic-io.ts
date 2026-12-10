@@ -3,13 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { SERIES } from "../packages/cinema/src/page";
 import { checkCinematic } from "../packages/cinema/src/index";
 import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
-/** The HyperFrames project of a series: cinematic/<series>/ (assets, compositions, renders). */
-export const projectOf = (series: string) => join(root, "cinematic", series);
+/** The HyperFrames project of a series: cinematic/<SERIES[series].project>/ (assets, compositions, renders). */
+export const projectOf = (series: string) => join(root, "cinematic", SERIES[series]?.project ?? series);
 
 const lengths = new Map<string, number | undefined>();
 /** A media file's length in seconds (ffprobe), or undefined when it doesn't exist. */
