@@ -1,7 +1,7 @@
 # Spec: Playbook mode, Ricco records the plays
 
 Owner: Engineer. Written by the PM, 10 Dec 2026. Stage 4 of `studio-library.md`, backlog #3.
-Status: **waiting for Ricco's OK.** Nothing is built until he says go.
+Status: **approved by Ricco 11 Dec 2026; stages 1-2 in progress (Engineer).**
 
 ## Why
 Every reel's football (the start, the wrong way, the right way) is now invented by the Playbook
