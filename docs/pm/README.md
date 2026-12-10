@@ -38,6 +38,16 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **10 Dec: reels 3 and 4 (lanes) are wrong (Ricco)**: not posted, not reused except as library
+  plays. New direction: **the half-space only, attacking then defending**, one point per reel,
+  40-50 s, explain interesting things. PM web research (FourFourTwo, Mastermind, Jobs in
+  Football, Coaches' Voice, American Soccer Analysis, AnalyticsFC, FIFA TC): the half-space is
+  "the best way into the box" (sources call the centre most dangerous but too crowded). Ricco: merge
+  to fewer topics. Proposed attacking series (5): 1 the sweet spot; 2 the defender can't win
+  (step or stay, nobody's player); 3 you see everything (half-turn, 4 pass directions, forward
+  diagonal); 4 the cut-back (~1 in 4 into the golden zone scores); 5 the far post opens (curl or
+  cut inside and shoot). 2v1 overlap dropped. Defending series after, same research. Waits for
+  Ricco's pick.
 - **10 Dec: reel 3 passes (Ricco). Lean team starts** (Ricco: giving every role the same context
   is "unprofessional"; reel 3 used ~12 agent runs). Each role reads only its kit: the PM writes
   `reels/<id>/kit.md`; a **words writer** does hook + en + ka + ru in one run (`words-writer.md`);
