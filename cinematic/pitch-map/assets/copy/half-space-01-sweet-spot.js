@@ -1,0 +1,180 @@
+// Generated from reels/half-space-01-sweet-spot/copy.json by build-copy.mjs. Edit copy.json, not this file.
+window.SB_COPY = {
+  "en": {
+    "hook": {
+      "label": "Half-space · Part 1",
+      "l1": "Wing? Middle?",
+      "l2": "Or in between?",
+      "sub": "",
+      "voice": "Wing? Middle? Or the road in between?"
+    },
+    "where": {
+      "label": "Half-space",
+      "voice": "This is the half-space. Between the wing and the centre.",
+      "screen": "*Between* the wing and the centre"
+    },
+    "wing": {
+      "label": "Wing",
+      "voice": "Try the wing first. Too far from goal, so the cross gets cleared.",
+      "screen": "Too *far*"
+    },
+    "centre": {
+      "label": "Centre",
+      "voice": "Rewind. Now through the middle. Too crowded, so it's blocked.",
+      "screen": "Too *crowded*"
+    },
+    "half": {
+      "label": "Half-space",
+      "voice": "Rewind. Into the half-space, then into the box. Close to goal, with room to move. Just right.",
+      "screen": "Just *right*"
+    },
+    "rule": {
+      "label": "The rule",
+      "voice": "Wing is far. Centre is busy. Half-space is open.",
+      "screen": "Save it for your next *match*"
+    },
+    "ask": {
+      "label": "Your call",
+      "l1": "Where do you get",
+      "l2": "the ball most? 👇",
+      "sub": "",
+      "voice": "Where do you get the ball most? Next: the defender can't win.",
+      "next": {
+        "l1": "Part 2:",
+        "l2": "the defender can't win",
+        "sub": "Follow for the whole map"
+      }
+    },
+    "ground": {
+      "rule": [
+        "FAR",
+        "OPEN",
+        "BUSY",
+        "OPEN",
+        "FAR"
+      ]
+    },
+    "end": {
+      "slogan": "Think one pass ahead.",
+      "cta": "Join this week's league in SteadyBall · link in bio"
+    }
+  },
+  "ka": {
+    "hook": {
+      "label": "ნახევარსივრცე · მე-1 ნაწილი",
+      "l1": "ფლანგი? ცენტრი?",
+      "l2": "თუ შუაში?",
+      "sub": "",
+      "voice": "ფლანგი? ცენტრი? თუ გზა მათ შუაში?"
+    },
+    "where": {
+      "label": "ნახევარსივრცე",
+      "voice": "ეს ნახევარსივრცეა: ფლანგსა და ცენტრს შორის.",
+      "screen": "ფლანგსა და ცენტრს *შორის*"
+    },
+    "wing": {
+      "label": "ფლანგი",
+      "voice": "ჯერ ფლანგი. კარიდან ძალიან შორსაა, ბურთი გააშორეს.",
+      "screen": "ძალიან *შორსაა*"
+    },
+    "centre": {
+      "label": "ცენტრი",
+      "voice": "თავიდან. ახლა ცენტრში. ძალიან სავსეა, გზა გადაკეტეს.",
+      "screen": "ძალიან *სავსეა*"
+    },
+    "half": {
+      "label": "ნახევარსივრცე",
+      "voice": "თავიდან. ნახევარსივრცეში, მერე საჯარიმოში. კარამდე ახლოა და ადგილიც ბევრია. ზუსტად ის, რაც გინდა.",
+      "screen": "*ზუსტად* ის, რაც გინდა"
+    },
+    "rule": {
+      "label": "წესი",
+      "voice": "ფლანგი შორსაა, ცენტრი სავსეა, ნახევარსივრცე ღიაა.",
+      "screen": "შეინახე შემდეგი *მატჩისთვის*"
+    },
+    "ask": {
+      "label": "შენი პასუხი",
+      "l1": "სად იღებ ბურთს",
+      "l2": "ყველაზე ხშირად? 👇",
+      "sub": "",
+      "voice": "სად იღებ ბურთს ყველაზე ხშირად? შემდეგი: მცველი ვერ იგებს.",
+      "next": {
+        "l1": "მე-2 ნაწილი:",
+        "l2": "მცველი ვერ იგებს",
+        "sub": "გამოგვყევი, მთელ რუკას ნახავ"
+      }
+    },
+    "ground": {
+      "rule": [
+        "შორს",
+        "ღია",
+        "სავსე",
+        "ღია",
+        "შორს"
+      ]
+    },
+    "end": {
+      "slogan": "იფიქრე ერთი პასით წინ.",
+      "cta": "შემოგვიერთდი კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია"
+    }
+  },
+  "ru": {
+    "hook": {
+      "label": "Полуфланг · Часть 1",
+      "l1": "Фланг? Центр?",
+      "l2": "Или посередине?",
+      "sub": "",
+      "voice": "Фланг? Центр? Или путь посередине?"
+    },
+    "where": {
+      "label": "Полуфланг",
+      "voice": "Это полуфланг: между флангом и центром.",
+      "screen": "*Между* флангом и центром"
+    },
+    "wing": {
+      "label": "Фланг",
+      "voice": "Сначала фланг. До ворот далеко, навес выбили.",
+      "screen": "Слишком *далеко*"
+    },
+    "centre": {
+      "label": "Центр",
+      "voice": "Перемотаем. Теперь через центр. Там тесно, мяч заблокировали.",
+      "screen": "Слишком *тесно*"
+    },
+    "half": {
+      "label": "Полуфланг",
+      "voice": "Перемотаем. В полуфланг, потом в штрафную. Близко к воротам и есть место. В самый раз.",
+      "screen": "В *самый* раз"
+    },
+    "rule": {
+      "label": "Правило",
+      "voice": "Фланг далеко, в центре тесно, полуфланг свободен.",
+      "screen": "Сохрани до следующего *матча*"
+    },
+    "ask": {
+      "label": "Твой ответ",
+      "l1": "Где ты чаще",
+      "l2": "получаешь мяч? 👇",
+      "sub": "",
+      "voice": "Где ты чаще получаешь мяч? Дальше: защитник не выиграет.",
+      "next": {
+        "l1": "Часть 2:",
+        "l2": "защитник не выиграет",
+        "sub": "Подпишись и увидишь всю карту"
+      }
+    },
+    "ground": {
+      "rule": [
+        "Далеко",
+        "Свободно",
+        "Тесно",
+        "Свободно",
+        "Далеко"
+      ]
+    },
+    "end": {
+      "slogan": "Думай на пас вперёд.",
+      "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле"
+    }
+  }
+};

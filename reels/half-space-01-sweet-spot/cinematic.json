@@ -795,7 +795,7 @@
     },
     {
       "id": "half",
-      "d": 9,
+      "d": 9.6,
       "shot": {
         "type": "hold",
         "poses": [
@@ -893,7 +893,7 @@
     },
     {
       "id": "rule",
-      "d": 5,
+      "d": 5.2,
       "shot": {
         "type": "top-down",
         "poses": [
