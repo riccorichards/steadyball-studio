@@ -10,7 +10,7 @@
  *            drawings: the others may run under the platforms' buttons (texts, plates, "?" and brand
  *            blocks always count);
  *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone;
- *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s).
+ *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space: 40-50 s).
  * Every finding names the beat, the time and the element.
  */
 import { parseCinematic, type Cinematic } from "@pss/schema";

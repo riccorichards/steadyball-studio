@@ -163,4 +163,5 @@ export function inkOn(colour: string): string {
 /** Each series: its page, and how long a reel may be. */
 export const SERIES: Record<string, { page: string; minSeconds: number; maxSeconds: number }> = {
   "pitch-map": { page: "playbook/pitch-map.md", minSeconds: 35, maxSeconds: 45 },
+  "half-space": { page: "playbook/pitch-map.md", minSeconds: 40, maxSeconds: 50 },
 };
