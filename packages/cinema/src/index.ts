@@ -4,6 +4,7 @@ export * from "./play";
 export * from "./library";
 export * from "./compile";
 export * from "./lang";
+export * from "./fit";
 export * from "./stage";
 export * from "./scene";
 export * from "./check";

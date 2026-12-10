@@ -26,7 +26,7 @@ export function buildStage(svg: SVGSVGElement, prog: Program, copy: unknown, opt
     else z.label(op.raw ? op.text : words(copy, op.text), op.t, { raw: op.raw, ...(op.size ? { size: op.size } : {}) });
   }
   for (const tg of prog.tags) {
-    const it = map.tag(tg.raw ? tg.text : words(copy, tg.text), tg.colour, tg.spot, { size: tg.size, ink: tg.ink, raw: tg.raw }).show(tg.t, tg.d);
+    const it = map.tag(tg.raw ? tg.text : words(copy, tg.text), tg.colour, tg.spot, { size: tg.size, ink: tg.ink, raw: tg.raw, ...(tg.lane ? { lane: tg.lane } : {}) }).show(tg.t, tg.d);
     if (tg.hide != null) it.hide(tg.hide);
   }
   for (const l of prog.lines) {

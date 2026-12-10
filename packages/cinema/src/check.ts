@@ -9,6 +9,8 @@
  *            beat (or a play part) names its `focus`, only the focus' players, ball and marks are key
  *            drawings: the others may run under the platforms' buttons (texts, plates, "?" and brand
  *            blocks always count);
+ *   overlap  two texts or plates overlap, a plate is cut by the frame's edge, or a rule-frame word
+ *            doesn't fit its lane even at the smallest readable size (fit.ts), in any language;
  *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone;
  *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space: 40-50 s).
  * Every finding names the beat, the time and the element.
@@ -18,15 +20,17 @@ import { compile, copyAt, shotPoses, type Program } from "./compile";
 import { BRAND_BLOCKS, EDGES, PLAYS, isTarget, zoneRect } from "./library";
 import { NEAR, PLAYER_H, V, camera, scr, toCam } from "./maths";
 import { NO_THIRDS_UNDER, PAGE, SERIES, ZONES, zoneCentre, zoneDef, type Pt } from "./page";
+import { PLATE, fitPlate } from "./fit";
 import { caps } from "./lang";
 import { compilePlay } from "./play";
 
-export type CineRule = "schema" | "library" | "voice" | "safe" | "page" | "length";
+export type CineRule = "schema" | "library" | "voice" | "safe" | "overlap" | "page" | "length";
 export const CINE_RULES: Record<CineRule, string> = {
   schema: "the file matches the shot-list schema",
   library: "every zone, play, shot, edge, brand block and copy key exists, in every language",
   voice: "every voice line fits before the next one starts (and before the reel ends), in every language",
   safe: "every text and key drawing (the beat's focus, when it names one) inside the social safe area",
+  overlap: "no two texts or plates overlap, no plate is cut off, every rule word fits its lane, in every language",
   page: "the page's rules: no red, no third under Zone 14 or the golden zone",
   length: "the reel's length is inside its series' range",
 };
@@ -54,6 +58,8 @@ export interface CineCheckOptions {
   /** the languages to check (default: every language the copy carries, cineLangs) */
   langs?: string[];
   stepMs?: number;
+  /** a plate's text width in px at the plate's own font px, in a language (default: textWidth): the real font, as the scene draws it */
+  plateWidth?: (text: string, size: number, lang: string) => number;
 }
 
 /** A rough glyph-width estimate (the checker has no browser): Georgian and capitals are wide. */
@@ -248,6 +254,16 @@ function thirdsUnder(prog: Program) {
 function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs: string[], tw: (t: string, px: number) => number): CineFinding[] {
   const found = new Map<string, CineFinding>();
   const step = (opts.stepMs ?? 100) / 1000;
+  /** overlap findings: one per beat, pair of elements (or element and problem) */
+  const clash = new Map<string, CineFinding>();
+  const noteClash = (beatIdx: number, element: string, problem: string, message: string, t: number, lang: string) => {
+    const key = `${beatIdx}|${element}|${problem}`;
+    const had = clash.get(key);
+    if (had) {
+      had.from = Math.min(had.from!, t); had.to = Math.max(had.to!, t);
+      if (!had.langs!.includes(lang)) had.langs!.push(lang);
+    } else clash.set(key, { rule: "overlap", where: `beat ${beatIdx + 1} (${list.beats[beatIdx]!.id})`, element, from: t, to: t, langs: [lang], message });
+  };
   const note = (beatIdx: number, element: string, t: number, lang: string, box: Box) => {
     for (const prof of Object.values(opts.profiles))
       for (const c of prof.covers) {
@@ -339,24 +355,60 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         const c = toCam(cam, V(p));
         return c[2] > NEAR ? { s: scr(cam, c), z: c[2] } : null;
       };
-      const plate = (text: string, size: number, spot: Pt): Box | null => {
+      const tt = +t.toFixed(2);
+      const measure = (size: number) => (s: string, px: number) => ((opts.plateWidth ? opts.plateWidth(s, size, lang) : tw(s, size)) * px) / size;
+      /** a plate's box at this camera; with a lane, shrunk (and stacked) to fit it as the scene does (fit.ts) */
+      const plate = (text: string, size: number, spot: Pt, lane?: readonly [number, number]) => {
         const P = proj(spot);
         if (!P) return null;
-        const w = Math.max(size * 1.25, tw(text, size) + size * 0.9), h = size * 1.45;
-        return { x: P.s[0] - w / 2 - 7, y: P.s[1] - h / 2, w: w + 14, h };
+        let avail: number | undefined;
+        if (lane) {
+          const a = proj([lane[0], spot[1]]), b = proj([lane[1], spot[1]]);
+          if (a && b) avail = Math.abs(b.s[0] - a.s[0]) - 2 * PLATE.gap;
+        }
+        const f = fitPlate(text, size, avail, measure(size));
+        return { box: { x: P.s[0] - f.w / 2, y: P.s[1] - f.h / 2, w: f.w, h: f.h } as Box, fit: f, avail };
       };
+      // the texts and plates on screen now, to check against each other; the parts of one fixed
+      // layout (a title card, the end card) are laid out together, and the end card covers the stage
+      const shown: { beat: number; element: string; box: Box; plate: boolean; group: string }[] = [];
+      for (const f of fixed) if (t >= f.from && t < f.to) shown.push({ beat: f.beat, element: f.element, box: f.box, plate: false, group: f.element.split(" ")[0]! });
+      const endCardUp = shown.some((x) => x.group === "end");
       for (const tg of prog.tags) {
         if (t < tg.t + (tg.d ?? 0.4) || (tg.hide != null && t >= tg.hide)) continue;
         const text = tg.raw ? tg.text : caps(str(tg.text), lang);
-        const box = plate(text, tg.size, tg.spot);
-        if (box) note(beatOf(tg.beat), `plate "${text}"`, +t.toFixed(2), lang, box);
+        const p = plate(text, tg.size, tg.spot, tg.lane);
+        if (!p) continue;
+        const el = `plate "${text}"`, bi = beatOf(tg.beat);
+        note(bi, el, tt, lang, p.box);
+        if (!endCardUp) shown.push({ beat: bi, element: el, box: p.box, plate: true, group: "plate" });
+        if (!p.fit.fits)
+          noteClash(bi, el, "lane", `doesn't fit its lane (${Math.round(p.avail! + 2 * PLATE.gap)} px wide at this camera) even at ${PLATE.min} px${p.fit.lines.length === 1 && !text.includes(" ") ? " (one word: it cannot stack)" : ""}: a shorter word, or a camera closer to the lanes`, tt, lang);
       }
       for (const op of prog.zoneOps) {
         if (op.op !== "label" || t < op.t + 0.4 || t >= offAfter(op.zone, op.t)) continue;
         const text = op.raw ? op.text : caps(str(op.text), lang);
-        const box = plate(text, op.size ?? 40, zoneCentre(op.zone)!);
-        if (box) note(beatAt(prog, op.t), op.raw && op.text === "?" ? `"?" on ${op.zone}` : `plate "${text}"`, +t.toFixed(2), lang, box);
+        const p = plate(text, op.size ?? 40, zoneCentre(op.zone)!);
+        if (!p) continue;
+        const el = op.raw && op.text === "?" ? `"?" on ${op.zone}` : `plate "${text}"`, bi = beatAt(prog, op.t);
+        note(bi, el, tt, lang, p.box);
+        if (!endCardUp) shown.push({ beat: bi, element: el, box: p.box, plate: true, group: "plate" });
       }
+      for (const s of shown) {
+        const b = s.box;
+        if (s.plate && (b.x < 0 || b.y < 0 || b.x + b.w > 1080 || b.y + b.h > 1920))
+          noteClash(s.beat, s.element, "frame", `cut by the frame's edge (x ${Math.round(b.x)}-${Math.round(b.x + b.w)}, y ${Math.round(b.y)}-${Math.round(b.y + b.h)})`, tt, lang);
+      }
+      for (let a = 0; a < shown.length; a++)
+        for (let c = a + 1; c < shown.length; c++) {
+          const A = shown[a]!, C = shown[c]!;
+          if (!A.plate && !C.plate && A.group === C.group) continue;
+          // two plates share their skew: side by side they meet at their mid-height width, not their corners
+          const sk = A.plate && C.plate ? PLATE.skew : 0;
+          const o = intersect({ ...A.box, x: A.box.x + sk, w: A.box.w - 2 * sk }, { ...C.box, x: C.box.x + sk, w: C.box.w - 2 * sk });
+          if (o && (o.w <= 2 || o.h <= 2)) continue; // a touch under the plates' 3 px outline
+          if (o) noteClash(Math.max(A.beat, C.beat), `${A.element} and ${C.element}`, "overlap", `overlap (x ${Math.round(o.x)}-${Math.round(o.x + o.w)}, y ${Math.round(o.y)}-${Math.round(o.y + o.h)})`, tt, lang);
+        }
       for (const m of prog.marks) {
         if (t < m.t + 0.35 || t >= m.hide || offFocus(m.beat, t, { mark: true })) continue;
         const pts = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => proj([m.spot[0] + dx! * m.size, m.spot[1] + dy! * m.size]));
@@ -380,7 +432,7 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
       }
     }
   }
-  return [...found.values()].sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
+  return [...found.values(), ...clash.values()].sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
 }
 const beatAt = (prog: Program, t: number) => {
   const i = prog.beats.findIndex((b) => t < b.end);

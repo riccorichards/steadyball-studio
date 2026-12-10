@@ -7,6 +7,7 @@ import { SERIES } from "../packages/cinema/src/page";
 import { checkCinematic } from "../packages/cinema/src/index";
 import { cineLangs, type CineLang } from "../packages/schema/src/index";
 import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
+import { readFont, type FontMetrics } from "./font-metrics";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -54,13 +55,22 @@ export function profilesOf(target = "social") {
   }
 }
 
+/** A plate's text width as the scene draws it (scene.ts makeTag): Exo 2 ExtraBold Italic with 1 px
+ *  letter-spacing, or Noto Sans Georgian ExtraBold for ka; the real fonts of the series' project. */
+export function plateWidthOf(project: string) {
+  const fonts = new Map<string, FontMetrics>();
+  const font = (f: string) => fonts.get(f) ?? fonts.set(f, readFont(join(project, "assets/fonts", f))).get(f)!;
+  return (text: string, size: number, lang: string) =>
+    lang === "ka" ? font("NotoSansGeorgian_800ExtraBold.ttf").width(text, size) : font("Exo2_800ExtraBold_Italic.ttf").width(text, size, 1);
+}
+
 /** pnpm check-cinematic's findings for a loaded shot list (default: in every language its copy carries). */
 export function checkLoaded(
   io: ReturnType<typeof loadCinematic>,
   o: { target?: string; langs?: string[]; stepMs?: number; voiceSeconds?: (line: string, lang: string) => number | undefined } = {},
 ) {
   return checkCinematic(io.raw, {
-    copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px),
+    copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px), plateWidth: plateWidthOf(io.project),
     ...(o.langs ? { langs: o.langs } : {}), stepMs: o.stepMs ?? 100,
   });
 }

@@ -26,7 +26,11 @@ export type ZoneOp =
   /** a plate on the zone (hides when the zone goes off) */
   | { zone: string; op: "label"; t: number; text: string; raw: boolean; size?: number };
 /** A free plate at a spot, in a colour, with its own hide time. */
-export interface TagOp { beat: string; text: string; raw: boolean; colour: string; ink: string; spot: Pt; size: number; t: number; d?: number; hide?: number }
+export interface TagOp {
+  beat: string; text: string; raw: boolean; colour: string; ink: string; spot: Pt; size: number; t: number; d?: number; hide?: number;
+  /** the strip across the pitch [mx from, mx to] the plate must stay inside (the rule frame: its lane); it shrinks to fit (fit.ts) */
+  lane?: [number, number];
+}
 /** A mark on the grass: the red ring of a loss, or the green tick of the right way. */
 export interface MarkOp { beat: string; kind: "ring" | "tick"; spot: Pt; size: number; t: number; hide: number }
 export interface LineOp { beat: string; from: Pt | ((t: number) => Pt); to: Pt | ((t: number) => Pt); t: number; d: number; ease: string; hide?: number; colour: string; width: number; dash?: string }
@@ -337,7 +341,8 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
       r.zones.forEach((id, i) => {
         prog.zoneOps.push({ zone: id, op: "light", t: at(r.at) + i * 0.1, d: 0.4, o: { fill: r.fill ?? 0.9 } });
         const colour = PAGE.colour[zoneDef(id)?.colour ?? "lanes"];
-        prog.tags.push({ beat: beat.id, text: `${r.words}.${i}`, raw: false, colour, ink: inkOn(colour), spot: (spotOf(id) as Pt) ?? [34, 52.5], size: r.size ?? 78, t: at(r.at) + 0.4 + i * (r.step ?? 0.7), d: 0.45 });
+        const rect = zoneRect(id);
+        prog.tags.push({ beat: beat.id, text: `${r.words}.${i}`, raw: false, colour, ink: inkOn(colour), spot: (spotOf(id) as Pt) ?? [34, 52.5], size: r.size ?? 78, t: at(r.at) + 0.4 + i * (r.step ?? 0.7), d: 0.45, ...(rect ? { lane: [rect[0], rect[1]] as [number, number] } : {}) });
         prog.sfx.push({ src: ding, start: at(r.at) + 0.35 + i * (r.step ?? 0.7), d: 0.95, volume: 0.45 });
       });
     }

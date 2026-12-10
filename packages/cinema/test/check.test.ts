@@ -152,10 +152,11 @@ describe("pnpm check-cinematic", () => {
     expect(fs[0]!.message).toMatch(/35-45 s/);
   });
 
-  it("the trailer's key moments: only the build-up plate, as in the approved render", () => {
+  it("the trailer's key moments: only the build-up plate, as in the approved render (under the buttons, and under the caption)", () => {
     const fs = check(trailer);
-    expect(rules(fs)).toEqual(["safe"]);
+    expect(rules(fs)).toEqual(["overlap", "safe"]);
     expect(new Set(fs.map((f) => f.where))).toEqual(new Set(["beat 2 (thirds)"]));
+    expect(fs.filter((f) => f.rule === "overlap").every((f) => /^caption "thirds" and plate /.test(f.element))).toBe(true);
   });
 });
 
@@ -234,7 +235,7 @@ describe("stage 2: reel 2's shot list and its blocks", () => {
       const l = structuredClone(reel2);
       l.beats[0].focus = { players: [] };
       l.beats[0].zones = [...(l.beats[0].zones ?? []), { id: "third-buildup", do: "label", text: "ground.thirds.0", spot: [34, 30], at: 1, until: 3 }];
-      const fs = check2(l);
+      const fs = check2(l).filter((f) => f.rule !== "overlap"); // the added plate also meets the frame's edge
       expect(rules(fs)).toEqual(["safe"]);
       expect(fs.some((f) => f.where === "beat 1 (buildup)" && /^plate/.test(f.element))).toBe(true);
     });

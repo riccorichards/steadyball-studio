@@ -11,6 +11,7 @@
  * Positions are the page's metres (page.ts): mx across from the left touchline, my along from OUR
  * goal line; our team attacks up, so their goal is at the top of the screen.
  */
+import { PLATE, fitPlate, plateBox } from "./fit";
 import { caps as capsFor } from "./lang";
 import { PAGE, ZONES, type Pt } from "./page";
 import {
@@ -66,7 +67,11 @@ export interface Tag extends Item { show(t: number, d?: number): Tag; hide(t: nu
 export interface Actor extends Item { show(t: number, d?: number): Actor; hide(t: number, d?: number): Actor; at?: V3 }
 export interface Arc extends Item { draw(t: number, d?: number): Arc; hide(t: number, d?: number): Arc }
 export interface LightOptions { grow?: number; drawEdge?: number; fill?: number; edge?: number; halo?: number }
-export interface LabelOptions { at?: Pt; size?: number; raw?: boolean; scale?: number; ink?: string }
+export interface LabelOptions {
+  at?: Pt; size?: number; raw?: boolean; scale?: number; ink?: string;
+  /** keep the plate inside this strip across the pitch [mx from, mx to] at every camera: it shrinks (and stacks) to fit (fit.ts) */
+  lane?: readonly [number, number];
+}
 export interface Zone extends Item {
   id: string;
   colour: string;
@@ -251,10 +256,39 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     const size = o.size ?? 40;
     const plate = el("path", { fill: colour, stroke: COL.sky, "stroke-width": 3, "stroke-linejoin": "round" }, inner);
     const tx = el("text", { x: 0, y: size * 0.36, "text-anchor": "middle", "font-size": size, "font-weight": 800, "font-style": STYLE, "font-family": FONT, "letter-spacing": KA ? "0" : "1", fill: o.ink ?? PAGE.labelInk }, inner);
-    tx.textContent = o.raw ? text : caps(text);
-    const w = Math.max(size * 1.25, tx.getComputedTextLength() + size * 0.9), h = size * 1.45, sk = 7;
-    plate.setAttribute("d", `M${-w / 2 + sk} ${-h / 2}L${w / 2 + sk} ${-h / 2}L${w / 2 - sk} ${h / 2}L${-w / 2 - sk} ${h / 2}Z`);
+    const shown = o.raw ? text : caps(text);
+    tx.textContent = shown;
+    const w = Math.max(size * 1.25, tx.getComputedTextLength() + size * 0.9), h = size * 1.45, sk = PLATE.skew;
+    const plateD = (w: number, h: number) => `M${-w / 2 + sk} ${-h / 2}L${w / 2 + sk} ${-h / 2}L${w / 2 - sk} ${h / 2}L${-w / 2 - sk} ${h / 2}Z`;
+    plate.setAttribute("d", plateD(w, h));
     const s = Track(0), pos = V(at), scale = o.scale ?? 1;
+    // a plate in a strip: measured once per text at its own size (the plate scales as a whole), laid out per frame
+    const widths = new Map<string, number>();
+    const measure = (str: string, px: number) => {
+      if (!widths.has(str)) {
+        tx.textContent = str;
+        widths.set(str, tx.getComputedTextLength());
+        tx.textContent = shown;
+        laidOut = 0; // the text was replaced: lay it out again
+      }
+      return (widths.get(str)! * px) / size;
+    };
+    let laidOut = 1;
+    const layout = (lines: string[]) => {
+      if (lines.length === laidOut) return;
+      laidOut = lines.length;
+      tx.textContent = "";
+      if (lines.length === 1) {
+        tx.textContent = shown;
+        tx.setAttribute("y", String(size * 0.36));
+      } else {
+        tx.setAttribute("y", String(size * (0.36 - PLATE.lineH / 2)));
+        lines.forEach((l, k) => {
+          const span = el("tspan", { x: 0, ...(k ? { dy: size * PLATE.lineH } : {}) }, tx);
+          span.textContent = l;
+        });
+      }
+    };
     const it: Tag = {
       kind: "tag", w, h,
       show: (t, d = 0.4) => (s.to(t, 1, d, "back.out(2.2)"), it),
@@ -265,9 +299,19 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
         const c = toCam(pos);
         if (c[2] < NEAR) return g.setAttribute("opacity", "0");
         const P = scr(c);
+        let k = 1;
+        if (o.lane) {
+          const a = toCam(V([o.lane[0], at[1]])), b = toCam(V([o.lane[1], at[1]]));
+          const avail = a[2] > NEAR && b[2] > NEAR ? Math.abs(scr(b)[0] - scr(a)[0]) - 2 * PLATE.gap : undefined;
+          const f = fitPlate(shown, size, avail != null ? avail / scale : undefined, measure);
+          layout(f.lines);
+          k = f.size / size;
+          const box = plateBox(f.lines, size, measure, f.pad);
+          plate.setAttribute("d", plateD(box.w - 2 * sk, box.h));
+        }
         g.setAttribute("opacity", Math.min(1, sv * 3).toFixed(3));
         g.setAttribute("transform", `translate(${fx(P[0])} ${fx(P[1])})`);
-        inner.setAttribute("transform", `scale(${(sv * scale).toFixed(3)})`);
+        inner.setAttribute("transform", `scale(${(sv * scale * k).toFixed(3)})`);
         it.screen = P;
       },
     };
