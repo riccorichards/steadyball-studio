@@ -12,9 +12,11 @@ import { resolveShotList } from "../../../scripts/play-io";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 const REEL = "half-space-01-sweet-spot";
+// the reel frozen as it was before the brand open (fixtures/half-space-01-sweet-spot): the live reel may change
+const FROZEN = `packages/cinema/test/fixtures/${REEL}`;
 // its plays are recorded takes (playbook/plays/half-space/sweet-spot.json): loaded as the scripts load them
-const list = resolveShotList(JSON.parse(read(`reels/${REEL}/cinematic.json`))).list;
-const copy = JSON.parse(read(`reels/${REEL}/copy.json`));
+const list = resolveShotList(JSON.parse(read(`${FROZEN}/cinematic.json`))).list;
+const copy = JSON.parse(read(`${FROZEN}/copy.json`));
 const platforms = JSON.parse(read("docs/pm/data/platforms.json"));
 const profiles = Object.fromEntries(platforms.groups.social.map((id: string) => [id, platforms.profiles[id]]));
 // as scripts/cinematic-io.ts plateWidthOf (which can't load under jsdom): the fonts the scene draws plates in

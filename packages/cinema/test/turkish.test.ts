@@ -13,9 +13,11 @@ import { addGlossaryColumn, glossaryRows, jsonLike, translateCopy, type Answer }
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 const REEL = "half-space-01-sweet-spot";
+// the reel frozen as it was before the brand open (fixtures/half-space-01-sweet-spot): the live reel may change
+const FROZEN = `packages/cinema/test/fixtures/${REEL}`;
 // its plays are recorded takes (playbook/plays/half-space/sweet-spot.json): loaded as the scripts load them
-const list = resolveShotList(JSON.parse(read(`reels/${REEL}/cinematic.json`))).list;
-const copyText = read(`reels/${REEL}/copy.json`);
+const list = resolveShotList(JSON.parse(read(`${FROZEN}/cinematic.json`))).list;
+const copyText = read(`${FROZEN}/copy.json`);
 const copy = JSON.parse(copyText);
 /** the reel's copy as it was before translate-copy wrote its tr block */
 const { tr: _tr, ...copyNoTr } = copy;
