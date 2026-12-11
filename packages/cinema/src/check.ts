@@ -146,7 +146,8 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
     if (b.play) {
       for (const part of b.play.parts ?? [b.play]) {
         const def = part.def ?? (part.id ? PLAYS[part.id] : undefined);
-        if (!def) lib(i, `play "${part.id}"`, `no play "${part.id}" in the library (${Object.keys(PLAYS).join(", ")})`);
+        if (!def && part.play) lib(i, `play "${part.play}"`, `no recorded take "${part.play}" (playbook/plays/<topic>/<name>.json, take <take>): the shot list must be loaded with its plays (scripts/play-io.ts)`);
+        else if (!def) lib(i, `play "${part.id}"`, `no play "${part.id}" in the library (${Object.keys(PLAYS).join(", ")})`);
         else
           try {
             compilePlay(def);

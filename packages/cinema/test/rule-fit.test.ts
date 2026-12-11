@@ -6,12 +6,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { parseCinematic } from "@pss/schema";
 import { PLATE, buildStage, checkCinematic, compile, fitPlate } from "@pss/cinema";
 import { readFont } from "../../../scripts/font-metrics";
+import { resolveShotList } from "../../../scripts/play-io";
 
 // The rule frame's words fit their lanes (fit.ts), and check-cinematic's overlap rule.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 const REEL = "half-space-01-sweet-spot";
-const list = JSON.parse(read(`reels/${REEL}/cinematic.json`));
+// its plays are recorded takes (playbook/plays/half-space/sweet-spot.json): loaded as the scripts load them
+const list = resolveShotList(JSON.parse(read(`reels/${REEL}/cinematic.json`))).list;
 const copy = JSON.parse(read(`reels/${REEL}/copy.json`));
 const platforms = JSON.parse(read("docs/pm/data/platforms.json"));
 const profiles = Object.fromEntries(platforms.groups.social.map((id: string) => [id, platforms.profiles[id]]));

@@ -30,7 +30,8 @@
     "render-cinematic": "tsx --conditions=source scripts/render-cinematic.ts",
     "cinema-catalog": "tsx --conditions=source scripts/cinema-catalog.ts",
     "voice-cinematic": "tsx --conditions=source scripts/voice-cinematic.ts",
-    "make-cinematic": "tsx --conditions=source scripts/make-cinematic.ts"
+    "make-cinematic": "tsx --conditions=source scripts/make-cinematic.ts",
+    "check-play": "tsx --conditions=source scripts/check-play.ts"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

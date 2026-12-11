@@ -194,15 +194,31 @@ const TimeControls = {
 };
 /** One part of a play in several parts (the wrong way, the rewind, then the right way): a play of
  *  its own with its own clock; a player id in several parts is the same player on the pitch. */
+/** A take of a recorded play file: "<topic>/<name>#<take>" = playbook/plays/<topic>/<name>.json, take <take>
+ *  ("#start": the players at their start spots, no runs). The shot list's loader inlines it as a def. */
+export const PLAY_TAKE_REF = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*#[a-z0-9][\w-]*$/;
+export const PlayTakeRefSchema = z.string().regex(PLAY_TAKE_REF, "a recorded play's take such as half-space/sweet-spot#right");
+const oneSource = (p: { id?: unknown; def?: unknown; play?: unknown }) => [p.id, p.def, p.play].filter((x) => x != null).length;
 export const PlayPartSchema = z
-  .strictObject({ id: z.string().optional(), def: PlayDefSchema.optional(), at: Seconds.default(0), ...TimeControls, /** what this part is about (default: the beat's focus) */ focus: FocusSchema.optional() })
-  .refine((p) => !!p.id !== !!p.def, "a part has an id (from the library) or a def (written here), not both");
+  .strictObject({
+    id: z.string().optional(),
+    def: PlayDefSchema.optional(),
+    /** or a recorded take ("half-space/sweet-spot#right") */
+    play: PlayTakeRefSchema.optional(),
+    at: Seconds.default(0),
+    ...TimeControls,
+    /** what this part is about (default: the beat's focus) */
+    focus: FocusSchema.optional(),
+  })
+  .refine((p) => oneSource(p) === 1, "a part has one of: an id (from the library), a def (written here), or a play (a recorded take)");
 export const PlayRefSchema = z
   .strictObject({
     /** a play of the library ("pitch-map/half-space") */
     id: z.string().optional(),
     /** or the play written here */
     def: PlayDefSchema.optional(),
+    /** or a recorded take ("half-space/sweet-spot#right") */
+    play: PlayTakeRefSchema.optional(),
     /** or a play in parts, each starting at its own beat second */
     parts: z.array(PlayPartSchema).min(1).optional(),
     /** beat seconds the action starts */
@@ -216,7 +232,7 @@ export const PlayRefSchema = z
     zone: z.string().optional(),
     ...TimeControls,
   })
-  .refine((p) => [p.id, p.def, p.parts].filter((x) => x != null).length === 1, "a play has one of: an id (from the library), a def (written here), or parts")
+  .refine((p) => [p.id, p.def, p.play, p.parts].filter((x) => x != null).length === 1, "a play has one of: an id (from the library), a def (written here), a play (a recorded take), or parts")
   .refine((p) => !p.parts || (p.slowmo == null && p.freeze == null && p.rewind == null), "a play in parts sets its clock on each part");
 
 export const TitleSchema = z.union([
@@ -262,7 +278,8 @@ export const CinematicBeatSchema = z.strictObject({
   shot: ShotSchema.optional(),
   zones: z.array(ZoneActionSchema).optional(),
   marks: z.array(MarkSchema).optional(),
-  play: PlayRefSchema.optional(),
+  /** a play, or a recorded take by name: "play": "half-space/sweet-spot#right" is { "play": "half-space/sweet-spot#right" } */
+  play: z.preprocess((v) => (typeof v === "string" ? { play: v } : v), PlayRefSchema).optional(),
   rule: RuleFrameSchema.optional(),
   title: TitleSchema.optional(),
   caption: CaptionSchema.optional(),

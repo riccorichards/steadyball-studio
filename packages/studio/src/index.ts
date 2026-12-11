@@ -3,6 +3,7 @@ export * from "./ruleForms";
 export * from "./snap";
 export * from "./timeline";
 export * from "./recorder";
+export * from "./playbook";
 export * from "./store";
 export { Studio, AUTOSAVE_MS, type StudioProps } from "./Studio";
 export { STUDIO_CSS, injectStudioCss } from "./css";

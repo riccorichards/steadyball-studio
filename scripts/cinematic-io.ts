@@ -8,6 +8,7 @@ import { checkCinematic } from "../packages/cinema/src/index";
 import { cineLangs, type CineLang } from "../packages/schema/src/index";
 import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
 import { readFont, type FontMetrics } from "./font-metrics";
+import { resolveShotList } from "./play-io";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -33,7 +34,8 @@ export const forgetLengths = () => lengths.clear();
 
 export function loadCinematic(file: string) {
   const path = resolve(file);
-  const raw = JSON.parse(readFileSync(path, "utf8")) as { id?: string; series?: string; copy?: string };
+  // recorded takes ("play": "<topic>/<name>#<take>") inlined as defs: every step sees plain plays
+  const { list: raw, problems: playProblems } = resolveShotList(JSON.parse(readFileSync(path, "utf8")) as { id?: string; series?: string; copy?: string });
   const dir = dirname(path);
   const copyPath = join(dir, raw.copy ?? "copy.json");
   const copy = existsSync(copyPath) ? (JSON.parse(readFileSync(copyPath, "utf8")) as Record<string, unknown>) : {};
@@ -42,7 +44,7 @@ export function loadCinematic(file: string) {
   const voiceFile = (line: string, lang: string) => join(voiceDir, `${line}.${lang}.m4a`);
   /** the reel's languages: ka, en, ru, and tr when copy.json has a tr block */
   const langs: CineLang[] = cineLangs(copy);
-  return { path, raw, dir, copy, langs, project, voiceDir, voiceFile, voiceSeconds: (line: string, lang: string) => mediaSeconds(voiceFile(line, lang)) };
+  return { path, raw, playProblems, dir, copy, langs, project, voiceDir, voiceFile, voiceSeconds: (line: string, lang: string) => mediaSeconds(voiceFile(line, lang)) };
 }
 
 /** The safe-area profiles of a target (social, tiktok, reels, shorts): docs/pm/data/platforms.json. */
@@ -69,8 +71,9 @@ export function checkLoaded(
   io: ReturnType<typeof loadCinematic>,
   o: { target?: string; langs?: string[]; stepMs?: number; voiceSeconds?: (line: string, lang: string) => number | undefined } = {},
 ) {
-  return checkCinematic(io.raw, {
+  const plays = io.playProblems.map((message) => ({ rule: "library" as const, where: "file", element: "recorded play", message }));
+  return [...plays, ...checkCinematic(io.raw, {
     copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px), plateWidth: plateWidthOf(io.project),
     ...(o.langs ? { langs: o.langs } : {}), stepMs: o.stepMs ?? 100,
-  });
+  })];
 }

@@ -9,7 +9,7 @@ seconds from the beat's start. Every text is a copy.json key, never words. Check
 ## File and beat
 
 - file {kind: "cinematic", id, series (pitch-map, half-space), page, copy?, excerpt?, beats}
-- beat {id: str, d: n, brand?: hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: {…}, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}}
+- beat {id: str, d: n, brand?: hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: pipe, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}}
 
 ## Camera shots (`shot`)
 
@@ -41,8 +41,8 @@ Spots (a zone id is a spot too): `our-goal`, `their-goal`, `middle`, `our-box`, 
 
 ## Play events (`play`)
 
-- play {id?: str, def?: {…}, parts?: {…}[], at?: n, show?: n, hide?: n, linesHide?: n, zone?: str, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}}: one of id, def or parts
-- part {id?: str, def?: {…}, at?: n, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}, focus?: {…}}: one of id or def; the same player id is the same player in every part
+- play {id?: str, def?: {…}, play?: str, parts?: {…}[], at?: n, show?: n, hide?: n, linesHide?: n, zone?: str, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}}: one of id, def or parts
+- part {id?: str, def?: {…}, play?: str, at?: n, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}, focus?: {…}}: one of id or def; the same player id is the same player in every part
 - def {players: {…}[], ball?: {…}[], ballDelay?: n}: a play written in the beat (the playbook's movement)
 - player {id: str, kit: home|away|keeper, at: [mx,my], runs?: {…}[], delay?: n, trail?: bool}; a run {to: [mx,my], at: n, d: n, ease?: str} (action seconds)
 - `ball pass` {from: str, to: [mx,my]|str, at: n, d: n, ease?: str, line?: dashed|zone|none, lineWidth?: n, foot?: [mx,my]}: a pass along the grass from a player to a spot or a player

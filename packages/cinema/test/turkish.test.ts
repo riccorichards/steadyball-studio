@@ -6,13 +6,15 @@ import { describe, expect, it } from "vitest";
 import { cineLangs, parseCinematic } from "@pss/schema";
 import { caps, checkCinematic } from "@pss/cinema";
 import { planVoice, voiceLines } from "../../../scripts/cinematic-voice";
+import { resolveShotList } from "../../../scripts/play-io";
 import { addGlossaryColumn, glossaryRows, jsonLike, translateCopy, type Answer } from "../../../scripts/copy-translate";
 
 // Turkish (tr) as the fourth, optional language of the cinematic pipeline. Never a Gemini call here.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 const REEL = "half-space-01-sweet-spot";
-const list = JSON.parse(read(`reels/${REEL}/cinematic.json`));
+// its plays are recorded takes (playbook/plays/half-space/sweet-spot.json): loaded as the scripts load them
+const list = resolveShotList(JSON.parse(read(`reels/${REEL}/cinematic.json`))).list;
 const copyText = read(`reels/${REEL}/copy.json`);
 const copy = JSON.parse(copyText);
 /** the reel's copy as it was before translate-copy wrote its tr block */

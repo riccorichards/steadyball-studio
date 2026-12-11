@@ -9,3 +9,4 @@ export * from "./stage";
 export * from "./scene";
 export * from "./check";
 export * from "./catalog";
+export * from "./playfile";

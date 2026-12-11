@@ -1,5 +1,15 @@
 # Spec: Playbook mode, Ricco records the plays
 
+> **How to record a play (Ricco).** Run `pnpm studio`, open **http://localhost:5173/playbook.html**.
+> 1. Type the play's name top right (`topic/name`, e.g. `half-space/cut-back`); pick the zone it teaches.
+> 2. **start** tab: + Home, + Away, keepers, + Ball. Drag them into place; click a player to set his shirt number.
+> 3. **wrong** tab: ● Record, then drag. Drag a player = run. Drag the ball onto a player = pass, onto their goal = shot,
+>    onto grass = pass into space. Drag the player who has the ball = dribble. Stop. ▶ Play to watch it back.
+> 4. **right** tab: the same. Every take starts from the start. Record again to redo; the Speed slider slows or speeds it.
+>    Add W/C/H-style takes with "+ take".
+> 5. **Save**: writes `playbook/plays/<topic>/<name>.json` and shows `pnpm check-play`'s result (yellow = a warning you may accept).
+> 6. In a shot list: `"play": "half-space/cut-back#right"` (or in a part: `{ "play": "…#wrong", "at": 0.2 }`).
+
 Owner: Engineer. Written by the PM, 10 Dec 2026. Stage 4 of `studio-library.md`, backlog #3.
 Status: **approved by Ricco 11 Dec 2026; stages 1-2 in progress (Engineer).**
 
