@@ -164,4 +164,6 @@ export function inkOn(colour: string): string {
 export const SERIES: Record<string, { page: string; project: string; minSeconds: number; maxSeconds: number }> = {
   "pitch-map": { page: "playbook/pitch-map.md", project: "pitch-map", minSeconds: 35, maxSeconds: 45 },
   "half-space": { page: "playbook/pitch-map.md", project: "pitch-map", minSeconds: 40, maxSeconds: 50 },
+  // the box-to-box midfielder (playbook/box-to-box.md): drawn on the Pitch Map's pitch and zones; 40-50 s, Ricco's rule for new reels
+  "box-to-box": { page: "playbook/box-to-box.md", project: "pitch-map", minSeconds: 40, maxSeconds: 50 },
 };

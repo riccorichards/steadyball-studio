@@ -5,7 +5,7 @@
  */
 import { PLAY_TAKE_REF, parseCinematic, parsePlayFile, type BallEvent, type Cinematic, type PlayDef, type PlayFile, type PlayRule, type PlayTake } from "@pss/schema";
 import { compilePlay, type CompiledPlay } from "./play";
-import { PAGE, SERIES, zoneDef, type Pt } from "./page";
+import { PAGE, zoneDef, type Pt } from "./page";
 import { checkCinematic, type CineCheckOptions } from "./check";
 
 /** The kid-speed limits: a run over RUN_MAX m/s, a pass outside PASS_MIN-PASS_MAX m/s (warnings). */
@@ -303,7 +303,7 @@ export function checkPlay(raw: unknown, opts: PlayCheckOptions = {}): PlayFindin
       if (!cam) continue;
       const d = +(t.cp.length + 1).toFixed(2);
       const list: Cinematic = {
-        kind: "cinematic", id: "check-play", series: Object.keys(SERIES)[0]!, page: "playbook/pitch-map.md", copy: "copy.json", excerpt: true,
+        kind: "cinematic", id: "check-play", series: "pitch-map", page: "playbook/pitch-map.md", copy: "copy.json", excerpt: true,
         beats: [{ id: t.name.slice(0, 32).replace(/^[^a-z0-9]/, "t"), d, shot: { type: "hold", poses: [{ ...cam, at: 0, hold: true }] }, play: { def: t.def, at: 0.3, show: 0, hide: d }, ...(file.takes[t.name]!.focus ? { focus: file.takes[t.name]!.focus } : {}) }],
       };
       const p = parseCinematic(list);

@@ -291,7 +291,8 @@ export const CinematicBeatSchema = z.strictObject({
 export const CinematicSchema = z.strictObject({
   kind: z.literal("cinematic"),
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
-  series: z.string().min(1),
+  /** pitch-map, half-space or box-to-box: check-cinematic checks it against the cinema library's SERIES (packages/cinema/src/page.ts) */
+  series: z.enum(["pitch-map", "half-space", "box-to-box"]),
   page: z.string().min(1),
   copy: z.string().default("copy.json"),
   /** this file rebuilds some key moments of a reel only (a library test): the series length is not checked */

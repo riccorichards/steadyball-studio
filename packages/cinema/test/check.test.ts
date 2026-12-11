@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseCinematic } from "@pss/schema";
-import { checkCinematic, compile, isRed, type CineFinding, type CineRule } from "@pss/cinema";
+import { SERIES, checkCinematic, compile, isRed, type CineFinding, type CineRule } from "@pss/cinema";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string) => readFileSync(`${root}${rel}`, "utf8");
@@ -150,6 +150,17 @@ describe("pnpm check-cinematic", () => {
     const fs = check(l);
     expect(rules(fs)).toEqual(["length"]);
     expect(fs[0]!.message).toMatch(/35-45 s/);
+  });
+
+  it("the box-to-box series: its own page, the pitch-map project, 40-50 s, the same page rules", () => {
+    expect(SERIES["box-to-box"]).toEqual({ page: "playbook/box-to-box.md", project: "pitch-map", minSeconds: 40, maxSeconds: 50 });
+    const l = { ...small(), series: "box-to-box", page: "playbook/box-to-box.md" };
+    const short = check(l); // 35 s: fine for Pitch Map, short for Box-to-Box
+    expect(rules(short)).toEqual(["length"]);
+    expect(short[0]!.message).toMatch(/box-to-box series allows 40-50 s/);
+    l.beats[1].d = 36.15; // 45 s
+    expect(check(l)).toEqual([]);
+    expect(parseCinematic({ ...l, series: "box-2-box" }).ok).toBe(false);
   });
 
   it("the trailer's key moments: only the build-up plate, as in the approved render (under the buttons, and under the caption)", () => {

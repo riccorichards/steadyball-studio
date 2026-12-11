@@ -12,8 +12,11 @@
  *            blocks always count);
  *   overlap  two texts or plates overlap, a plate is cut by the frame's edge, or a rule-frame word
  *            doesn't fit its lane even at the smallest readable size (fit.ts), in any language;
- *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone;
- *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space: 40-50 s),
+ *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone
+ *            (every series draws on the Pitch Map's zones, so these hold for each; a reel that lights
+ *            neither Zone 14 nor the golden zone meets the second by itself);
+ *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space and
+ *            Box-to-Box: 40-50 s; page.ts SERIES),
  *            or the `open` card is shorter or longer than its range (1.2-2.0 s).
  * The open card and the corner logo (brand.ts) are texts like the others: inside the safe area, and
  * the corner logo overlaps no title, plate or caption.

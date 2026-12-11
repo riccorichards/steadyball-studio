@@ -8,7 +8,7 @@ seconds from the beat's start. Every text is a copy.json key, never words. Check
 
 ## File and beat
 
-- file {kind: "cinematic", id, series (pitch-map, half-space), page, copy?, excerpt?, cornerLogo?, beats}
+- file {kind: "cinematic", id, series (pitch-map, half-space, box-to-box), page, copy?, excerpt?, cornerLogo?, beats}
 - beat {id: str, d: n, brand?: open|hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: pipe, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}}
 
 ## Camera shots (`shot`)
