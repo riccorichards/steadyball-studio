@@ -4,7 +4,7 @@ Status: approved
 Concept: box-to-box
 Playbook: core (no system or strategy)
 Use: cinematic reel only. No lesson levels (no -d1 to -d4): one Introduction-style section and
-one measured movement, B2B.
+two measured movements: B2B (the right way) and B2B-W (the wrong way, for contrast).
 
 ## The principle
 A box-to-box midfielder works in both boxes in the same attack. He helps defend in or near his
@@ -168,7 +168,70 @@ speed up the players.
     (31, 20) through (32, 22.5) to the shot (36.5, 93), with a dot at each end, "our box" and
     "their box" labels, and "73 m" (my gain) beside it. Ball path in a thinner second line.
 
+## Movement B2B-W, the wrong way (box-to-box reel only)
+The same play as B2B, but our 8 stops after pass 1. The attack still works: the ball goes up, our
+7 cuts it back. Nobody arrives at the penalty spot; the ball rolls through and their 6 clears it at the edge of their box. It is shown only as the
+wrong way, beside B2B. Same nine players, same speeds and pass limits, same spot format, real
+time, no time-lapse. It ends at the clearance, 13.5 s.
+
+- **0 to 2.3 s: exactly B2B.** Same start, the win at 0.8 s, the carry, pass 1 at 1.4 s, our 8
+  setting off at 1.4 s on his B2B line, our 6 receiving at 2.27 s. Every player and the ball are
+  where B2B has them at 2.3 s, so a rewind to 2.3 s and a switch to B2B is seamless. At 2.3 s our
+  8 is about (32.3, 26.7), normalized (47.5, 25.43), running at about 5.4 m/s.
+- **Our 8 stops, 2.3 s to 13.5 s:**
+  - 2.3 s to 3.6 s: he brakes on his line, about 3.5 m, to (32.5, 30.2), normalized (47.79,
+    28.76). Body turns to face the ball on the right.
+  - 3.6 s to 5.2 s: he stands and watches the long pass go to our 7.
+  - 5.2 s to 7.6 s: he jogs at 2.5 m/s straight to (33, 36), normalized (48.53, 34.29): 5.8 m.
+  - 7.6 s to the end: he stands there, watching. His furthest point is my 36. He is never past
+    my 45. At the cut-back (10.9 s) he is 57 m from the penalty spot.
+- **Everyone else, 2.3 s to 10.9 s: exactly B2B.** Our 6 plays the long pass at 2.5 s and drifts
+  to (36, 40) by 12 s (he ends 5 m from our 8: two midfielders standing in midfield). Our 7
+  receives at 5.2 s, carries to (52, 100) by 10.74 s. Our 9 runs to the near post, (40, 99.5),
+  by 10.9 s. Their 6 jogs towards (30, 80), their 5 to (39.5, 101), their 4 to (48, 103), their
+  1 to his near post (36.5, 104), all as B2B.
+- **4W. Cut-back into nobody, 10.9 s to 13.5 s.**
+  - At 10.9 s our 7 cuts the ball back exactly as in B2B: along the grass, aimed at (36.5, 93),
+    normalized (53.68, 88.57), ball 13 m/s, at the spot by 12.2 s. The pass is right; the run is
+    missing.
+  - At the cut-back no home player is within 6 m of (36.5, 93). Nearest: our 9 at the near post,
+    7.4 m, and he stays there (he does not become the arriving player).
+  - Their 5 stays with our 9 at (39.5, 101): he is 6 m off the line and the ball is past him before he can turn.
+  - The ball rolls on through the empty spot along the same line, slowing from 13 to about 10 m/s (11.5 m/s average), and out of the box.
+  - Their 6, jogging up and watching the ball, speeds up and meets it at (22.8, 86.8), normalized (33.57, 82.69), at 13.5 s: 14.1 m from where he was at 10.9 s, 5.4 m/s average, 1.7 m outside their box. He clears first time towards our left touchline, aimed at (0, 80), normalized (0, 76.19): 23.8 m, out for a throw-in. The play ends at 13.5 s with the clearance.
+  - After 10.9 s: our 7 stops at (52, 100); our 9 holds (40, 99.5); their 4 holds (48, 103); their
+    1 holds (36.5, 104); their 5 holds (39.5, 101); their 6 as above; our 6 and our 8 as above. No shot.
+- **Rules (each checked at the time named):**
+  W1. B2B rules 1, 2, 3 and 4 apply unchanged (same win, same passes, our 6 stays). Script check: no opponent within 2.5 m of the cut-back line, (52, 100) to (36.5, 93), at 10.9 s.
+  W2. Script check: every player and the ball match B2B within 0.1 m from 0 to 2.3 s.
+  W3. Script check: every player except our 8 matches B2B within 0.1 m from 2.3 s to 10.9 s; the
+      ball matches B2B to 12.2 s.
+  W4. Our 8 `in_zone` {x0 0, x1 100, y0 0, y1 42.86} all through (my 45 or less).
+  W5. Script check: our 8's speed is 3.0 m/s or less from 3.6 s to the end (he jogs at most).
+  W6. `count_in_zone` {x0 44.85, x1 62.5, y0 82.86, y1 94.29}, team home, max 0, from 10.9 s
+      to 13.5 s (a 12 m square around (36.5, 93)). Script check, the exact one: no home player
+      within 6 m of (36.5, 93) from 10.9 s to 13.5 s.
+  W7. `max_distance` their 6 to `ball`, 1 m, at 13.5 s, at (22.8, 86.8).
+  W8. Script check: nobody but their 6 touches the ball after the cut-back; no shot.
+  W9. Script check: no player above 7.5 m/s (7.0 with the ball); passes 10–14 m/s (the clearance
+      is not a pass).
+- **Camera (9:16):**
+  - 0 to 2.3 s: the same frames as B2B (high, behind our 8, looking up the pitch).
+  - 2.3 s to 5.2 s: the camera holds on our 8 as he brakes and watches; the long pass leaves the
+    frame at the top right.
+  - 5.2 s to 10 s: it lets our 8 go and follows the ball and our 7 up the right. Our 8 is out of
+    frame: that is the point.
+  - From 10 s: it settles on their box exactly as B2B, with the penalty spot in the centre of the
+    frame, so the empty space where our 8 should be reads at once. It holds through the
+    clearance.
+  - Top-down moment, after the clearance: the whole pitch, as in B2B. Our 8's trail is one short
+    line from the win (31, 20) to where he stopped (33, 36), with "16 m" beside it; the ball path
+    runs on to the penalty spot, where nobody is.
+
 ## Never
+These apply to B2B. B2B-W breaks the first one on purpose and may only be shown marked as the
+wrong way, next to B2B. In B2B-W nothing else may change: no other player's path, no shot, nobody
+else arriving at the spot.
 - Our 8 stops after winning the ball, or stands and watches after pass 1 (any 1 s with speed
   under 3 m/s between 1.4 s and 10.4 s).
 - Our 8 dribbles the whole length himself. He gives it and goes.
@@ -192,7 +255,8 @@ speed up the players.
 ## Kid mistakes
 Tags from the app's list are not used: this is a reel page and the tag list was not in my kit.
 - Wins the ball and celebrates the tackle instead of going.
-- Passes, then stands and watches.
+- Passes, then stands and watches: the team's attack arrives and nobody is there for the
+  cut-back (movement B2B-W).
 - Sprints too early, waits in the box and gets marked.
 - Runs next to the winger "to help" instead of into the box.
 - Runs to the same spot as the 9.
@@ -213,6 +277,7 @@ Tags from the app's list are not used: this is a reel page and the tag list was 
 | The ball runs faster than you: pass it. | ბურთი შენზე სწრაფია: გადაეცი. |
 | Cut it back! | უკან ჩააწოდე! |
 | Someone stays behind. | ვიღაც უკან რჩება. |
+| Nobody was there for the cut-back. | უკან ჩაწოდებას არავინ დახვდა. |
 
 ## Decisions
 - Nine players, with their keeper: there is a shot, and an empty goal looks wrong in a cinematic
@@ -233,3 +298,18 @@ Tags from the app's list are not used: this is a reel page and the tag list was 
 - Kid word "ბოქსიდან ბოქსამდე" kept as the name, as proposed; "საჯარიმო" used everywhere else,
   since that is the usual Georgian word for the box.
 - Mistake tags left out: the tag list was not in my kit, and I must not invent one.
+- B2B-W: our 8 keeps B2B's first steps (he sets off at 1.4 s) and brakes after 2.3 s, so the
+  rewind to 2.3 s is seamless; the stop itself is the mistake.
+- B2B-W: our 8 jogs only to my 36 and stands near our 6: two midfielders where one is enough.
+- B2B-W: their 6 clears, not their 5 or the keeper: their 5 is 6 m off the cut-back line at the near post and a 13 m/s ball runs away from him; the ball runs on to their 6, who is jogging up behind the play.
+- B2B-W: our 9 stays at the near post and their 5 leaves him: if the 9 drifted to the spot, the
+  scene would show a different mistake.
+- B2B-W: nobody touches the ball until it has rolled through the empty spot and out of the box, so the empty spot is on screen.
+- B2B-W: the clearance is not a pass, so the 10–14 m/s limit does not apply (like the shot).
+- Changes, 11 Dec 2026 (Ricco, feedback 1): added movement B2B-W with its rules W1–W9 and camera;
+  header line now names two movements; Never gained a note that B2B-W breaks it on purpose; kid
+  mistake "passes, then stands and watches" now points to B2B-W; one kid word added ("Nobody was
+  there for the cut-back"). B2B itself and Status are unchanged.
+- Changes, 11 Dec 2026 (Playbook review 2, B2B-W only): their 5 stays with our 9; the ball rolls
+  through and their 6 clears at (22.8, 86.8) at 13.5 s; W1 now checks the cut-back line by script;
+  W6, W7, W8 and two B2B-W Decisions updated to match. B2B and Status unchanged.

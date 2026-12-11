@@ -10,35 +10,46 @@ window.SB_COPY = {
     },
     "what": {
       "label": "Box-to-box",
-      "voice": "He plays in both boxes. His own, then theirs, in one attack.",
-      "screen": "From our box to *their* box"
+      "voice": "He defends in his own box, then scores in theirs. Same attack.",
+      "screen": "Defends in ours, *scores* in theirs"
     },
-    "win": {
-      "label": "Win it",
-      "voice": "Their ten attacks. Our eight steps in and wins it.",
-      "screen": "*Win* it at our box"
+    "stop": {
+      "label": "Most midfielders",
+      "voice": "He wins it, passes... and stops. Cut-back. Nobody in the box. Cleared.",
+      "screen": "*Nobody* there"
     },
     "go": {
-      "label": "Give & go",
-      "voice": "He passes to the six and runs. The ball is faster than him, so he gives it and goes.",
-      "screen": "Give it, then *go*"
+      "label": "Box-to-box",
+      "voice": "Rewind. Now he gives it... and GO! Thirty metres... fifty... seventy-five! Their six is still watching the ball.",
+      "screen": "Give it and *go*"
     },
-    "arrive": {
-      "label": "Arrive late",
-      "voice": "The seven carries and cuts it back. Our eight arrives late, free, and scores.",
-      "screen": "Arrive late, arrive *free*"
+    "goal": {
+      "label": "Box-to-box",
+      "voice": "The cut-back comes. He arrives late and free. Shoots... GOAL!",
+      "screen": "*Late* and free"
+    },
+    "answer": {
+      "label": "Box-to-box",
+      "voice": "That's Camavinga: one box to the other, every attack.",
+      "screen": "Box to box, *every* attack"
     },
     "rule": {
       "label": "The rule",
-      "voice": "Win it at your box. Run. Arrive late at theirs.",
+      "voice": "Win it. Run. Arrive late.",
       "screen": "Win. Run. *Arrive* late."
     },
     "ask": {
       "label": "Your call",
-      "l1": "Who's the best box-to-box",
+      "l1": "Best box-to-box",
       "l2": "in the world? 👇",
       "sub": "",
       "voice": "Who's the best box-to-box in the world? Tell us below."
+    },
+    "spot": {
+      "tag": "8"
+    },
+    "counter": {
+      "text": "75 m · 12 s"
     },
     "ground": {
       "rule": [
@@ -66,35 +77,46 @@ window.SB_COPY = {
     },
     "what": {
       "label": "ბოქსიდან ბოქსამდე",
-      "voice": "ის ორივე საჯარიმოში თამაშობს: ჯერ თავისაში, მერე მეტოქისაში, ერთსა და იმავე შეტევაში.",
-      "screen": "ჩვენი საჯარიმოდან *მათ* საჯარიმომდე"
+      "voice": "თავის საჯარიმოში იცავს, მეტოქისაში გოლს იტანს. ერთ შეტევაში.",
+      "screen": "ჩვენთან იცავს, მათთან *გოლს* იტანს"
     },
-    "win": {
-      "label": "წაართვი",
-      "voice": "მათი ათიანი უტევს. ჩვენი რვიანი ხვდება და ბურთს ართმევს.",
-      "screen": "*წაართვი* ჩვენს საჯარიმოსთან"
+    "stop": {
+      "label": "ჩვეულებრივი ნახევარმცველი",
+      "voice": "ბურთს ართმევს, აწვდის... და ჩერდება. უკან ჩამოწოდება. საჯარიმოში არავინაა. გააშორეს.",
+      "screen": "*არავინ* არ არის"
     },
     "go": {
-      "label": "გადაეცი და გაიქეცი",
-      "voice": "ექვსიანს აწვდის და წინ გარბის. ბურთი მასზე სწრაფია, ამიტომ აწვდის და მიდის.",
+      "label": "ბოქსიდან ბოქსამდე",
+      "voice": "თავიდან. აწვდის... და გარბის! ოცდაათი მეტრი... ორმოცდაათი... სამოცდათხუთმეტი! მათი ექვსიანი ისევ ბურთს უყურებს.",
       "screen": "გადაეცი და *გაიქეცი*"
     },
-    "arrive": {
-      "label": "გვიან შეიჭერი",
-      "voice": "შვიდიანს ბურთი მიაქვს და უკან აწვდის. ჩვენი რვიანი გვიან იჭრება, თავისუფალია და გოლს იტანს.",
-      "screen": "გვიან შეიჭერი და *თავისუფალი* იქნები"
+    "goal": {
+      "label": "ბოქსიდან ბოქსამდე",
+      "voice": "უკან ჩამოწოდება. გვიან იჭრება, თავისუფალია. დარტყმა... გოლი!",
+      "screen": "*გვიან* და თავისუფალი"
+    },
+    "answer": {
+      "label": "ბოქსიდან ბოქსამდე",
+      "voice": "ეს არის კამავინგა: ბოქსიდან ბოქსამდე, ყოველ შეტევაზე.",
+      "screen": "ბოქსიდან ბოქსამდე, *ყოველ* შეტევაზე"
     },
     "rule": {
       "label": "წესი",
-      "voice": "საკუთარ საჯარიმოსთან წაართვი. გაიქეცი. მათ საჯარიმოში გვიან შეიჭერი.",
+      "voice": "წაართვი. გაიქეცი. გვიან შეიჭერი.",
       "screen": "წაართვი. გაიქეცი. გვიან *შეიჭერი*."
     },
     "ask": {
       "label": "შენი პასუხი",
-      "l1": "ვინ არის მსოფლიოში საუკეთესო",
-      "l2": "ბოქსიდან ბოქსამდე ნახევარმცველი? 👇",
+      "l1": "საუკეთესო ბოქსიდან ბოქსამდე",
+      "l2": "ნახევარმცველი? 👇",
       "sub": "",
       "voice": "ვინ არის მსოფლიოში საუკეთესო ბოქსიდან ბოქსამდე ნახევარმცველი? დაწერე კომენტარებში."
+    },
+    "spot": {
+      "tag": "8"
+    },
+    "counter": {
+      "text": "75 მ · 12 წმ"
     },
     "ground": {
       "rule": [
@@ -108,7 +130,7 @@ window.SB_COPY = {
       "l2": "ნახევარმცველი",
       "sub": "წაართვი. გაიქეცი. გვიან შეიჭერი.",
       "slogan": "იფიქრე ერთი პასით წინ.",
-      "cta": "შემოგვიერთდი კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია",
+      "cta": "შემოგვიერთდი ამ კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია",
       "voice": "SteadyBall. იფიქრე ერთი პასით წინ."
     }
   },
@@ -122,35 +144,46 @@ window.SB_COPY = {
     },
     "what": {
       "label": "Бокс-ту-бокс",
-      "voice": "Он играет в обеих штрафных: в своей и в чужой, за одну атаку.",
-      "screen": "Из своей штрафной в *чужую*"
+      "voice": "Он защищается в своей штрафной, а забивает в чужой. В одной атаке.",
+      "screen": "Защита у нас, *гол* у них"
     },
-    "win": {
-      "label": "Отбери",
-      "voice": "Их десятка атакует. Наша восьмёрка выходит на него и отбирает мяч.",
-      "screen": "*Отбери* у своей штрафной"
+    "stop": {
+      "label": "Обычный полузащитник",
+      "voice": "Отобрал, отдал... и встал. Откат. В штрафной никого. Выбили.",
+      "screen": "*Никого* нет"
     },
     "go": {
-      "label": "Отдай и беги",
-      "voice": "Отдаёт шестёрке и бежит. Мяч быстрее игрока, поэтому он отдаёт и уходит вперёд.",
+      "label": "Бокс-ту-бокс",
+      "voice": "Перемотаем. Теперь он отдаёт... и БЕЖИТ! Тридцать метров... пятьдесят... семьдесят пять! Их шестёрка всё ещё смотрит на мяч.",
       "screen": "Отдай и *беги*"
     },
-    "arrive": {
-      "label": "Врывайся позже",
-      "voice": "Семёрка проходит и откатывает назад. Наша восьмёрка врывается позже, свободная, и забивает.",
-      "screen": "Врывайся позже и *свободным*"
+    "goal": {
+      "label": "Бокс-ту-бокс",
+      "voice": "Откат. Он врывается позже, один. Удар... ГОЛ!",
+      "screen": "*Позже* и свободен"
+    },
+    "answer": {
+      "label": "Бокс-ту-бокс",
+      "voice": "Вот это Камавинга: из штрафной в штрафную, в каждой атаке.",
+      "screen": "Из штрафной в штрафную, в *каждой* атаке"
     },
     "rule": {
       "label": "Правило",
-      "voice": "Отбери у своей штрафной. Беги. Врывайся позже в чужую.",
+      "voice": "Отбери. Беги. Врывайся позже.",
       "screen": "Отбери. Беги. *Врывайся* позже."
     },
     "ask": {
       "label": "Твой ответ",
-      "l1": "Кто лучший бокс-ту-бокс",
+      "l1": "Лучший бокс-ту-бокс",
       "l2": "в мире? 👇",
       "sub": "",
       "voice": "Кто лучший бокс-ту-бокс в мире? Пиши в комментариях."
+    },
+    "spot": {
+      "tag": "8"
+    },
+    "counter": {
+      "text": "75 м · 12 с"
     },
     "ground": {
       "rule": [
@@ -173,40 +206,51 @@ window.SB_COPY = {
       "label": "Box-to-box",
       "l1": "Box-to-box",
       "l2": "orta saha",
-      "sub": "Camavinga bütün sahayı nasıl kapatıyor?",
-      "voice": "Camavinga bütün sahayı nasıl kapatıyor?"
+      "sub": "Camavinga tüm sahayı nasıl kapatıyor?",
+      "voice": "Camavinga tüm sahayı nasıl kapatıyor?"
     },
     "what": {
       "label": "Box-to-box",
-      "voice": "İki ceza sahasında birden oynar. Tek atakta önce bizimkinde, sonra rakipte.",
-      "screen": "Bizim ceza sahasından *rakip* ceza sahasına"
+      "voice": "Kendi ceza sahasında savunur, diğerinde golü atar. Aynı atakta.",
+      "screen": "Bizde savunur, rakipte *atar*"
     },
-    "win": {
-      "label": "Topu kazan",
-      "voice": "Onların on numarası hücuma kalkar. Bizim sekiz numara araya girip topu kazanır.",
-      "screen": "Kendi ceza sahanda *kazan*"
+    "stop": {
+      "label": "Çoğu orta saha",
+      "voice": "Topu kazanır, pası verir... ve durur. Geriye pas. Ceza sahasında kimse yok. Uzaklaştırıldı.",
+      "screen": "Orada *kimse* yok"
     },
     "go": {
-      "label": "Ver ve koş",
-      "voice": "Altı numaraya pası verir ve koşar. Top kendisinden hızlıdır, o yüzden verir ve gider.",
-      "screen": "Pası ver, sonra *koş*"
+      "label": "Box-to-box",
+      "voice": "Başa sar. Şimdi pası veriyor... ve KOŞ! Otuz metre... elli... yetmiş beş! Onların altı numarası hâlâ topu izliyor.",
+      "screen": "Ver ve *koş*"
     },
-    "arrive": {
-      "label": "Geç gir",
-      "voice": "Yedi numara topu taşır ve içeri çevirir. Bizim sekiz numara arkadan bomboş gelip golü atar.",
-      "screen": "Geç gir, *boşta* kal"
+    "goal": {
+      "label": "Box-to-box",
+      "voice": "Top geriye çevriliyor. Geç ve bomboş giriyor. Vuruyor... GOL!",
+      "screen": "*Geç* ve bomboş"
+    },
+    "answer": {
+      "label": "Box-to-box",
+      "voice": "İşte Camavinga: her atakta bir ceza sahasından diğerine.",
+      "screen": "Ceza sahasından ceza sahasına, *her* atakta"
     },
     "rule": {
       "label": "Kural",
-      "voice": "Kendi ceza sahanda kazan. Koş. Rakip ceza sahasına geç gir.",
+      "voice": "Kazan. Koş. Geç gir.",
       "screen": "Kazan. Koş. Geç *gir*."
     },
     "ask": {
       "label": "Senin cevabın",
-      "l1": "Dünyanın en iyi box-to-box",
-      "l2": "orta sahası kim? 👇",
+      "l1": "Dünyanın en iyi",
+      "l2": "box-to-box oyuncusu kim? 👇",
       "sub": "",
-      "voice": "Dünyanın en iyi box-to-box orta sahası kim? Yorumlara yaz."
+      "voice": "Dünyanın en iyi box-to-box oyuncusu kim? Yorumlarda yaz."
+    },
+    "spot": {
+      "tag": "8"
+    },
+    "counter": {
+      "text": "75 m · 12 sn"
     },
     "ground": {
       "rule": [

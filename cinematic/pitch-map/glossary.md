@@ -41,6 +41,9 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 | arrive late (into the box) | გვიან შეიჭერი / გვიან იჭრება (never მიდი) | Врывайся позже / врывается позже (never Приди поздно) | |
 | Tell us below. | დაწერე კომენტარებში. | Пиши в комментариях. | |
 | players | კამავინგა, დე ბრაინე (never ბრუინე) | Камавинга, Де Брёйне | |
+| cut-back | უკან ჩამოწოდება (never "ბურთი უკან მოდის") | откат | |
+| Most midfielders (plate) | ჩვეულებრივი ნახევარმცველი (never "უმეტესი ნახევარმცველი") | Обычный полузащитник | |
+| Then do it again. | და კიდევ ერთხელ. (never "და თავიდან": that is Rewind) | И снова. | |
 
 ## Rule words (painted, one word each)
 | reel | en | ka | ru | tr |
