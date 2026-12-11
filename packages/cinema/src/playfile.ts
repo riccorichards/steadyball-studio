@@ -81,7 +81,8 @@ export function resolvePlayRefs<T>(raw: T, load: PlayLoader): { list: T; problem
     if (!f) return o;
     try {
       const { play: _drop, ...rest } = o;
-      return { def: takeToPlayDef(f, ref.take), ...rest };
+      const focus = f.takes[ref.take]?.focus;
+      return { def: takeToPlayDef(f, ref.take), ...(focus ? { focus } : {}), ...rest };
     } catch (e) {
       problems.push(`${o.play}: ${(e as Error).message}`);
       return o;
@@ -95,7 +96,9 @@ export function resolvePlayRefs<T>(raw: T, load: PlayLoader): { list: T; problem
     if (!play || typeof play !== "object") return b;
     let p = inline(play as Record<string, unknown>);
     if (Array.isArray(p.parts)) p = { ...p, parts: p.parts.map((pt) => (pt && typeof pt === "object" ? inline(pt as Record<string, unknown>) : pt)) };
-    return { ...beat, play: p };
+    // a single play has no focus of its own: the take's becomes the beat's, unless the beat has one
+    const { focus, ...ref } = p as Record<string, unknown> & { focus?: unknown };
+    return { ...(focus && !beat.focus ? { focus } : {}), ...beat, play: ref };
   });
   return { list: { ...(raw as object), beats } as T, problems };
 }
@@ -107,9 +110,9 @@ export const PLAY_CHECK_RULES: Record<PlayCheckRule, string> = {
   schema: "the file matches the play-file schema, and every take compiles",
   speed: `every run at kid speed (at most ${RUN_MAX} m/s); a warning`,
   pass: `every pass at ${PASS_MIN}-${PASS_MAX} m/s; a warning`,
-  "lane-edge": `no player within ${LANE_EDGE_M} m of a lane edge at a key moment (the start, each strike, each ball arrival, the end)`,
+  "lane-edge": `no player within ${LANE_EDGE_M} m of a lane edge at a key moment (the start, each strike, each ball arrival, the end); with a focus, only its players`,
   rules: "the right take keeps every rule; each wrong take breaks at least one",
-  safe: "every player and the ball inside the 9:16 social safe area, from the suggested camera",
+  safe: "every player and the ball (with a focus: the focus) inside the 9:16 social safe area, from the suggested camera",
 };
 export interface PlayFinding {
   rule: PlayCheckRule;
@@ -237,8 +240,14 @@ export function checkPlay(raw: unknown, opts: PlayCheckOptions = {}): PlayFindin
 
   // lane edges at the start (shared, once), then at each take's key moments for the players who moved
   const startAt = new Map(file.start.players.map((p) => [p.id, p.at as Pt] as const));
-  const edgeAt = (take: string, cp: CompiledPlay, m: number, seen: Set<string>, moved: boolean) => {
+  /** the players a take is about: its focus' players (none named: none), or everyone without a focus */
+  const about = (name: string): Set<string> | null => {
+    const f = file.takes[name]?.focus;
+    return f ? new Set(f.players ?? []) : null;
+  };
+  const edgeAt = (take: string, cp: CompiledPlay, m: number, seen: Set<string>, moved: boolean, only: Set<string> | null) => {
     for (const id of cp.ids) {
+      if (only && !only.has(id)) continue;
       const p = cp.pos[id]!(m);
       if (moved && dist(p, startAt.get(id)!) < 0.05) continue;
       for (const e of PAGE.laneEdges) {
@@ -249,10 +258,13 @@ export function checkPlay(raw: unknown, opts: PlayCheckOptions = {}): PlayFindin
       }
     }
   };
-  if (takes.length) edgeAt("start", takes[0]!.cp, 0, new Set(), false);
+  // the start is shared: it counts the players any take is about (everyone, when a take has no focus)
+  const starters = takes.map((t) => about(t.name));
+  const startOnly = starters.some((x) => x === null) ? null : new Set(starters.flatMap((x) => [...x!]));
+  if (takes.length) edgeAt("start", takes[0]!.cp, 0, new Set(), false, startOnly);
   for (const t of takes) {
     const seen = new Set<string>();
-    for (const m of keyMoments(t.def, t.cp).filter((m) => m > 0)) edgeAt(t.name, t.cp, m, seen, true);
+    for (const m of keyMoments(t.def, t.cp).filter((m) => m > 0)) edgeAt(t.name, t.cp, m, seen, true, about(t.name));
 
     // kid speeds (warnings)
     for (const p of t.def.players)
@@ -292,7 +304,7 @@ export function checkPlay(raw: unknown, opts: PlayCheckOptions = {}): PlayFindin
       const d = +(t.cp.length + 1).toFixed(2);
       const list: Cinematic = {
         kind: "cinematic", id: "check-play", series: Object.keys(SERIES)[0]!, page: "playbook/pitch-map.md", copy: "copy.json", excerpt: true,
-        beats: [{ id: t.name.slice(0, 32).replace(/^[^a-z0-9]/, "t"), d, shot: { type: "hold", poses: [{ ...cam, at: 0, hold: true }] }, play: { def: t.def, at: 0.3, show: 0, hide: d } }],
+        beats: [{ id: t.name.slice(0, 32).replace(/^[^a-z0-9]/, "t"), d, shot: { type: "hold", poses: [{ ...cam, at: 0, hold: true }] }, play: { def: t.def, at: 0.3, show: 0, hide: d }, ...(file.takes[t.name]!.focus ? { focus: file.takes[t.name]!.focus } : {}) }],
       };
       const p = parseCinematic(list);
       if (!p.ok) {

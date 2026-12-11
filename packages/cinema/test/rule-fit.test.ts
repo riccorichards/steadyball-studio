@@ -51,17 +51,19 @@ describe("fitPlate", () => {
 });
 
 describe("check-cinematic: the overlap rule", () => {
-  it("half-space 1: every rule word fits its lane in ka, en and tr; ru's СВОБОДНО can't, and the check says why", () => {
-    const fs = check(list).filter((f) => f.rule === "overlap");
+  it("half-space 1 as it is: every rule word fits its lane, in every language", () => {
+    expect(check(list).filter((f) => f.rule === "overlap")).toEqual([]);
+  });
+  it("a word too wide for its lane fails, and the check says why", () => {
+    const c = structuredClone(copy);
+    c.ru.ground.rule = [...c.ru.ground.rule];
+    c.ru.ground.rule[1] = "Свободно"; // a known too-wide word: one long word, it cannot stack
+    const fs = check(list, c).filter((f) => f.rule === "overlap");
+    expect(fs.length).toBeGreaterThan(0);
     expect(fs.every((f) => f.langs!.join() === "ru")).toBe(true);
     const lane = fs.find((f) => f.element === 'plate "СВОБОДНО"')!;
     expect(lane.where).toBe("beat 6 (rule)");
     expect(lane.message).toMatch(/doesn't fit its lane \(\d+ px wide at this camera\) even at 20 px \(one word: it cannot stack\): a shorter word, or a camera closer to the lanes/);
-  });
-  it("with a word that fits, ru passes too", () => {
-    const c = structuredClone(copy);
-    c.ru.ground.rule = ["Далеко", "Пусто", "Тесно", "Пусто", "Далеко"];
-    expect(check(list, c).filter((f) => f.rule === "overlap")).toEqual([]);
   });
   it("two plates on one spot overlap; a plate past the frame's edge is cut", () => {
     const l = structuredClone(list);

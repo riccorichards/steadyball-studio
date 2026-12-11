@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BallEventSchema, CamPoseSchema, CinePlayerSchema, CineRunSchema, SpotSchema } from "./cinematic";
+import { BallEventSchema, CamPoseSchema, CinePlayerSchema, CineRunSchema, FocusSchema, SpotSchema } from "./cinematic";
 
 /**
  * A recorded play, `playbook/plays/<topic>/<name>.json` (docs/pm/specs/playbook-recorder.md): the
@@ -34,6 +34,10 @@ export const PlayTakeSchema = z.strictObject({
   speed: z.number().positive().max(4).optional(),
   /** the camera the take is meant to be seen from (default: the play's) */
   camera: PlayCameraSchema.optional(),
+  /** what the take is about (as a shot list's focus): only these players (and the ball and marks,
+   *  when named) count for the safe area and the lane-edge rule; a shot list's part takes it as its
+   *  focus unless it sets its own. No focus: everything counts. */
+  focus: FocusSchema.optional(),
   /** a line on what the take shows */
   note: z.string().optional(),
 });

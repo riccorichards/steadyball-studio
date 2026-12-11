@@ -59,9 +59,27 @@ describe("play files", () => {
     const f = checkCinematic(list, { copy: {}, voiceSeconds: () => undefined, profiles: {}, langs: ["en"] });
     expect(f.map((x) => x.message).join()).toMatch(/no recorded take "half-space\/sweet-spot#half"/);
     const r = resolvePlayRefs(list, () => sweet);
-    expect((r.list.beats[0]!.play as { def: unknown }).def).toBeTruthy();
+    expect((r.list.beats[0]!.play as unknown as { def: unknown }).def).toBeTruthy();
     expect(resolvePlayRefs(list, () => undefined).problems).toEqual(["no play file playbook/plays/half-space/sweet-spot.json"]);
     expect(resolvePlayRefs({ ...list, beats: [{ id: "a", d: 4, play: "half-space/sweet-spot#nope" }] }, () => sweet).problems[0]).toMatch(/no take "nope"/);
+  });
+
+  it("a take's focus is its part's (or single play's beat's) focus, unless the shot list sets its own", () => {
+    const f = { ...sweet, takes: { ...sweet.takes, half: { ...sweet.takes.half, focus: { players: ["10"] } } } };
+    const list = {
+      kind: "cinematic", id: "x", series: "half-space", page: "p", excerpt: true,
+      beats: [
+        { id: "a", d: 4, play: { parts: [{ play: "half-space/sweet-spot#half" }, { play: "half-space/sweet-spot#half", at: 2, focus: { ball: true } }] } },
+        { id: "b", d: 4, play: "half-space/sweet-spot#half" },
+        { id: "c", d: 4, play: "half-space/sweet-spot#half", focus: { marks: true } },
+      ],
+    };
+    const r = resolvePlayRefs(list, () => f).list as unknown as { beats: { focus?: unknown; play: { parts?: { focus?: unknown }[]; focus?: unknown } }[] };
+    expect(r.beats[0]!.play.parts!.map((p) => p.focus)).toEqual([{ players: ["10"] }, { ball: true }]);
+    expect(r.beats[1]!.focus).toEqual({ players: ["10"] });
+    expect(r.beats[1]!.play.focus).toBeUndefined();
+    expect(r.beats[2]!.focus).toEqual({ marks: true });
+    expect(parseCinematic(r).ok).toBe(true);
   });
 
   it("#start stands everyone on the start spots; a take's speed divides its times", () => {
@@ -119,6 +137,18 @@ describe("check-play", () => {
     const out = checkPlay(f, { safe: { profiles } });
     expect(out.some((x) => x.rule === "safe" && x.element === "player 8")).toBe(true);
     expect(checkPlay(f, { safe: { profiles: { test: { name: "Test", covers: [] } } } })).toEqual([]);
+  });
+
+  it("a take's focus: only its players count for the lane edge and the safe area", () => {
+    const f = tiny();
+    f.takes.right = { runs: { "10": [{ to: [43.0, 80], at: 0, d: 3 }] }, ball: [{ type: "pass", from: "8", to: "10", at: 0.5, d: 1.5 }] };
+    expect(checkPlay(f).filter((x) => x.rule === "lane-edge")).toHaveLength(1);
+    f.takes.right.focus = { players: ["8"], ball: true };
+    expect(checkPlay(f).filter((x) => x.rule === "lane-edge")).toEqual([]);
+    const cam = { ...f, camera: { on: [34, 58] as [number, number], yaw: 0, elev: 60, dist: 40 } };
+    const profiles = { test: { name: "Test", covers: [{ name: "everything", x: 0, y: 0, w: 1080, h: 1920 }] } };
+    const safe = checkPlay(cam, { safe: { profiles } }).filter((x) => x.rule === "safe" && x.take === "right");
+    expect(safe.map((x) => x.element).sort()).toEqual(["ball", "player 8"]);
   });
 
   it("reports a broken file as schema findings", () => {

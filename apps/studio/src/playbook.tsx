@@ -95,6 +95,18 @@ function App() {
   const startAt = (): Record<string, Spot> => Object.fromEntries(file.start.players.map((p) => [p.id, [p.at[0], p.at[1]] as Spot]));
   const take: PlayTake | undefined = tab === "start" ? undefined : file.takes[tab];
   const setTake = (t: PlayTake) => setFile((f) => ({ ...f, takes: { ...f.takes, [tab]: t } }));
+  /** "this player is the point" (the take's focus): toggle a player, or the ball; nothing chosen = no focus (everything counts) */
+  const toggleFocus = (what: { player?: string; ball?: true }) => {
+    const t = take ?? {};
+    const f = t.focus ?? {};
+    let players = f.players ?? [];
+    let ballOn = f.ball;
+    if (what.player) players = players.includes(what.player) ? players.filter((x) => x !== what.player) : [...players, what.player];
+    if (what.ball) ballOn = !ballOn || undefined;
+    const focus = players.length || ballOn ? { ...(players.length ? { players } : {}), ...(ballOn ? { ball: true } : {}), ...(f.marks ? { marks: true } : {}) } : undefined;
+    const { focus: _old, ...rest } = t;
+    setTake({ ...rest, ...(focus ? { focus } : {}) });
+  };
 
   // ------------------------------------------------------------ pointer
   const toM = (e: { clientX: number; clientY: number }): Spot => {
@@ -137,6 +149,10 @@ function App() {
         setSel(id);
         if (id) drag.current = { kind: "start-player", id };
       }
+    } else if (mode === "idle") {
+      const id = nearest(at, startAt(), HIT_PLAYER);
+      if (id) toggleFocus({ player: id });
+      return;
     } else if (mode === "rec" && live) {
       const r = rec.current!;
       if (live.ball && onBall(at, live.ball, live.at)) {
@@ -346,6 +362,7 @@ function App() {
             const at = shown[p.id] ?? (p.at as Spot);
             return (
               <g key={p.id} transform={`translate(${at[0]} ${Y(at[1])})`}>
+                {take?.focus?.players?.includes(p.id) ? <circle r={2.2} fill="none" stroke={C.gold} strokeWidth={0.35} /> : null}
                 <circle r={1.4} fill={KIT[p.kit ?? p.team]} stroke={sel === p.id && tab === "start" ? "#fff" : "#0b1726"} strokeWidth={0.3} />
                 <text y={0.55} textAnchor="middle" fontSize={1.5} fontWeight={700} fill="#0b1726" style={{ pointerEvents: "none", userSelect: "none" }}>
                   {p.number ?? p.id}
@@ -423,6 +440,19 @@ function App() {
                 <option value="extra">extra</option>
               </select>
               {tab !== "wrong" && tab !== "right" ? <button style={btn} onClick={() => (setFile((f) => { const t = { ...f.takes }; delete t[tab]; return { ...f, takes: t }; }), setTab("start"))}>Delete take</button> : null}
+            </div>
+            <div style={{ margin: "8px 0" }}>
+              <div>The point of this take <span style={{ color: C.muted }}>(click a player on the pitch, or tick here; none = everyone counts)</span></div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
+                {file.start.players.map((p) => (
+                  <label key={p.id} style={{ cursor: "pointer" }}>
+                    <input type="checkbox" checked={!!take?.focus?.players?.includes(p.id)} disabled={mode !== "idle"} onChange={() => toggleFocus({ player: p.id })} /> {p.id}
+                  </label>
+                ))}
+                <label style={{ cursor: "pointer" }}>
+                  <input type="checkbox" checked={!!take?.focus?.ball} disabled={mode !== "idle"} onChange={() => toggleFocus({ ball: true })} /> ball
+                </label>
+              </div>
             </div>
             <p style={hint}>
               Record restarts from the start. Drag a player to run. Drag the ball onto a player to pass, onto their goal to shoot, onto grass to pass into space. Drag the player who has the ball to dribble. {Object.keys(take?.runs ?? {}).length} player(s) running, {take?.ball?.length ?? 0} ball event(s).

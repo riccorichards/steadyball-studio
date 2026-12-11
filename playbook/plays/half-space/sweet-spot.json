@@ -181,7 +181,15 @@
           "lift": 4,
           "line": "none"
         }
-      ]
+      ],
+      "focus": {
+        "players": [
+          "t4",
+          "9"
+        ],
+        "ball": false,
+        "marks": true
+      }
     },
     "centre": {
       "kind": "wrong",
@@ -210,7 +218,11 @@
           "d": 0.95,
           "ease": "linear"
         }
-      ]
+      ],
+      "focus": {
+        "ball": true,
+        "marks": true
+      }
     },
     "half": {
       "kind": "right",
@@ -292,7 +304,14 @@
           ],
           "ease": "linear"
         }
-      ]
+      ],
+      "focus": {
+        "players": [
+          "10"
+        ],
+        "ball": true,
+        "marks": true
+      }
     }
   },
   "camera": {
