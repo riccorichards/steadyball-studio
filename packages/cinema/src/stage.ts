@@ -5,6 +5,15 @@
 import { copyAt, type Program } from "./compile";
 import { PAGE } from "./page";
 import { createScene, type SceneOptions } from "./scene";
+import type { FaceMeasure } from "./brand";
+import { SPOT_TAG, counterBox } from "./words";
+import { counterText } from "./lang";
+import { estimateWidth } from "./fit";
+
+export interface StageOptions extends SceneOptions {
+  /** text widths in the brand faces (the counter's plate): the browser passes a canvas measure; default an estimate */
+  measure?: FaceMeasure;
+}
 
 /** The words of a copy key in one language (an array or object key yields nothing). */
 export function words(copy: unknown, key: string): string {
@@ -12,7 +21,7 @@ export function words(copy: unknown, key: string): string {
   return typeof v === "string" ? v : "";
 }
 
-export function buildStage(svg: SVGSVGElement, prog: Program, copy: unknown, opts: SceneOptions = {}) {
+export function buildStage(svg: SVGSVGElement, prog: Program, copy: unknown, opts: StageOptions = {}) {
   const map = createScene(svg, opts);
   map.cameraFn(prog.camera);
   for (const op of prog.zoneOps) {
@@ -41,6 +50,13 @@ export function buildStage(svg: SVGSVGElement, prog: Program, copy: unknown, opt
     const it = map.paint(words(copy, p.text), p.spot, { ...(p.h ? { h: p.h } : {}), ...(p.colour ? { color: p.colour } : {}) }).show(p.t);
     if (p.hide != null) it.hide(p.hide);
   }
+  for (const s of prog.spotlights) {
+    map.spotlight(s.pos, s.r).show(s.t).hide(s.hide);
+    if (s.label) map.tag(words(copy, s.label), SPOT_TAG.colour, s.pos, { size: SPOT_TAG.size, ink: SPOT_TAG.ink, lift: SPOT_TAG.lift }).show(s.t + 0.15).hide(s.hide);
+  }
+  const lang = opts.lang ?? "en", measure: FaceMeasure = opts.measure ?? ((_f, s, px) => estimateWidth(s, px));
+  for (const c of prog.counters)
+    map.counter((t) => counterText(c.metres(t), c.seconds ? c.seconds(t) : null, lang), counterBox(c, lang, measure)).show(c.t).hide(c.hide);
   // the order the original scene made them in: players, then the ball of each beat
   const beatsWithActors = [...new Set([...prog.players.map((p) => p.beat), ...prog.balls.map((b) => b.beat)])];
   for (const id of beatsWithActors) {

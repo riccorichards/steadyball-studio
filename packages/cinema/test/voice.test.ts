@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseCinematic } from "@pss/schema";
 import { lineHash, planVoice, readTakes, recordVoice, voiceLines, type VoiceDeps } from "../../../scripts/cinematic-voice";
+import { LIVELY } from "../../../scripts/gemini-tts";
 
 // pnpm voice-cinematic / make-cinematic: never a Gemini call here; the take, the aligner and ffmpeg are mocks.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -74,10 +75,10 @@ describe("voice-cinematic: recording (mocked)", () => {
     const { written, missed } = await recordVoice(record, { reel: REEL, voiceDir: dir, masterDir: temp(), deps });
     expect(missed).toEqual([]);
     expect(deps.speak).toHaveBeenCalledTimes(3); // one take per language
-    expect(deps.speak).toHaveBeenCalledWith("Not the same width. The centre is widest.");
+    expect(deps.speak).toHaveBeenCalledWith("Not the same width. The centre is widest.", LIVELY); // no style, no mood: the lively coach
     expect(written.map((l) => l.file).sort()).toEqual([join(dir, "ask.ru.m4a"), join(dir, "rule.ka.m4a"), join(dir, "widths.en.m4a")].sort());
     expect(readFileSync(join(dir, "widths.en.m4a"), "utf8")).toBe("m4a");
-    expect(readTakes(dir)["widths.en"]).toBe(lineHash("Not the same width. The centre is widest."));
+    expect(readTakes(dir)["widths.en"]).toBe(lineHash("Not the same width. The centre is widest.", LIVELY));
     expect(planVoice(lines, dir).record).toEqual([]); // the next run: nothing to pay for
   });
   it("a line the aligner can't find keeps its old hash (recorded again next time)", async () => {

@@ -76,3 +76,17 @@ export function fitPlate(text: string, size: number, avail: number | undefined, 
   const got = largest(one) ?? (two ? largest(two) : null);
   return got ? { ...got, fits: true } : { ...at(one, floor), fits: false };
 }
+
+/** A rough glyph-width estimate (the checker has no browser): Georgian and capitals are wide. */
+export function estimateWidth(text: string, px: number): number {
+  let em = 0;
+  for (const ch of text) {
+    if (ch === " ") em += 0.26;
+    else if (/[Ⴀ-ჿ]/.test(ch)) em += 0.62;
+    else if (/[0-9]/.test(ch)) em += 0.56;
+    else if (/[.,:;'!|·-]/.test(ch)) em += 0.3;
+    else if (ch !== ch.toLowerCase()) em += 0.64;
+    else em += 0.52;
+  }
+  return em * px;
+}

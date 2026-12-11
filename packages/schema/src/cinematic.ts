@@ -51,10 +51,12 @@ export const CamPoseSchema = z.strictObject({
   hold: z.boolean().optional(),
 });
 
-export const SHOT_TYPES = ["establish", "sweep", "push-in", "low-angle", "top-down", "orbit", "pull-back", "hold"] as const;
+export const SHOT_TYPES = ["establish", "sweep", "push-in", "low-angle", "top-down", "orbit", "pull-back", "hold", "follow"] as const;
 export const ShotSchema = z.strictObject({
   type: z.enum(SHOT_TYPES),
   on: TargetSchema.optional(),
+  /** follow: the id of the player (in this beat's play) the camera stays close on */
+  player: z.string().min(1).optional(),
   from: TargetSchema.optional(),
   to: TargetSchema.optional(),
   yaw: z.number().optional(),
@@ -130,6 +132,12 @@ export const MarkSchema = z.discriminatedUnion("mark", [
     h: z.number().positive().optional(),
     colour: Hex.optional(),
   }),
+  /** a glowing ring on the grass under one player of the beat's play that follows him; label: a small tag above him (a copy key) */
+  z.strictObject({ mark: z.literal("spotlight"), player: z.string().min(1), at: Seconds.default(0), until: z.number().optional(), label: CopyKeySchema.optional(), r: z.number().positive().optional() }),
+  /** a plate counting the metres a player of the beat's play runs from `at` (from + his path), and the seconds with time */
+  z.strictObject({ mark: z.literal("counter"), player: z.string().min(1), at: Seconds.default(0), until: z.number().optional(), from: z.number().nonnegative().optional(), unit: z.literal("m").optional(), time: z.boolean().optional() }),
+  /** the ball goes in: a white flash, a short camera shake and the crowd */
+  z.strictObject({ mark: z.literal("goal"), at: Seconds.default(0) }),
 ]);
 
 export const CineRunSchema = z.strictObject({
@@ -251,11 +259,17 @@ export const CaptionSchema = z.union([
   CopyKeySchema,
   z.strictObject({ key: CopyKeySchema, at: Seconds.optional(), until: z.number().optional() }),
 ]);
+/** How a voice line is spoken (scripts/gemini-tts.ts MOODS): each adds a short direction to the lively coach. */
+export const VOICE_MOODS = ["curious", "excited", "disappointed", "dramatic", "punchy", "playful", "proud"] as const;
+export type VoiceMood = (typeof VOICE_MOODS)[number];
 export const VoiceSchema = z.strictObject({
   /** the copy key, and the voice file assets/voice/<reel id>/<line>.<lang>.m4a */
   line: CopyKeySchema,
   at: Seconds.optional(),
+  /** lively (default): the expressive coach; calm: the posted reels' steady coach */
   style: z.enum(["calm", "lively"]).optional(),
+  /** the line's emotion (lively only) */
+  mood: z.enum(VOICE_MOODS).optional(),
 });
 
 /** The rule frame: zones lit one after another, one word of a copy list on each, to read. */

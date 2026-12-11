@@ -69,6 +69,8 @@ export interface Arc extends Item { draw(t: number, d?: number): Arc; hide(t: nu
 export interface LightOptions { grow?: number; drawEdge?: number; fill?: number; edge?: number; halo?: number }
 export interface LabelOptions {
   at?: Pt; size?: number; raw?: boolean; scale?: number; ink?: string;
+  /** the anchor's height above the grass, metres (a tag over a player's head) */
+  lift?: number;
   /** keep the plate inside this strip across the pitch [mx from, mx to] at every camera: it shrinks (and stacks) to fit (fit.ts) */
   lane?: readonly [number, number];
 }
@@ -205,6 +207,9 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     }, g);
     tx.textContent = o.raw ? text : caps(text);
     const len = Math.max(1, tx.getComputedTextLength());
+    // its plate, flat on the grass under the word (the captions' navy): readable on any stripe
+    const plate = el("rect", { x: fx(-len / 2 - 34), y: -66, width: fx(len + 68), height: 132, rx: 14, fill: COL.deep }, g);
+    g.insertBefore(plate, tx);
     const k = Math.min((o.h ?? 3) / 72, (o.maxW ?? 40) / len);
     const pos = V(at), op = Track(0);
     const it: Paint = {
@@ -250,7 +255,8 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
 
   /** A label plate (screen-space, always upright and readable) anchored at a page point:
    *  the zone's colour behind violet text, as the page asks. size = font px. */
-  function makeTag(text: string, colour: string, at: Pt, o: LabelOptions = {}): Tag {
+  function makeTag(text: string, colour: string, at0: At<Pt>, o: LabelOptions = {}): Tag {
+    const atF = fnOf(at0);
     const g = el("g", { opacity: 0 }, L.tags);
     const inner = el("g", {}, g);
     const size = o.size ?? 40;
@@ -261,7 +267,7 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     const w = Math.max(size * 1.25, tx.getComputedTextLength() + size * 0.9), h = size * 1.45, sk = PLATE.skew;
     const plateD = (w: number, h: number) => `M${-w / 2 + sk} ${-h / 2}L${w / 2 + sk} ${-h / 2}L${w / 2 - sk} ${h / 2}L${-w / 2 - sk} ${h / 2}Z`;
     plate.setAttribute("d", plateD(w, h));
-    const s = Track(0), pos = V(at), scale = o.scale ?? 1;
+    const s = Track(0), scale = o.scale ?? 1;
     // a plate in a strip: measured once per text at its own size (the plate scales as a whole), laid out per frame
     const widths = new Map<string, number>();
     const measure = (str: string, px: number) => {
@@ -296,7 +302,7 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
       render: () => {
         const sv = s(T);
         if (sv <= 0.001) return g.setAttribute("opacity", "0");
-        const c = toCam(pos);
+        const at = atF(T), c = toCam(V([at[0], at[1], o.lift ?? 0]));
         if (c[2] < NEAR) return g.setAttribute("opacity", "0");
         const P = scr(c);
         let k = 1;
@@ -471,6 +477,52 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     return add(it);
   }
 
+  /** The spotlight: a glowing ring on the grass under a (moving) player, r metres, in a colour. */
+  function makeSpotlight(posF: (t: number) => Pt, r: number, o: { color?: string } = {}): Paint {
+    const colour = o.color ?? "#45D6FF";
+    const glow = el("path", { fill: "none", stroke: colour, "stroke-width": 18 }, L.glows);
+    const disc = el("path", { fill: colour, "fill-opacity": 0.22, stroke: colour, "stroke-width": 6, "stroke-linejoin": "round" }, L.ground);
+    const op = Track(0);
+    const it: Paint = {
+      kind: "spotlight",
+      show: (t, d = 0.3, to = 1) => (op.to(t, to, d), it),
+      hide: (t, d = 0.3) => (op.to(t, 0, d, "power2.in"), it),
+      render: () => {
+        const o2 = op(T);
+        if (o2 <= 0.001) { disc.setAttribute("d", ""); glow.setAttribute("d", ""); return; }
+        // a slow pulse (period 0.9 s) so the eye finds him
+        const pulse = 1 + 0.08 * Math.sin((T * 2 * Math.PI) / 0.9);
+        const d = polyD(circleV(V(posF(T)), r * pulse, 40));
+        disc.setAttribute("d", d); disc.setAttribute("opacity", o2.toFixed(3));
+        glow.setAttribute("d", d); glow.setAttribute("opacity", (o2 * 0.9).toFixed(3));
+      },
+    };
+    return add(it);
+  }
+
+  /** A plate fixed on the screen (box: its outer size and place, px) whose words change with the time (the counter). */
+  function makeCounter(textAt: (t: number) => string, box: { x: number; y: number; w: number; h: number; size: number }): Paint {
+    const g = el("g", { opacity: 0 }, L.tags);
+    const sk = PLATE.skew, w = box.w - 2 * sk, h = box.h;
+    el("path", { d: `M${-w / 2 + sk} ${-h / 2}L${w / 2 + sk} ${-h / 2}L${w / 2 - sk} ${h / 2}L${-w / 2 - sk} ${h / 2}Z`, fill: COL.deep, stroke: "#45D6FF", "stroke-width": 4, "stroke-linejoin": "round" }, g);
+    const tx = el("text", { x: 0, y: box.size * 0.36, "text-anchor": "middle", "font-size": box.size, "font-weight": 800, "font-style": STYLE, "font-family": FONT, fill: "#FFFFFF" }, g);
+    g.setAttribute("transform", `translate(${fx(box.x + box.w / 2)} ${fx(box.y + box.h / 2)})`);
+    const op = Track(0);
+    const it: Paint = {
+      kind: "counter", g,
+      show: (t, d = 0.25, to = 1) => (op.to(t, to, d), it),
+      hide: (t, d = 0.25) => (op.to(t, 0, d, "power2.in"), it),
+      render: () => {
+        const o2 = op(T);
+        if (o2 <= 0.001) return g.setAttribute("opacity", "0");
+        const s = textAt(T);
+        if (tx.textContent !== s) tx.textContent = s;
+        g.setAttribute("opacity", o2.toFixed(3));
+      },
+    };
+    return add(it);
+  }
+
   /** A tick on the grass (the right way): a green check mark `size` metres wide at a spot, drawn on. */
   function makeTick(at: Pt, size: number, o: { color?: string; width?: number } = {}): Arc {
     const e = el("path", { fill: "none", stroke: o.color ?? PAGE.green, "stroke-width": o.width ?? 9, "stroke-linecap": "round", "stroke-linejoin": "round" }, L.lines);
@@ -513,7 +565,11 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     player: (at: At<Pt>, o?: PlayerOptions) => makePlayer(at, o),
     paint: (text: string, at: Pt, o?: Parameters<typeof makePaint>[2]) => makePaint(text, at, o),
     /** a free label plate: map.tag(text, colour, [mx, my], {size, raw, scale}).show(t).hide(t) */
-    tag: (text: string, colour: string, at: Pt, o?: LabelOptions) => makeTag(text, colour, at, o),
+    tag: (text: string, colour: string, at: At<Pt>, o?: LabelOptions) => makeTag(text, colour, at, o),
+    /** the glowing ring under a moving player: map.spotlight(t => [mx, my], r).show(t).hide(t) */
+    spotlight: (pos: (t: number) => Pt, r = 1.4, o?: { color?: string }) => makeSpotlight(pos, r, o),
+    /** a plate fixed on the screen whose words follow the time: map.counter(t => "75 m", box).show(t).hide(t) */
+    counter: (textAt: (t: number) => string, box: { x: number; y: number; w: number; h: number; size: number }) => makeCounter(textAt, box),
     line: (a: At<Pt>, b: At<Pt>, o?: LineOptions) => makeLine(a, b, o),
     /** the ball: map.ball(t => [mx, my], t => height).show(t) */
     ball: (pos: (t: number) => Pt, h?: (t: number) => number) => makeBall(pos, h),

@@ -4,9 +4,32 @@
 
 export const TTS_VOICE = "Achird";
 export const TTS_MODEL = "gemini-3.8-flash-tts";
-/** How the coach sounds: the same direction in every language, for the whole script. */
+/** The calm coach: the lessons (pnpm voice) and the posted cinematic reels (`style: "calm"`). Never
+ *  edit it: it is part of every existing take's hash. */
 export const STYLE =
   "one warm, encouraging youth football coach explaining a move to 9 to 13 year olds: clear, friendly, calm and steady, a little slow, the same voice and energy from the first line to the last, a short pause between lines";
+
+/** The lively coach (docs/pm/specs/reel-energy.md 7): the same man and voice, his energy following the words. */
+export const LIVELY =
+  "one warm, encouraging youth football coach (the same man in every line) talking to 9 to 13 year olds: clear and friendly, lively and expressive, his energy rising and falling with what he says, never shouting, a short pause between lines";
+
+/** A voice line's mood (the shot list's voice.mood): a short direction added to the lively coach. */
+export const MOODS = {
+  curious: "This line is a real question to the viewer: curious and intrigued, the voice lifting at the end.",
+  excited: "This line is the action: excited and quick, the energy going up as if a goal is coming.",
+  disappointed: "This line shows a mistake: a little disappointed, a soft sigh, slower, never harsh.",
+  dramatic: "This line is a slow-motion build-up: dramatic, lower and slower, holding the tension.",
+  punchy: "This line is the rule: punchy, short and firm, each word landing on the beat.",
+  playful: "This line asks the viewer to answer: playful, with a smile in the voice, a friendly tease.",
+  proud: "This line is the slogan: proud, warm and confident, a strong finish.",
+} as const;
+export type Mood = keyof typeof MOODS;
+
+/** The style prompt of one line: calm (the old STYLE, unchanged), or the lively coach plus his mood's direction. */
+export function voiceStyle(style?: "calm" | "lively", mood?: Mood): string {
+  if (style === "calm") return STYLE;
+  return mood ? `${LIVELY}. ${MOODS[mood]}` : LIVELY;
+}
 
 /** A WAV's length from its header (the data chunk's size over the byte rate). */
 export function wavMs(buf: Buffer): number {

@@ -10,8 +10,10 @@
  *            beat (or a play part) names its `focus`, only the focus' players, ball and marks are key
  *            drawings: the others may run under the platforms' buttons (texts, plates, "?" and brand
  *            blocks always count);
- *   overlap  two texts or plates overlap, a plate is cut by the frame's edge, or a rule-frame word
- *            doesn't fit its lane even at the smallest readable size (fit.ts), in any language;
+ *   overlap  two texts or plates overlap, a text or plate is cut by the frame's edge, a title or card
+ *            line doesn't fit even wrapped and at its smallest size (words.ts), a rule-frame word
+ *            doesn't fit its lane even at the smallest readable size (fit.ts), or the distance
+ *            counter stands over the player it counts or the beat's focus, in any language;
  *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone
  *            (every series draws on the Pitch Map's zones, so these hold for each; a reel that lights
  *            neither Zone 14 nor the golden zone meets the second by itself);
@@ -27,10 +29,11 @@ import { compile, copyAt, shotPoses, type Program } from "./compile";
 import { BRAND_BLOCKS, EDGES, PLAYS, isTarget, zoneRect } from "./library";
 import { NEAR, PLAYER_H, V, camera, scr, toCam } from "./maths";
 import { NO_THIRDS_UNDER, PAGE, SERIES, ZONES, zoneCentre, zoneDef, type Pt } from "./page";
-import { PLATE, fitPlate } from "./fit";
+import { PLATE, estimateWidth, fitPlate } from "./fit";
 import { caps } from "./lang";
 import { cornerLayout, openLayout, openParts, type FaceMeasure } from "./brand";
 import { compilePlay } from "./play";
+import { SPOT_TAG, counterBox, endLayout, titleLayout } from "./words";
 
 export type CineRule = "schema" | "library" | "voice" | "safe" | "overlap" | "page" | "length";
 export const CINE_RULES: Record<CineRule, string> = {
@@ -38,7 +41,7 @@ export const CINE_RULES: Record<CineRule, string> = {
   library: "every zone, play, shot, edge, brand block and copy key exists, in every language; the open card comes first",
   voice: "every voice line fits before the next one starts (and before the reel ends), in every language",
   safe: "every text and key drawing (the beat's focus, when it names one) inside the social safe area",
-  overlap: "no two texts or plates overlap, no plate is cut off, every rule word fits its lane, in every language",
+  overlap: "no two texts or plates overlap, no text is cut off, every title line and rule word fits, the counter is never over the focus, in every language",
   page: "the page's rules: no red, no third under Zone 14 or the golden zone",
   length: "the reel's length is inside its series' range; the open card's inside 1.2-2.0 s",
 };
@@ -70,20 +73,6 @@ export interface CineCheckOptions {
   plateWidth?: (text: string, size: number, lang: string) => number;
   /** the open card's and corner logo's text width in a face (brand.ts), with the real fonts (default: textWidth) */
   brandWidth?: FaceMeasure;
-}
-
-/** A rough glyph-width estimate (the checker has no browser): Georgian and capitals are wide. */
-export function estimateWidth(text: string, px: number): number {
-  let em = 0;
-  for (const ch of text) {
-    if (ch === " ") em += 0.26;
-    else if (/[Ⴀ-ჿ]/.test(ch)) em += 0.62;
-    else if (/[0-9]/.test(ch)) em += 0.56;
-    else if (/[.,:;'!|·-]/.test(ch)) em += 0.3;
-    else if (ch !== ch.toLowerCase()) em += 0.64;
-    else em += 0.52;
-  }
-  return em * px;
 }
 
 const RED = PAGE.red.toUpperCase();
@@ -172,7 +161,21 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
       if (b.play.zone && !zoneOk(b.play.zone)) lib(i, "play", `no zone "${b.play.zone}"`);
     }
     // a focus names players of the beat's play
-    const ids = new Set((b.play ? (b.play.parts ?? [b.play]) : []).flatMap((p) => (p.def ?? (p.id ? PLAYS[p.id] : undefined))?.players.map((q) => q.id) ?? []));
+    const defs = (b.play ? (b.play.parts ?? [b.play]) : []).map((p) => p.def ?? (p.id ? PLAYS[p.id] : undefined));
+    const ids = new Set(defs.flatMap((d) => d?.players.map((q) => q.id) ?? []));
+    const inPlay = (id: string) => (ids.has(id) ? "" : `no player "${id}" in this beat's play${ids.size ? ` (${[...ids].join(", ")})` : ""}`);
+    for (const m of b.marks ?? []) {
+      if (m.mark === "spotlight" || m.mark === "counter") {
+        const no = inPlay(m.player);
+        if (no) lib(i, `${m.mark} on "${m.player}"`, no);
+      }
+      if (m.mark === "spotlight" && m.label) copyNeeds(i, "spotlight tag", m.label, []);
+      if (m.mark === "goal" && !defs.some((d) => d?.ball?.some((e) => e.type === "shot"))) lib(i, "goal", "a goal needs a shot in this beat's play");
+    }
+    if (b.shot?.type === "follow") {
+      const no = b.shot.player ? inPlay(b.shot.player) : "a follow shot names the player it follows (shot.player)";
+      if (no) lib(i, "shot follow", no);
+    }
     for (const f of [b.focus, ...(b.play?.parts ?? []).map((p) => p.focus)])
       for (const id of f?.players ?? []) if (!ids.has(id)) lib(i, `focus player "${id}"`, `no player "${id}" in this beat's play${ids.size ? ` (${[...ids].join(", ")})` : ""}`);
     if (b.rule) {
@@ -334,14 +337,10 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
     for (const ti of prog.titles) {
       const c = copyAt(copy, ti.key) as Record<string, string> | undefined;
       if (!c) continue;
-      const top = list.beats[beatOf(ti.beat)]?.brand === "hook" ? 410 : 280;
-      const lines = ti.style === "card" ? [c.l1 ?? "", c.l2 ?? ""] : [c.label ?? ""];
-      let size = ti.style === "card" ? (lang === "ka" ? 104 : 112) : lang === "ka" ? 120 : 132;
-      for (const l of lines) size = Math.min(size, Math.floor((size * 740) / Math.max(1, tw(caps(l, lang), size))));
-      const lh = size * (lang === "ka" ? 1.18 : 1.02);
-      const w = Math.max(...lines.map((l) => tw(caps(l, lang), size))) + 34;
-      const h = (ti.style === "card" ? 44 + 18 : 0) + lines.length * lh + (ti.style === "card" && c.sub ? 16 + 38 : 0);
-      fixed.push({ beat: beatOf(ti.beat), element: `title "${ti.key}"`, from: ti.start, to: ti.end, box: { x: 120, y: top, w, h } });
+      const bi = beatOf(ti.beat);
+      const lay = titleLayout(c, ti.style, lang, bw, { hook: list.beats[bi]?.brand === "hook" });
+      lay.lines.forEach((l, k) => fixed.push({ beat: bi, element: `title "${ti.key}" line ${k + 1}`, from: ti.start, to: ti.end, box: l.box }));
+      for (const p of lay.problems) noteClash(bi, `title "${ti.key}"`, p, `${p}: shorter words`, ti.start, lang);
     }
     for (const ca of prog.captions) {
       const text = str(`${ca.key}.screen`).replace(/\*/g, "");
@@ -359,22 +358,13 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
     if (prog.brand.endcard) {
       const e = prog.brand.endcard, b = prog.beats.findIndex((x) => x.beat.brand === "endcard" || x.beat.brand === "next-part");
       const T = (e.title ? copyAt(copy, e.title) : undefined) as Record<string, string> | undefined;
-      let size = lang === "ka" ? 92 : 100;
-      for (const l of [T?.l1 ?? "", T?.l2 ?? ""]) size = Math.min(size, Math.floor((size * 820) / Math.max(1, tw(caps(l, lang), size))));
-      const [cta = "", ctaSub = ""] = str("end.cta").split(" · ");
-      const parts: [string, Box][] = [
-        ["end card label", centred(tw(caps(T?.label ?? "", lang), 28) + 32, 262, 44)],
-        ["end card line 1", centred(tw(caps(T?.l1 ?? "", lang), size), 318, size * 1.1)],
-        ["end card line 2", centred(tw(caps(T?.l2 ?? "", lang), size) + 36, 424, size * 1.1)],
-        ["end card sub", centred(tw(caps(T?.sub ?? "", lang), 30), 548, 40)],
-        ["end card mark", { x: 415, y: 650, w: 190, h: 190 }],
-        ["end card word", centred(tw("SteadyBall", 100), 860, 100)],
-        ["end card slogan", centred(tw(str("end.slogan"), lang === "ka" ? 40 : 44), 990, 56)],
-        ["end card button", centred(tw(cta, lang === "ka" ? 28 : 32) + 60, 1082, 70)],
-        ["end card button line", centred(tw(ctaSub, 28), 1168, 36)],
-      ];
+      const lay = endLayout({ label: T?.label, l1: T?.l1, l2: T?.l2, sub: T?.sub, slogan: str("end.slogan"), cta: str("end.cta") }, lang, bw);
+      const parts: [string, Box][] = [...lay.lines.map((l, k): [string, Box] => [`end card line ${k + 1}`, l.box]), ["end card mark", lay.mark], ["end card word", lay.word]];
       for (const [el, box] of parts) if (box.w > 1) fixed.push({ beat: b, element: el, from: e.start + 0.5, to: e.start + e.d, box });
+      for (const p of lay.problems) noteClash(b, "end card", p, `${p}: shorter words`, e.start, lang);
     }
+
+    for (const c of prog.counters) fixed.push({ beat: beatOf(c.beat), element: `counter on "${c.player}"`, from: c.t, to: c.hide, box: counterBox(c, lang, bw) });
 
     for (let t = 0; t < prog.total; t += step) {
       for (const f of fixed) if (t >= f.from && t < f.to) note(f.element === "corner logo" ? beatAt(prog, t) : f.beat, f.element, +t.toFixed(2), lang, f.box);
@@ -424,9 +414,32 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         note(bi, el, tt, lang, p.box);
         if (!endCardUp) shown.push({ beat: bi, element: el, box: p.box, plate: true, group: "plate" });
       }
+      for (const sp of prog.spotlights) {
+        if (!sp.label || t < sp.t + 0.55 || t >= sp.hide) continue;
+        const text = caps(str(sp.label), lang), at = sp.pos(t);
+        const P = proj([at[0], at[1], SPOT_TAG.lift]);
+        if (!P) continue;
+        const f = fitPlate(text, SPOT_TAG.size, undefined, measure(SPOT_TAG.size));
+        const box = { x: P.s[0] - f.w / 2, y: P.s[1] - f.h / 2, w: f.w, h: f.h }, el = `spotlight tag "${text}"`, bi = beatOf(sp.beat);
+        note(bi, el, tt, lang, box);
+        if (!endCardUp) shown.push({ beat: bi, element: el, box, plate: true, group: "plate" });
+      }
+      // the counter never stands over the player it counts, nor over the beat's focus
+      for (const c of prog.counters) {
+        if (t < c.t || t >= c.hide) continue;
+        const box = counterBox(c, lang, bw), f = prog.focus(c.beat, t);
+        for (const p of prog.players) {
+          if (p.beat !== c.beat || t < p.show || t >= p.hide || (p.id !== c.player && !(f?.players ?? []).includes(p.id))) continue;
+          const at = p.pos(t), foot = proj(at), top = proj([at[0], at[1], PLAYER_H]);
+          if (!foot || !top) continue;
+          const s = (foot.s[1] - top.s[1]) / 118;
+          if (intersect(box, { x: foot.s[0] - 25 * s, y: foot.s[1] - 115 * s, w: 50 * s, h: 115 * s }))
+            noteClash(beatOf(c.beat), `counter on "${c.player}" and player ${p.id}`, "focus", "the counter stands over the beat's focus: another shot, or a shorter counter", tt, lang);
+        }
+      }
       for (const s of shown) {
         const b = s.box;
-        if (s.plate && (b.x < 0 || b.y < 0 || b.x + b.w > 1080 || b.y + b.h > 1920))
+        if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > 1080.5 || b.y + b.h > 1920.5)
           noteClash(s.beat, s.element, "frame", `cut by the frame's edge (x ${Math.round(b.x)}-${Math.round(b.x + b.w)}, y ${Math.round(b.y)}-${Math.round(b.y + b.h)})`, tt, lang);
       }
       for (let a = 0; a < shown.length; a++)

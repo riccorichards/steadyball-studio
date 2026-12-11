@@ -4,9 +4,9 @@
  * brand blocks, slow-motion windows and sounds. The program has no DOM: stage.ts draws it with the
  * scene, the check measures it, the HyperFrames entry lays out its clips from it.
  */
-import type { CamPose, Cinematic, CinematicBeat, Focus, PlayDef, Shot } from "@pss/schema";
+import type { CamPose, Cinematic, CinematicBeat, Focus, PlayDef, Shot, VoiceMood } from "@pss/schema";
 import { BRAND_BLOCKS, EDGES, PLAYS, spotOf, zoneRect } from "./library";
-import { ease as builtinEase, frame, spline, type CamKey, type EaseResolver, type Pose } from "./maths";
+import { NEAR, PLAYER_H, V, camera as cameraAt, ease as builtinEase, frame, scr, spline, toCam, type CamKey, type EaseResolver, type Pose } from "./maths";
 import { PAGE, inkOn, zoneDef, type Pt } from "./page";
 import { actionClock, compilePlay, type CompiledPlay } from "./play";
 
@@ -35,11 +35,27 @@ export interface TagOp {
 export interface MarkOp { beat: string; kind: "ring" | "tick"; spot: Pt; size: number; t: number; hide: number }
 export interface LineOp { beat: string; from: Pt | ((t: number) => Pt); to: Pt | ((t: number) => Pt); t: number; d: number; ease: string; hide?: number; colour: string; width: number; dash?: string }
 export interface PaintOp { beat: string; text: string; spot: Pt; t: number; hide?: number; h?: number; colour?: string }
-export interface PlayerOp { beat: string; id: string; kit: "home" | "away" | "keeper"; pos: (t: number) => Pt; show: number; hide: number }
+export interface PlayerOp {
+  beat: string; id: string; kit: "home" | "away" | "keeper"; pos: (t: number) => Pt; show: number; hide: number;
+  /** the play's own clock at reel time t (action seconds: slow motion runs it slower) */
+  action?: (t: number) => number;
+}
+/** The glowing ring under one player, following him; label: a copy key on a small tag above him. */
+export interface SpotlightOp { beat: string; player: string; pos: (t: number) => Pt; t: number; hide: number; r: number; label?: string }
+/** The distance counter: metres (from + the player's path since t) and, with time, the play's seconds since t. */
+export interface CounterOp {
+  beat: string; player: string; t: number; hide: number;
+  metres: (t: number) => number;
+  seconds: ((t: number) => number) | null;
+  /** the largest numbers it reaches (its plate is as wide as these, so it never jitters) */
+  most: { metres: number; seconds: number | null };
+  /** where its plate stands: the slot (COUNTER) its player never runs through, bottom first */
+  place: "bottom" | "top";
+}
 export interface BallOp { beat: string; pos: (t: number) => Pt; h: (t: number) => number; show: number; hide: number }
 export interface TitleOp { beat: string; key: string; style: "card" | "zone"; start: number; end: number; first: boolean; bar?: string; ink: string }
 export interface CaptionOp { beat: string; key: string; start: number; end: number }
-export interface VoiceOp { beat: string; line: string; start: number; style: "calm" | "lively" }
+export interface VoiceOp { beat: string; line: string; start: number; style: "calm" | "lively"; mood?: VoiceMood }
 export interface SfxOp { src: string; start: number; d: number; volume: number; rate?: number }
 
 export interface Program {
@@ -75,6 +91,10 @@ export interface Program {
   /** the rewind look: [start, end] */
   rewinds: [number, number][];
   marks: MarkOp[];
+  spotlights: SpotlightOp[];
+  counters: CounterOp[];
+  /** the goal moments: the white flash, the camera's shake (in camera) and the crowd */
+  goals: number[];
   sfx: SfxOp[];
   /** marks of the "?": where and when (the check's key drawings) */
   mysteries: { beat: string; zone: string; t: number; size: number }[];
@@ -85,11 +105,28 @@ export interface Program {
 export const THIRDS_BAR = `linear-gradient(90deg,${PAGE.colour.buildup} 0 33.3%,${PAGE.colour.middle} 33.3% 66.6%,${PAGE.colour.finishing} 66.6%)`;
 const DEFAULT_POSE: Pose = [34, 52.5, 0, 60, 130];
 
-/** A shot's poses: its own, or the ones its type gives. Beat seconds. */
-export function shotPoses(shot: Shot, d: number): CamPose[] {
+/** The close follow camera's defaults: players about 57 px tall on the 1080 x 1920 frame (v1's wide shots: ~15 px). */
+export const FOLLOW = { dist: 40, elev: 45, yaw: 0, step: 0.25, smooth: 0.3 } as const;
+
+/**
+ * A shot's poses: its own, or the ones its type gives. Beat seconds. `follow` (beat seconds -> the
+ * followed player's spot) gives a follow shot its poses; without it, one pose on the shot's spot.
+ */
+export function shotPoses(shot: Shot, d: number, follow?: (s: number) => Pt): CamPose[] {
   if (shot.poses) return shot.poses;
   const on = shot.on;
   switch (shot.type) {
+    case "follow": {
+      const pose = (at: number, spot: CamPose["on"]): CamPose => ({ at, on: spot, yaw: shot.yaw ?? FOLLOW.yaw, elev: shot.elev ?? FOLLOW.elev, dist: shot.dist ?? FOLLOW.dist });
+      if (!follow) return [{ ...pose(0, on ?? "middle"), hold: true }];
+      // the player's spot, smoothed over a short window so the camera glides instead of jerking with every step
+      const k = FOLLOW.smooth, at = (s: number): Pt => {
+        const a = follow(s - k), b = follow(s), c = follow(s + k);
+        return [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4];
+      };
+      const n = Math.max(1, Math.ceil(d / FOLLOW.step));
+      return Array.from({ length: n + 1 }, (_, i) => pose((d * i) / n, at((d * i) / n)));
+    }
     case "establish":
       return [{ at: 0, on: on ?? "middle", yaw: shot.yaw ?? 0, elev: shot.elev ?? 60, dist: shot.dist ?? 130, hold: true }];
     case "hold":
@@ -141,9 +178,9 @@ export function resolvePose(p: CamPose, shot: Shot | undefined): Pose {
  * poses carry the move in (out), so a run of beats moves as one camera, and a beat whose poses lead
  * in from outside it cuts in already moving. A beat with no shot keeps the previous beat's camera.
  */
-function buildCamera(beats: BeatTimes[]): (t: number) => Pose {
+function buildCamera(beats: BeatTimes[], follow: (b: BeatTimes) => ((s: number) => Pt) | undefined = () => undefined): (t: number) => Pose {
   const own: CamKey[][] = beats.map((b) =>
-    b.beat.shot ? shotPoses(b.beat.shot, b.end - b.start).map((p): CamKey => [b.start + p.at, resolvePose(p, b.beat.shot), !!p.hold]).sort((x, y) => x[0] - y[0]) : [],
+    b.beat.shot ? shotPoses(b.beat.shot, b.end - b.start, follow(b)).map((p): CamKey => [b.start + p.at, resolvePose(p, b.beat.shot), !!p.hold]).sort((x, y) => x[0] - y[0]) : [],
   );
   const fns: ((t: number) => Pose)[] = [];
   for (let i = 0; i < beats.length; i++) {
@@ -194,9 +231,9 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
 
   const prog: Program = {
     id: list.id, series: list.series, total, stageEnd, wordsEnd, beats,
-    camera: buildCamera(beats),
+    camera: () => DEFAULT_POSE,
     zoneOps: [], tags: [], lines: [], paints: [], players: [], balls: [], titles: [], captions: [], voices: [],
-    brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], sfx: [], mysteries: [],
+    brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], spotlights: [], counters: [], goals: [], sfx: [], mysteries: [],
     focus: (id, t) => {
       const b = beats.find((x) => x.id === id);
       if (!b) return undefined;
@@ -254,8 +291,18 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
       }
     }
 
-    // marks
+    // marks (a spotlight or a counter follows a player of the play: made once the play is)
+    const onPlayers: Extract<NonNullable<CinematicBeat["marks"]>[number], { player: string }>[] = [];
     for (const m of beat.marks ?? []) {
+      if (m.mark === "spotlight" || m.mark === "counter") {
+        onPlayers.push(m);
+        continue;
+      }
+      if (m.mark === "goal") {
+        prog.goals.push(at(m.at));
+        prog.sfx.push({ src: "assets/sfx/cheer.mp3", start: at(m.at) + 0.02, d: 2.246, volume: 0.8 });
+        continue;
+      }
       if (m.mark === "line") {
         const [a, bb] = m.edge ? EDGES[m.edge] ?? [[0, 0], [0, 0]] : [m.from as Pt, m.to as Pt];
         prog.lines.push({ beat: beat.id, from: a, to: bb, t: at(m.at), d: m.for ?? 0.7, ease: m.ease ?? "power3.inOut", ...(m.until != null ? { hide: at(m.until) } : {}), colour: m.colour ?? "#FFFFFF", width: m.width ?? 4, ...(m.dash ? { dash: m.dash } : {}) });
@@ -305,7 +352,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
             for (let i = k; i >= 0; i--) if (parts[i]!.cp.pos[id]) return parts[i]!.cp.pos[id]!(parts[i]!.clock.at(tt));
             return first.cp.pos[id]!(0);
           };
-          prog.players.push({ beat: beat.id, id, kit: me.kit, pos, show: show + (me.delay ?? 0), hide });
+          prog.players.push({ beat: beat.id, id, kit: me.kit, pos, show: show + (me.delay ?? 0), hide, action: (tt) => parts[active(tt)]!.clock.at(tt) });
         }
         for (const p of parts) {
           for (const tr of p.cp.trails)
@@ -343,6 +390,32 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
       }
     }
 
+    for (const m of onPlayers) {
+      const p = prog.players.find((q) => q.beat === beat.id && q.id === m.player);
+      if (!p) continue; // the check names it
+      const t0 = at(m.at), t1 = Math.min(at(m.until, d), p.hide);
+      if (m.mark === "spotlight") prog.spotlights.push({ beat: beat.id, player: m.player, pos: p.pos, t: t0, hide: t1, r: m.r ?? 1.4, ...(m.label ? { label: m.label } : {}) });
+      else {
+        // the metres along his real path, sampled 30 times a second
+        const step = 1 / 30, cum: number[] = [0];
+        let last = p.pos(t0);
+        for (let tt = t0 + step; tt <= t1 + step / 2; tt += step) {
+          const q = p.pos(tt);
+          cum.push(cum[cum.length - 1]! + Math.hypot(q[0] - last[0], q[1] - last[1]));
+          last = q;
+        }
+        const from = m.from ?? 0;
+        const metres = (tt: number) => {
+          if (tt <= t0) return from;
+          const k = Math.min(cum.length - 1, (tt - t0) / step), i = Math.floor(k);
+          return from + cum[i]! + (cum[Math.min(i + 1, cum.length - 1)]! - cum[i]!) * (k - i);
+        };
+        const act = p.action ?? ((tt: number) => tt);
+        const seconds = m.time ? (tt: number) => Math.max(0, act(Math.min(tt, t1)) - act(t0)) : null;
+        prog.counters.push({ beat: beat.id, player: m.player, t: t0, hide: t1, metres, seconds, most: { metres: metres(t1), seconds: seconds ? seconds(t1) : null }, place: "bottom" });
+      }
+    }
+
     // the rule frame: the zones lit one after another, one word of the list on each
     if (beat.rule) {
       const r = beat.rule;
@@ -374,8 +447,16 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
       const c = typeof beat.caption === "string" ? { key: beat.caption } : beat.caption;
       prog.captions.push({ beat: beat.id, key: c.key, start: at(c.at, 0.5), end: at(c.until, d - 0.5) });
     }
-    if (beat.voice) prog.voices.push({ beat: beat.id, line: beat.voice.line, start: at(beat.voice.at, 0.15), style: beat.voice.style ?? "calm" });
+    if (beat.voice) prog.voices.push({ beat: beat.id, line: beat.voice.line, start: at(beat.voice.at, 0.15), style: beat.voice.style ?? "lively", ...(beat.voice.mood ? { mood: beat.voice.mood } : {}) });
   }
+  // the camera, now the players are known (a follow shot stays on one), with each goal's shake
+  const cam = buildCamera(beats, (b) => {
+    const id = b.beat.shot?.type === "follow" ? b.beat.shot.player : undefined;
+    const p = id != null ? prog.players.find((q) => q.beat === b.id && q.id === id) : undefined;
+    return p ? (s: number) => p.pos(b.start + s) : undefined;
+  });
+  prog.camera = prog.goals.length ? shaken(cam, prog.goals) : cam;
+  for (const c of prog.counters) c.place = counterPlace(prog, c);
   // the pitch is drawn until the camera's last pose (the end card's sheet slides over it), at least
   // until the end card starts; the words until the last title or caption leaves
   // the corner logo: on by default after an open card, until the end card (or the reel's end)
@@ -393,6 +474,37 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
   prog.sfx.sort((a, b) => a.start - b.start);
   for (const s of prog.sfx) s.start = Math.max(0, +s.start.toFixed(3));
   return prog;
+}
+
+/** The goal's shake: SHAKE.seconds of a small, fading, jittering move of the camera's target and yaw. */
+export const SHAKE = { seconds: 0.45, metres: 0.35, yaw: 0.5 } as const;
+function shaken(cam: (t: number) => Pose, goals: number[]): (t: number) => Pose {
+  return (t) => {
+    const p = cam(t);
+    const g = goals.find((x) => t >= x && t < x + SHAKE.seconds);
+    if (g == null) return p;
+    const s = t - g, a = (1 - s / SHAKE.seconds) ** 2, k = p[4] / 30; // as strong on the screen at any distance
+    return [p[0] + SHAKE.metres * k * a * Math.sin(2 * Math.PI * 17 * s), p[1] + SHAKE.metres * k * a * Math.cos(2 * Math.PI * 13 * s), p[2] + SHAKE.yaw * a * Math.sin(2 * Math.PI * 11 * s), p[3], p[4]];
+  };
+}
+
+/** The counter's two slots, centred on x 510 (y: the plate's centre): above the captions, or under the titles. */
+export const COUNTER = { size: 64, cy: { bottom: 1240, top: 660 }, h: 64 * 1.45 } as const;
+/** The slot whose band (the full safe width) the counted player crosses least while it shows. */
+function counterPlace(prog: Program, c: CounterOp): "bottom" | "top" {
+  const p = prog.players.find((q) => q.beat === c.beat && q.id === c.player)!;
+  const hits = { bottom: 0, top: 0 };
+  for (let t = c.t; t < c.hide; t += 0.1) {
+    const cam = cameraAt(prog.camera(t)), at = p.pos(t);
+    const f = toCam(cam, V(at)), h = toCam(cam, V([at[0], at[1], PLAYER_H]));
+    if (f[2] < NEAR || h[2] < NEAR) continue;
+    const foot = scr(cam, f), top = scr(cam, h);
+    for (const k of ["bottom", "top"] as const) {
+      const y0 = COUNTER.cy[k] - COUNTER.h / 2 - 20, y1 = COUNTER.cy[k] + COUNTER.h / 2 + 20;
+      if (foot[0] > 40 && foot[0] < 980 && top[1] < y1 && foot[1] > y0) hits[k]++;
+    }
+  }
+  return hits.top < hits.bottom ? "top" : "bottom";
 }
 
 /** A copy key's value in one language: "halfspace", "ground.thirds.0". */

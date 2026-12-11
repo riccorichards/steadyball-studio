@@ -104,7 +104,7 @@ describe("the spoken slogan on the end card", () => {
   it("the end card's voice line (end.voice) plays at its beat", () => {
     const p = compile(parseOk(list));
     const end = p.beats.find((b) => b.beat.brand === "next-part")!;
-    expect(p.voices.at(-1)).toEqual({ beat: "end", line: "end", start: end.start + 0.6, style: "calm" });
+    expect(p.voices.at(-1)).toEqual({ beat: "end", line: "end", start: end.start + 0.6, style: "lively" });
   });
   it("needs end.voice in copy.json and its voice file", () => {
     const c = clone(copy);

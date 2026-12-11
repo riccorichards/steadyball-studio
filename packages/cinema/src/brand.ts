@@ -44,6 +44,24 @@ export const OPEN = {
   colour: { bg: "#1B1446", word: "#FFFFFF", bar: "#45D6FF", barInk: "#1B1446", chip: "#45D6FF", chipInk: "#1B1446", sub: "#FFFFFF", slogan: "#8FE6FF" },
 } as const;
 
+/** The plate behind every text that isn't on a bar or a chip (docs/pm/specs/reel-energy.md 1): the
+ *  captions' dark navy, `padX` px each side of the text; its height is the line's box. */
+export const TEXT_PLATE = { colour: "#120C33", padX: 18 } as const;
+
+/** Each face as CSS draws it, per language: [style, weight, family]. The compositions build their
+ *  canvas measure and their fonts from this, so the layout and the picture use one face. */
+export const FACES: Record<BrandFace, { en: [string, number, string]; ka: [string, number, string] }> = {
+  display: { en: ["italic", 900, "Exo 2"], ka: ["normal", 900, "Noto Sans Georgian SC"] },
+  word: { en: ["normal", 900, "Exo 2"], ka: ["normal", 900, "Exo 2"] },
+  body: { en: ["normal", 700, "Exo 2"], ka: ["normal", 700, "Noto Sans Georgian"] },
+  chip: { en: ["italic", 800, "Exo 2"], ka: ["normal", 800, "Noto Sans Georgian"] },
+};
+/** a face's CSS font shorthand at px, in a language */
+export function faceFont(face: BrandFace, px: number, lang: string): string {
+  const [st, wt, fam] = FACES[face][lang === "ka" ? "ka" : "en"];
+  return `${st} ${wt} ${px}px "${fam}"`;
+}
+
 /** The lockup: the mark (a square of `mark` px), a gap, the word "SteadyBall" at `size` px. */
 export const LOCKUP = { word: "SteadyBall", mark: 1.15, gap: 0.22 } as const;
 
@@ -73,7 +91,7 @@ export function cornerLayout(measure: FaceMeasure): Lockup {
 
 /** At most n lines, each at most `max` px wide at `px`: one line; two split at the space nearest the
  *  middle (even lines); else a greedy wrap. Null when it doesn't fit. */
-function lines(text: string, px: number, max: number, w: (s: string, px: number) => number, n = 2): string[] | null {
+export function wrapLines(text: string, px: number, max: number, w: (s: string, px: number) => number, n = 2): string[] | null {
   if (!text) return [];
   if (w(text, px) <= max) return [text];
   if (n < 2) return null;
@@ -88,13 +106,15 @@ function lines(text: string, px: number, max: number, w: (s: string, px: number)
   return rows.length <= n && rows.every((l) => w(l, px) <= max) ? rows : null;
 }
 /** The largest px from `hi` down to `lo` at which every text fits in one or two lines; at `lo` anyway (fits false). */
-function largest(texts: string[], hi: number, lo: number, max: number, w: (s: string, px: number) => number) {
+export function largestFit(texts: string[], hi: number, lo: number, max: number, w: (s: string, px: number) => number, n = 2) {
   for (let px = hi; px >= lo; px--) {
-    const ls = texts.map((t) => lines(t, px, max, w));
+    const ls = texts.map((t) => wrapLines(t, px, max, w, n));
     if (ls.every((l) => l)) return { size: px, lines: ls as string[][], fits: true };
   }
-  return { size: lo, lines: texts.map((t) => lines(t, lo, max, w) ?? stack(t) ?? [t]), fits: false };
+  return { size: lo, lines: texts.map((t) => wrapLines(t, lo, max, w, n) ?? stack(t) ?? [t]), fits: false };
 }
+const lines = wrapLines;
+const largest = largestFit;
 
 export interface OpenTexts {
   /** the series chip (open.label; empty = none) */
@@ -109,7 +129,8 @@ export interface OpenTexts {
 export interface OpenLayout {
   lockup: Lockup;
   chip?: BrandLine;
-  /** the topic's lines: l1 (white), then l2 (on the cyan bar; each line's box includes its bar) */
+  /** the topic's lines: l1 (white), then l2 (on the cyan bar; each line's box includes its bar);
+   *  the question's and slogan's boxes are their navy plates (TEXT_PLATE) */
   l1: BrandLine[];
   l2: BrandLine[];
   sub: BrandLine[];
@@ -144,9 +165,10 @@ export function openLayout(t: OpenTexts, lang: string, measure: FaceMeasure): Op
   if (!topic) problems.push(`the topic doesn't fit ${W} px at ${T.min} px`);
   const size = topic?.size ?? T.min, L1 = topic?.L1 ?? stack(l1) ?? [l1], L2 = topic?.L2 ?? stack(l2) ?? [l2];
   const S = OPEN.sub, G = OPEN.slogan, C = OPEN.chip;
-  const sub = t.sub ? largest([t.sub], ka ? S.maxKa : S.max, S.min, W, body) : null;
+  const P = TEXT_PLATE.padX * 2;
+  const sub = t.sub ? largest([t.sub], ka ? S.maxKa : S.max, S.min, W - P, body) : null;
   if (sub && !sub.fits) problems.push(`the question doesn't fit two lines of ${W} px at ${S.min} px`);
-  const slo = largest([t.slogan], ka ? G.maxKa : G.max, G.min, W, body);
+  const slo = largest([t.slogan], ka ? G.maxKa : G.max, G.min, W - P, body);
   if (!slo.fits) problems.push(`the slogan doesn't fit two lines of ${W} px at ${G.min} px`);
   // the chip: one line, letter-spaced, in a pill
   const chipText = t.label ? caps(t.label, lang) : "";
@@ -179,10 +201,10 @@ export function openLayout(t: OpenTexts, lang: string, measure: FaceMeasure): Op
   for (const l of L2) (out.l2.push(centred(l, size, disp(l, size) + T.barPad, lh)), (y += lh));
   y += Gp.topic;
   if (sub) {
-    for (const l of sub.lines[0]!) (out.sub.push(centred(l, sub.size, body(l, sub.size), subLh)), (y += subLh));
+    for (const l of sub.lines[0]!) (out.sub.push(centred(l, sub.size, body(l, sub.size) + P, subLh)), (y += subLh));
     y += Gp.sub;
   }
-  for (const l of slo.lines[0]!) (out.slogan.push(centred(l, slo.size, body(l, slo.size), sloLh)), (y += sloLh));
+  for (const l of slo.lines[0]!) (out.slogan.push(centred(l, slo.size, body(l, slo.size) + P, sloLh)), (y += sloLh));
   const all = [out.lockup.box, ...(out.chip ? [out.chip.box] : []), ...[...out.l1, ...out.l2, ...out.sub, ...out.slogan].map((l) => l.box)];
   const x0 = Math.min(...all.map((b) => b.x)), x1 = Math.max(...all.map((b) => b.x + b.w));
   out.box = { x: x0, y: top, w: x1 - x0, h: y - top };

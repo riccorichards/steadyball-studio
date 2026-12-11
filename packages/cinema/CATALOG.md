@@ -13,7 +13,7 @@ seconds from the beat's start. Every text is a copy.json key, never words. Check
 
 ## Camera shots (`shot`)
 
-Fields {type: establish|sweep|push-in|low-angle|top-down|orbit|pull-back|hold, on?: str|[mx,my], from?: str|[mx,my], to?: str|[mx,my], yaw?: n, toYaw?: n, elev?: n, dist?: n, poses?: {…}[]}. A pose {at: n, on?: str|[mx,my], frame?: str, fill?: n, shift?: n, yaw?: n, elev?: n, dist?: n, zoom?: n, hold?: bool}.
+Fields {type: establish|sweep|push-in|low-angle|top-down|orbit|pull-back|hold|follow, on?: str|[mx,my], player?: str, from?: str|[mx,my], to?: str|[mx,my], yaw?: n, toYaw?: n, elev?: n, dist?: n, poses?: {…}[]}. A pose {at: n, on?: str|[mx,my], frame?: str, fill?: n, shift?: n, yaw?: n, elev?: n, dist?: n, zoom?: n, hold?: bool}.
 
 - `establish`: the whole pitch, still, from high: the reel's first look, or a reset (on, yaw, elev, dist)
 - `sweep`: a travelling move along the pitch from one spot to another (from, to)
@@ -23,6 +23,7 @@ Fields {type: establish|sweep|push-in|low-angle|top-down|orbit|pull-back|hold, o
 - `orbit`: circle a spot from yaw to toYaw: show a zone from another side
 - `pull-back`: ease back out to see the whole pitch at the beat's end
 - `hold`: a still camera on a spot while a play or the words run
+- `follow`: stay close on one player of the play (player; dist 40, elev 45 by default): players about 57 px tall, the star in the middle of the frame
 
 ## Zone actions (`zones[]`)
 
@@ -73,7 +74,10 @@ Library plays (`play.id`):
 - `?` {zone: str, at?: n, size?: n}: the mystery zone: a big "?" plate in the zone's colour (a ding)
 - `ring` {spot: [mx,my], at?: n, until?: n, r?: n, flash?: bool}: the loss: a red ring on the grass and a red flash
 - `tick` {spot: [mx,my], at?: n, until?: n, size?: n}: the right way: a green tick on the grass
-- `paint` {text: str, spot: [mx,my], at?: n, until?: n, h?: n, colour?: str}: a word painted flat on the grass (text = copy key)
+- `paint` {text: str, spot: [mx,my], at?: n, until?: n, h?: n, colour?: str}: a word painted flat on the grass, on a navy plate (text = copy key)
+- `spotlight` {player: str, at?: n, until?: n, label?: str, r?: n}: a glowing ring under one player of the play that follows him (label: a copy key on a tag above him): the star, readable on a phone
+- `counter` {player: str, at?: n, until?: n, from?: n, unit?: "m", time?: bool}: a big plate counting the metres a player runs from at (from + his real path; time: the seconds too, "75 m · 12 s"); it takes the slot (above the captions, else under the titles) he never runs through
+- `goal` {at?: n}: the ball goes in (needs a shot in the play): a white flash, a short camera shake and the crowd (cheer.mp3); the net ripple is the shot's net
 
 ## Brand blocks (`brand`)
 
@@ -93,7 +97,9 @@ Library plays (`play.id`):
 
 - `title` {key: str, style?: card|zone, zone?: str, at?: n, until?: n}: a big title: style card (label, l1, l2, sub) or zone (one word on a bar); or just the key
 - `caption` {key: str, at?: n, until?: n}: the on-screen line (key.screen; *stars* = the highlighted word); or just the key
-- `voice` {line: str, at?: n, style?: calm|lively}: the spoken line (key.voice); file assets/voice/<reel>/<line>.<lang>.m4a (`pnpm voice-cinematic`)
+- `voice` {line: str, at?: n, style?: calm|lively, mood?: curious|excited|disappointed|dramatic|punchy|playful|proud}: the spoken line (key.voice); file assets/voice/<reel>/<line>.<lang>.m4a (`pnpm voice-cinematic`)
+- Voice moods (`voice.mood`, on the lively coach): `curious`, `excited`, `disappointed`, `dramatic`, `punchy`, `playful`, `proud`: curious = the open question, excited = the run or the goal, disappointed = a wrong way, dramatic = a slow-motion build-up, punchy = the rule, playful = the ask, proud = the slogan. No mood = the lively coach; `style: "calm"` = the posted reels' steady coach.
+- Every title, card line and painted word sits on a plate (navy, the cyan bar or the chip); a line wraps, then shrinks; one that still can't fit fails the check.
 
 ## Focus (`focus`, on a beat or a play part)
 

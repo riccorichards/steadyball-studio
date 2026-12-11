@@ -13,7 +13,7 @@ describe("the block catalog (packages/cinema/CATALOG.md)", () => {
   it("has a 'use it for' line for every block", () => {
     const keys = [
       ...SHOT_TYPES.map((t) => `shot/${t}`), ...ZONE_ACTIONS.map((a) => `zone/${a}`), ...BRANDS.map((b) => `brand/${b}`),
-      ...Object.keys(PLAYS).map((p) => `play/${p}`), ...["line", "?", "ring", "tick", "paint"].map((m) => `mark/${m}`),
+      ...Object.keys(PLAYS).map((p) => `play/${p}`), ...["line", "?", "ring", "tick", "paint", "spotlight", "counter", "goal"].map((m) => `mark/${m}`),
       ...["pass", "dribble", "touch", "shot"].map((b) => `ball/${b}`),
     ];
     expect(keys.filter((k) => !USE[k])).toEqual([]);

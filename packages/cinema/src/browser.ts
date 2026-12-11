@@ -4,9 +4,10 @@
  */
 import { compile, copyAt } from "./compile";
 import { buildStage, words } from "./stage";
-import { CORNER, OPEN, cornerLayout, openLayout } from "./brand";
+import { CORNER, FACES, OPEN, TEXT_PLATE, cornerLayout, faceFont, openLayout } from "./brand";
+import { END, TITLE, endLayout, titleLayout } from "./words";
 import { caps } from "./lang";
 
-const api = { compile, buildStage, words, copyAt, openLayout, cornerLayout, OPEN, CORNER, caps };
+const api = { compile, buildStage, words, copyAt, openLayout, cornerLayout, titleLayout, endLayout, faceFont, FACES, OPEN, CORNER, TITLE, END, TEXT_PLATE, caps };
 (globalThis as unknown as { Cinema: typeof api }).Cinema = api;
 export default api;

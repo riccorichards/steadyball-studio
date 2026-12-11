@@ -7,7 +7,7 @@
 import {
   BRANDS, BallEventSchema, CamPoseSchema, CaptionSchema, CinePlayerSchema, CineRunSchema, CinematicBeatSchema, FocusSchema, FreezeSchema, MarkSchema,
   PlayDefSchema, PlayPartSchema, PlayRefSchema, RewindSchema, RuleFrameSchema, SHOT_TYPES, ShotSchema, SlowmoSchema, TitleSchema,
-  VoiceSchema, ZONE_ACTIONS, ZoneActionSchema,
+  VOICE_MOODS, VoiceSchema, ZONE_ACTIONS, ZoneActionSchema,
 } from "@pss/schema";
 import { BRAND_BLOCKS, EDGES, PLAYS, SPOTS } from "./library";
 import { SERIES, ZONES } from "./page";
@@ -23,6 +23,7 @@ export const USE: Record<string, string> = {
   "shot/orbit": "circle a spot from yaw to toYaw: show a zone from another side",
   "shot/pull-back": "ease back out to see the whole pitch at the beat's end",
   "shot/hold": "a still camera on a spot while a play or the words run",
+  "shot/follow": "stay close on one player of the play (player; dist 40, elev 45 by default): players about 57 px tall, the star in the middle of the frame",
   // zone actions (beat.zones[].do)
   "zone/light": "fill a zone with its colour (grow, drawEdge, fill, edge, halo)",
   "zone/outline": "draw only a zone's edge, no fill",
@@ -36,7 +37,10 @@ export const USE: Record<string, string> = {
   "mark/?": "the mystery zone: a big \"?\" plate in the zone's colour (a ding)",
   "mark/ring": "the loss: a red ring on the grass and a red flash",
   "mark/tick": "the right way: a green tick on the grass",
-  "mark/paint": "a word painted flat on the grass (text = copy key)",
+  "mark/paint": "a word painted flat on the grass, on a navy plate (text = copy key)",
+  "mark/spotlight": "a glowing ring under one player of the play that follows him (label: a copy key on a tag above him): the star, readable on a phone",
+  "mark/counter": "a big plate counting the metres a player runs from at (from + his real path; time: the seconds too, \"75 m · 12 s\"); it takes the slot (above the captions, else under the titles) he never runs through",
+  "mark/goal": "the ball goes in (needs a shot in the play): a white flash, a short camera shake and the crowd (cheer.mp3); the net ripple is the shot's net",
   // ball events (play.def.ball[].type)
   "ball/pass": "a pass along the grass from a player to a spot or a player",
   "ball/dribble": "the ball stays at a player's foot while he runs",
@@ -195,6 +199,8 @@ export function catalogMarkdown(): string {
   row("title", fields(objectOf(TitleSchema)), "a big title: style card (label, l1, l2, sub) or zone (one word on a bar); or just the key");
   row("caption", fields(objectOf(CaptionSchema)), "the on-screen line (key.screen; *stars* = the highlighted word); or just the key");
   row("voice", fields(VoiceSchema), "the spoken line (key.voice); file assets/voice/<reel>/<line>.<lang>.m4a (`pnpm voice-cinematic`)");
+  L.push(`- Voice moods (\`voice.mood\`, on the lively coach): ${VOICE_MOODS.map(code).join(", ")}: curious = the open question, excited = the run or the goal, disappointed = a wrong way, dramatic = a slow-motion build-up, punchy = the rule, playful = the ask, proud = the slogan. No mood = the lively coach; \`style: "calm"\` = the posted reels' steady coach.`);
+  L.push("- Every title, card line and painted word sits on a plate (navy, the cyan bar or the chip); a line wraps, then shrinks; one that still can't fit fails the check.");
 
   h("Focus (`focus`, on a beat or a play part)");
   row("focus", fields(FocusSchema), "what the beat is about: only it (and every text, plate, \"?\" and brand block) must stay inside the safe area; other players, the ball and marks may go under the platforms' buttons. No focus: everything counts.");

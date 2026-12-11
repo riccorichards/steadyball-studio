@@ -8,8 +8,8 @@
     @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
     @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
     #root { position: absolute; inset: 0; overflow: hidden; font-family: "Exo 2", sans-serif; }
-    /* the series' navy (the root's #sky), no pitch, no camera move */
-    #open-card { position: absolute; inset: 0; background: linear-gradient(180deg, #120c33 0%, #1b1446 45%, #2a1f66 100%); }
+    /* a solid navy card: the pitch never shows through it, not even as it leaves (only its words fade) */
+    #open-card { position: absolute; inset: 0; background: #1b1446; }
     #open-card .p { position: absolute; text-align: center; white-space: nowrap; }
     #open-mark { position: absolute; }
     .o-word { font-weight: 900; font-style: normal; color: #ffffff; letter-spacing: 0; }
@@ -18,8 +18,9 @@
     .o-l2 { font-weight: 900; font-style: italic; color: #1b1446; }
     .o-l2 .bar { position: absolute; left: 0; top: 6%; width: 100%; height: 92%; background: #45d6ff; transform-origin: 0 50%; }
     .o-l2 .txt { position: relative; }
-    .o-sub { font-weight: 700; color: #ffffff; }
-    .o-slogan { font-weight: 700; color: #8fe6ff; }
+    /* the question and the slogan on the captions' navy plate (brand.ts TEXT_PLATE: the box includes it) */
+    .o-sub { font-weight: 700; color: #ffffff; background: #120c33; }
+    .o-slogan { font-weight: 700; color: #8fe6ff; background: #120c33; }
     #root.ka .o-chip { font-family: "Noto Sans Georgian", sans-serif; font-style: normal; letter-spacing: 0.02em; }
     #root.ka .o-l1, #root.ka .o-l2 { font-family: "Noto Sans Georgian SC", sans-serif; font-style: normal; }
     #root.ka .o-sub, #root.ka .o-slogan { font-family: "Noto Sans Georgian", sans-serif; }
@@ -87,7 +88,7 @@
         tl.fromTo(l2.map((e) => e.querySelector(".bar")), { scaleX: 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.18, ease: "expo.out" }, 0.1);
         if (sub.length) tl.fromTo(sub, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out" }, 0.13);
         tl.fromTo(slogan, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out" }, 0.15);
-        tl.to(card, { opacity: 0, duration: 0.12, ease: "power2.in" }, Math.max(0.5, D - 0.12));
+        tl.to([mark, ...card.querySelectorAll(".p")], { opacity: 0, duration: 0.12, ease: "power2.in" }, Math.max(0.5, D - 0.12));
         window.__timelines["open"] = tl;
       };
       Promise.all([
