@@ -61,7 +61,14 @@ export interface Program {
   titles: TitleOp[];
   captions: CaptionOp[];
   voices: VoiceOp[];
-  brand: { hook?: { start: number; d: number }; endcard?: { start: number; d: number; title?: string } };
+  brand: {
+    hook?: { start: number; d: number };
+    /** the still brand card (the reel's first beat) */
+    open?: { start: number; d: number };
+    /** the corner logo: from the end of the open card to the start of the end card */
+    corner?: { start: number; end: number };
+    endcard?: { start: number; d: number; title?: string };
+  };
   slowmo: [number, number][];
   /** the red flash over the picture (a loss): its start */
   flashes: number[];
@@ -210,6 +217,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
 
     // brand blocks
     if (beat.brand === "hook") prog.brand.hook = { start: T0, d: Math.min(d, BRAND_BLOCKS.hook!.seconds!) };
+    if (beat.brand === "open" && !prog.brand.open) prog.brand.open = { start: T0, d };
     if (beat.brand === "endcard" || beat.brand === "next-part") {
       const title = typeof beat.title === "string" ? beat.title : beat.title?.key;
       prog.brand.endcard = { start: T0, d, ...(title ? { title } : {}) };
@@ -348,7 +356,8 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     }
 
     // words
-    if (beat.title && beat.brand !== "endcard" && beat.brand !== "next-part") {
+    // the open card draws its own words (copy key "open"); the end cards theirs
+    if (beat.title && beat.brand !== "endcard" && beat.brand !== "next-part" && beat.brand !== "open") {
       const tt = typeof beat.title === "string" ? { key: beat.title } : beat.title;
       const c = opts.copy?.[tt.key] as Record<string, unknown> | undefined;
       const style = tt.style ?? (c && "l1" in c ? "card" : "zone");
@@ -369,6 +378,12 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
   }
   // the pitch is drawn until the camera's last pose (the end card's sheet slides over it), at least
   // until the end card starts; the words until the last title or caption leaves
+  // the corner logo: on by default after an open card, until the end card (or the reel's end)
+  const open = prog.brand.open;
+  if (open && list.cornerLogo !== false) {
+    const start = open.start + open.d, end = endBeat ? endBeat.start : total;
+    if (end > start) prog.brand.corner = { start, end };
+  }
   if (endBeat) {
     const lastPose = Math.max(...beats.filter((b) => b.beat.shot).map((b) => Math.max(...shotPoses(b.beat.shot!, b.beat.d).map((p) => b.start + p.at))), 0);
     prog.stageEnd = Math.min(total, Math.max(endBeat.start + 0.2, lastPose));

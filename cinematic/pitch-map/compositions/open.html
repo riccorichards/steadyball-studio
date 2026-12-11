@@ -1,0 +1,101 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black_Italic.ttf"); font-weight: 900; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian SC"; src: url("assets/fonts/NotoSansGeorgianSemiCondensed-Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Exo 2", sans-serif; }
+    /* the series' navy (the root's #sky), no pitch, no camera move */
+    #open-card { position: absolute; inset: 0; background: linear-gradient(180deg, #120c33 0%, #1b1446 45%, #2a1f66 100%); }
+    #open-card .p { position: absolute; text-align: center; white-space: nowrap; }
+    #open-mark { position: absolute; }
+    .o-word { font-weight: 900; font-style: normal; color: #ffffff; letter-spacing: 0; }
+    .o-chip { font-weight: 800; font-style: italic; background: #45d6ff; color: #1b1446; letter-spacing: 0.08em; }
+    .o-l1 { font-weight: 900; font-style: italic; color: #ffffff; }
+    .o-l2 { font-weight: 900; font-style: italic; color: #1b1446; }
+    .o-l2 .bar { position: absolute; left: 0; top: 6%; width: 100%; height: 92%; background: #45d6ff; transform-origin: 0 50%; }
+    .o-l2 .txt { position: relative; }
+    .o-sub { font-weight: 700; color: #ffffff; }
+    .o-slogan { font-weight: 700; color: #8fe6ff; }
+    #root.ka .o-chip { font-family: "Noto Sans Georgian", sans-serif; font-style: normal; letter-spacing: 0.02em; }
+    #root.ka .o-l1, #root.ka .o-l2 { font-family: "Noto Sans Georgian SC", sans-serif; font-style: normal; }
+    #root.ka .o-sub, #root.ka .o-slogan { font-family: "Noto Sans Georgian", sans-serif; }
+  </style>
+  <div id="root" data-composition-id="open" data-width="1080" data-height="1920">
+    <!-- The brand open card (docs/pm/specs/brand-open.md): every box from the library's layout
+         (packages/cinema/src/brand.ts, Cinema.openLayout), the same boxes check-cinematic measures.
+         Words: copy.json open.label / l1 / l2 / sub and end.slogan. -->
+    <div id="open-card" class="clip" data-start="0" data-duration="2" data-layout-allow-overflow>
+      <img id="open-mark" src="assets/brand/mark.svg" alt="SteadyBall" />
+    </div>
+  </div>
+  <script>
+    (function () {
+      const SB = window.SB, copy = SB.copy(), lang = SB.lang(), ka = lang === "ka";
+      const root = document.getElementById("root"), card = document.getElementById("open-card");
+      root.classList.add(lang);
+      const prog = Cinema.compile(window.SB_SHOTS, { copy });
+      const D = prog.brand.open ? prog.brand.open.d : 1.5;
+      const str = (k) => (typeof Cinema.copyAt(copy, k) === "string" ? Cinema.copyAt(copy, k) : "");
+      // the faces of brand.ts, as the browser draws them
+      const FACE = {
+        display: ka ? ["normal", 900, "Noto Sans Georgian SC"] : ["italic", 900, "Exo 2"],
+        word: ["normal", 900, "Exo 2"],
+        body: ka ? ["normal", 700, "Noto Sans Georgian"] : ["normal", 700, "Exo 2"],
+        chip: ka ? ["normal", 800, "Noto Sans Georgian"] : ["italic", 800, "Exo 2"],
+      };
+      const font = (face, px) => `${FACE[face][0]} ${FACE[face][1]} ${px}px "${FACE[face][2]}"`;
+      const ctx = document.createElement("canvas").getContext("2d");
+      const measure = (face, text, px) => ((ctx.font = font(face, px)), ctx.measureText(text).width);
+      const place = (el, b) => Object.assign(el.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px", lineHeight: b.h + "px" });
+      const part = (cls, line) => {
+        const el = document.createElement("div");
+        el.className = "p " + cls;
+        el.style.fontSize = line.size + "px";
+        place(el, line.box);
+        card.appendChild(el);
+        return el;
+      };
+
+      const build = () => {
+        const L = Cinema.openLayout({ label: str("open.label"), l1: str("open.l1"), l2: str("open.l2"), sub: str("open.sub"), slogan: str("end.slogan") }, lang, measure);
+        const mark = document.getElementById("open-mark");
+        Object.assign(mark.style, { left: L.lockup.mark.x + "px", top: L.lockup.mark.y + "px", width: L.lockup.mark.w + "px", height: L.lockup.mark.h + "px" });
+        const word = part("o-word", L.lockup.word);
+        word.textContent = L.lockup.word.text;
+        const chip = L.chip ? part("o-chip", L.chip) : null;
+        if (chip) chip.textContent = L.chip.text;
+        const l1 = L.l1.map((ln) => ((part("o-l1", ln).textContent = ln.text), card.lastChild));
+        const l2 = L.l2.map((ln) => {
+          const el = part("o-l2", ln);
+          el.innerHTML = '<span class="bar"></span><span class="txt"></span>';
+          el.querySelector(".txt").textContent = ln.text;
+          return el;
+        });
+        const sub = L.sub.map((ln) => ((part("o-sub", ln).textContent = ln.text), card.lastChild));
+        const slogan = L.slogan.map((ln) => ((part("o-slogan", ln).textContent = ln.text), card.lastChild));
+
+        // a still card: the logo from frame 1, the rest in small fade-ins, all readable by 0.3 s
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(card, { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+        if (chip) tl.fromTo(chip, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.18, ease: "expo.out" }, 0.04);
+        tl.fromTo(l1, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.18, ease: "expo.out" }, 0.06);
+        tl.fromTo(l2, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.18, ease: "expo.out" }, 0.1);
+        tl.fromTo(l2.map((e) => e.querySelector(".bar")), { scaleX: 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.18, ease: "expo.out" }, 0.1);
+        if (sub.length) tl.fromTo(sub, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out" }, 0.13);
+        tl.fromTo(slogan, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out" }, 0.15);
+        tl.to(card, { opacity: 0, duration: 0.12, ease: "power2.in" }, Math.max(0.5, D - 0.12));
+        window.__timelines["open"] = tl;
+      };
+      Promise.all([
+        document.fonts.load('normal 900 40px "Exo 2"'), document.fonts.load('italic 900 40px "Exo 2"'),
+        document.fonts.load('italic 800 40px "Exo 2"'), document.fonts.load('normal 700 40px "Exo 2"'),
+        document.fonts.load('normal 900 40px "Noto Sans Georgian SC"', "ა"), document.fonts.load('normal 800 40px "Noto Sans Georgian"', "ა"),
+        document.fonts.load('normal 700 40px "Noto Sans Georgian"', "ა"),
+      ]).then(build, build);
+    })();
+  </script>
+</template>

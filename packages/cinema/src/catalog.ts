@@ -47,9 +47,10 @@ export const USE: Record<string, string> = {
   "time/freeze": "the play stands still for a moment",
   "time/rewind": "the play runs back to action second `to` with the rewind look (wrong way, then right way)",
   // brand blocks (beat.brand)
-  "brand/hook": "the logo and slogan over the opening beat (2.4 s)",
-  "brand/endcard": "the locked end card: title (l1, l2, sub), slogan, call to action",
-  "brand/next-part": "the end card that teases the next part (title key with l1, l2, sub)",
+  "brand/open": "the still brand card, the reel's first beat (d 1.5 s, 1.2-2.0): logo lockup, series chip (open.label), topic (open.l1, open.l2 on the cyan bar), question (open.sub), slogan (end.slogan); its voice (open.voice) may run into beat 2. Then the corner logo",
+  "brand/hook": "the logo and slogan over the opening beat (2.4 s); kept for the posted reels, new reels use open",
+  "brand/endcard": "the locked end card: title (l1, l2, sub), slogan, call to action; may carry a voice line (end.voice: the spoken slogan)",
+  "brand/next-part": "the end card that teases the next part (title key with l1, l2, sub); may carry a voice line (end.voice)",
   // plays of the library (beat.play.id or a part's id)
   "play/pitch-map/half-space": "Zone 3: the 8's diagonal pass into the box, the 9 runs on to it",
   "play/pitch-map/pocket": "Zone 5: our 6 finds our 10 between their lines; he turns and touches forwards",
@@ -143,7 +144,7 @@ export function catalogMarkdown(): string {
   );
 
   h("File and beat");
-  L.push(`- file {kind: "cinematic", id, series (${Object.keys(SERIES).join(", ")}), page, copy?, excerpt?, beats}`);
+  L.push(`- file {kind: "cinematic", id, series (${Object.keys(SERIES).join(", ")}), page, copy?, excerpt?, cornerLogo?, beats}`);
   L.push(`- beat {${fields(CinematicBeatSchema)}}`);
 
   h("Camera shots (`shot`)");
@@ -181,6 +182,11 @@ export function catalogMarkdown(): string {
 
   h("Brand blocks (`brand`)");
   for (const b of BRANDS) row(b, "", `${use(`brand/${b}`)}${BRAND_BLOCKS[b]?.built ? "" : " (not built yet)"}`);
+  L.push(
+    "",
+    "- `cornerLogo` (file, bool): the small SteadyBall lockup in the top-left corner (about 22 % of the frame wide, 85 % opacity, a 0.3 s fade-in), from the end of the `open` card to the end card. On by default when the reel opens with `open`; `\"cornerLogo\": false` turns it off.",
+    "- Copy keys: `open.label` (series chip, \"\" = none), `open.l1`, `open.l2` (the topic), `open.sub` (the question on screen, \"\" = none), `open.voice` (the spoken question: `\"voice\": {\"line\": \"open\"}`); `end.slogan`; `end.voice` (the spoken slogan on the end card: `\"voice\": {\"line\": \"end\"}`).",
+  );
 
   h("Rule frame (`rule`)");
   row("rule", fields(RuleFrameSchema), "zones lit one after another, one word of a copy list (words) on each: the reel's rule");

@@ -2,7 +2,8 @@
  * `pnpm check-cinematic <cinematic.json>` (docs/pm/specs/studio-library.md, "The check"). It fails when:
  *   schema   the file doesn't match the schema;
  *   library  a zone, play, shot, edge, brand block or copy key doesn't exist in the library or in
- *            copy.json, in every language (or a voice file is missing);
+ *            copy.json, in every language (or a voice file is missing); the `open` card is not the
+ *            reel's first beat;
  *   voice    a voice line runs past its window: from its start to the next voice line (or the end
  *            of the reel), in any language;
  *   safe     a text or a key drawing (plate, "?", player, ball) leaves the social safe area; when a
@@ -12,7 +13,10 @@
  *   overlap  two texts or plates overlap, a plate is cut by the frame's edge, or a rule-frame word
  *            doesn't fit its lane even at the smallest readable size (fit.ts), in any language;
  *   page     a page rule is broken: a red colour, or a third drawn under Zone 14 or the golden zone;
- *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space: 40-50 s).
+ *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space: 40-50 s),
+ *            or the `open` card is shorter or longer than its range (1.2-2.0 s).
+ * The open card and the corner logo (brand.ts) are texts like the others: inside the safe area, and
+ * the corner logo overlaps no title, plate or caption.
  * Every finding names the beat, the time and the element.
  */
 import { cineLangs, parseCinematic, type Cinematic } from "@pss/schema";
@@ -22,17 +26,18 @@ import { NEAR, PLAYER_H, V, camera, scr, toCam } from "./maths";
 import { NO_THIRDS_UNDER, PAGE, SERIES, ZONES, zoneCentre, zoneDef, type Pt } from "./page";
 import { PLATE, fitPlate } from "./fit";
 import { caps } from "./lang";
+import { cornerLayout, openLayout, openParts, type FaceMeasure } from "./brand";
 import { compilePlay } from "./play";
 
 export type CineRule = "schema" | "library" | "voice" | "safe" | "overlap" | "page" | "length";
 export const CINE_RULES: Record<CineRule, string> = {
   schema: "the file matches the shot-list schema",
-  library: "every zone, play, shot, edge, brand block and copy key exists, in every language",
+  library: "every zone, play, shot, edge, brand block and copy key exists, in every language; the open card comes first",
   voice: "every voice line fits before the next one starts (and before the reel ends), in every language",
   safe: "every text and key drawing (the beat's focus, when it names one) inside the social safe area",
   overlap: "no two texts or plates overlap, no plate is cut off, every rule word fits its lane, in every language",
   page: "the page's rules: no red, no third under Zone 14 or the golden zone",
-  length: "the reel's length is inside its series' range",
+  length: "the reel's length is inside its series' range; the open card's inside 1.2-2.0 s",
 };
 export interface CineFinding {
   rule: CineRule;
@@ -60,6 +65,8 @@ export interface CineCheckOptions {
   stepMs?: number;
   /** a plate's text width in px at the plate's own font px, in a language (default: textWidth): the real font, as the scene draws it */
   plateWidth?: (text: string, size: number, lang: string) => number;
+  /** the open card's and corner logo's text width in a face (brand.ts), with the real fonts (default: textWidth) */
+  brandWidth?: FaceMeasure;
 }
 
 /** A rough glyph-width estimate (the checker has no browser): Georgian and capitals are wide. */
@@ -121,7 +128,11 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
   if (!SERIES[list.series]) out.push({ rule: "library", where: "file", element: "series", message: `no series "${list.series}" in the library (${Object.keys(SERIES).join(", ")})` });
   list.beats.forEach((b, i) => {
     if (b.brand && !BRAND_BLOCKS[b.brand]?.built) lib(i, `brand "${b.brand}"`, "this brand block is not in the library yet");
-    if (b.brand) copyNeeds(i, `brand "${b.brand}"`, "end", b.brand === "hook" ? ["slogan"] : ["slogan", "cta"]);
+    if (b.brand) copyNeeds(i, `brand "${b.brand}"`, "end", b.brand === "hook" || b.brand === "open" ? ["slogan"] : ["slogan", "cta"]);
+    if (b.brand === "open") {
+      copyNeeds(i, `brand "open"`, "open", ["l1", "l2"]);
+      if (i !== 0) lib(i, `brand "open"`, "the open card is the reel's first beat (and its only one)");
+    }
     if (b.brand === "next-part" && !b.title) lib(i, `brand "next-part"`, "the next part's tease needs a title key (l1, l2)");
     if (b.shot) {
       for (const tgt of [b.shot.on, b.shot.from, b.shot.to]) if (tgt != null && !isTarget(tgt)) lib(i, `shot ${b.shot.type}`, `no zone or spot "${String(tgt)}"`);
@@ -190,6 +201,10 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
   const series = SERIES[list.series]!;
   if (!list.excerpt && (prog.total < series.minSeconds || prog.total > series.maxSeconds))
     out.push({ rule: "length", where: "file", element: "reel", from: 0, to: prog.total, message: `${prog.total.toFixed(2)} s; the ${list.series} series allows ${series.minSeconds}-${series.maxSeconds} s` });
+
+  const open = prog.brand.open, OB = BRAND_BLOCKS.open!;
+  if (open && (open.d < OB.min! - 1e-6 || open.d > OB.max! + 1e-6))
+    out.push({ rule: "length", where: whereOf(0), element: `brand "open"`, from: open.start, to: open.start + open.d, message: `the open card is ${open.d.toFixed(2)} s; it may be ${OB.min}-${OB.max} s (default ${OB.seconds})` });
 
   // ---------- voice ----------
   prog.voices.forEach((v, k) => {
@@ -303,6 +318,16 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
     // fixed layouts (compositions/cinema/*.html, brand.html, endcard.html)
     const fixed: { beat: number; element: string; from: number; to: number; box: Box }[] = [];
     const centred = (w: number, y: number, h: number): Box => ({ x: 510 - w / 2, y, w, h });
+    const bw: FaceMeasure = opts.brandWidth ?? ((_f, s, px) => tw(s, px));
+    if (prog.brand.open) {
+      const o = prog.brand.open, lay = openLayout({ label: str("open.label"), l1: str("open.l1"), l2: str("open.l2"), sub: str("open.sub"), slogan: str("end.slogan") }, lang, bw);
+      for (const [el, box] of openParts(lay)) fixed.push({ beat: 0, element: el, from: o.start, to: o.start + o.d, box });
+      for (const p of lay.problems) noteClash(0, "open card", p, `${p}: shorter words`, o.start, lang);
+    }
+    if (prog.brand.corner) {
+      const c = prog.brand.corner;
+      fixed.push({ beat: beatAt(prog, c.start), element: "corner logo", from: c.start, to: c.end, box: cornerLayout(bw).box });
+    }
     for (const ti of prog.titles) {
       const c = copyAt(copy, ti.key) as Record<string, string> | undefined;
       if (!c) continue;
@@ -349,7 +374,7 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
     }
 
     for (let t = 0; t < prog.total; t += step) {
-      for (const f of fixed) if (t >= f.from && t < f.to) note(f.beat, f.element, +t.toFixed(2), lang, f.box);
+      for (const f of fixed) if (t >= f.from && t < f.to) note(f.element === "corner logo" ? beatAt(prog, t) : f.beat, f.element, +t.toFixed(2), lang, f.box);
       if (t >= prog.stageEnd) continue;
       const cam = camera(prog.camera(t));
       const proj = (p: readonly number[]) => {
@@ -373,8 +398,9 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
       // the texts and plates on screen now, to check against each other; the parts of one fixed
       // layout (a title card, the end card) are laid out together, and the end card covers the stage
       const shown: { beat: number; element: string; box: Box; plate: boolean; group: string }[] = [];
-      for (const f of fixed) if (t >= f.from && t < f.to) shown.push({ beat: f.beat, element: f.element, box: f.box, plate: false, group: f.element.split(" ")[0]! });
-      const endCardUp = shown.some((x) => x.group === "end");
+      for (const f of fixed) if (t >= f.from && t < f.to) shown.push({ beat: f.element === "corner logo" ? beatAt(prog, t) : f.beat, element: f.element, box: f.box, plate: false, group: f.element.split(" ")[0]! });
+      // the end card and the open card cover the pitch: its plates are not on screen
+      const endCardUp = shown.some((x) => x.group === "end" || x.group === "open");
       for (const tg of prog.tags) {
         if (t < tg.t + (tg.d ?? 0.4) || (tg.hide != null && t >= tg.hide)) continue;
         const text = tg.raw ? tg.text : caps(str(tg.text), lang);

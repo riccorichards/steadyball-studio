@@ -8,8 +8,8 @@ seconds from the beat's start. Every text is a copy.json key, never words. Check
 
 ## File and beat
 
-- file {kind: "cinematic", id, series (pitch-map, half-space), page, copy?, excerpt?, beats}
-- beat {id: str, d: n, brand?: hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: pipe, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}}
+- file {kind: "cinematic", id, series (pitch-map, half-space), page, copy?, excerpt?, cornerLogo?, beats}
+- beat {id: str, d: n, brand?: open|hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: pipe, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}}
 
 ## Camera shots (`shot`)
 
@@ -77,9 +77,13 @@ Library plays (`play.id`):
 
 ## Brand blocks (`brand`)
 
-- `hook`: the logo and slogan over the opening beat (2.4 s)
-- `endcard`: the locked end card: title (l1, l2, sub), slogan, call to action
-- `next-part`: the end card that teases the next part (title key with l1, l2, sub)
+- `open`: the still brand card, the reel's first beat (d 1.5 s, 1.2-2.0): logo lockup, series chip (open.label), topic (open.l1, open.l2 on the cyan bar), question (open.sub), slogan (end.slogan); its voice (open.voice) may run into beat 2. Then the corner logo
+- `hook`: the logo and slogan over the opening beat (2.4 s); kept for the posted reels, new reels use open
+- `endcard`: the locked end card: title (l1, l2, sub), slogan, call to action; may carry a voice line (end.voice: the spoken slogan)
+- `next-part`: the end card that teases the next part (title key with l1, l2, sub); may carry a voice line (end.voice)
+
+- `cornerLogo` (file, bool): the small SteadyBall lockup in the top-left corner (about 22 % of the frame wide, 85 % opacity, a 0.3 s fade-in), from the end of the `open` card to the end card. On by default when the reel opens with `open`; `"cornerLogo": false` turns it off.
+- Copy keys: `open.label` (series chip, "" = none), `open.l1`, `open.l2` (the topic), `open.sub` (the question on screen, "" = none), `open.voice` (the spoken question: `"voice": {"line": "open"}`); `end.slogan`; `end.voice` (the spoken slogan on the end card: `"voice": {"line": "end"}`).
 
 ## Rule frame (`rule`)
 

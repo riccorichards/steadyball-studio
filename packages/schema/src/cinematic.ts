@@ -270,7 +270,7 @@ export const RuleFrameSchema = z.strictObject({
   size: z.number().positive().optional(),
 });
 
-export const BRANDS = ["hook", "endcard", "next-part"] as const;
+export const BRANDS = ["open", "hook", "endcard", "next-part"] as const;
 export const CinematicBeatSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9][\w-]{0,31}$/, "a short beat id such as hook or half-space"),
   d: z.number().positive(),
@@ -296,6 +296,8 @@ export const CinematicSchema = z.strictObject({
   copy: z.string().default("copy.json"),
   /** this file rebuilds some key moments of a reel only (a library test): the series length is not checked */
   excerpt: z.boolean().optional(),
+  /** the small SteadyBall lockup in the top-left corner from the end of the `open` card to the end card (default: on when the reel opens with `open`) */
+  cornerLogo: z.boolean().optional(),
   beats: z.array(CinematicBeatSchema).min(1),
 });
 

@@ -4,7 +4,9 @@
  */
 import { compile, copyAt } from "./compile";
 import { buildStage, words } from "./stage";
+import { CORNER, OPEN, cornerLayout, openLayout } from "./brand";
+import { caps } from "./lang";
 
-const api = { compile, buildStage, words, copyAt };
+const api = { compile, buildStage, words, copyAt, openLayout, cornerLayout, OPEN, CORNER, caps };
 (globalThis as unknown as { Cinema: typeof api }).Cinema = api;
 export default api;

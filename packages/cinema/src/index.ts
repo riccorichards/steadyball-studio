@@ -5,6 +5,7 @@ export * from "./library";
 export * from "./compile";
 export * from "./lang";
 export * from "./fit";
+export * from "./brand";
 export * from "./stage";
 export * from "./scene";
 export * from "./check";

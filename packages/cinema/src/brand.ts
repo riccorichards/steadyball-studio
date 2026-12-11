@@ -1,0 +1,202 @@
+/**
+ * The brand open card and the corner logo (docs/pm/specs/brand-open.md): where every part sits on
+ * the 1080 × 1920 frame, as numbers. compositions/open.html and corner.html draw these boxes (the
+ * browser measures the text with the real fonts); check.ts measures the same boxes against the
+ * social safe area (x 60-960, y 210-1600) and the other texts. One layout, so the check and the
+ * picture never disagree.
+ */
+import { stack } from "./fit";
+import { caps } from "./lang";
+
+/** The faces of the card: the topic (Exo 2 Black Italic; Georgian: Noto Sans Georgian SemiCondensed
+ *  Black, upright), the lockup's word (Exo 2 Black, upright, every language), the question and slogan
+ *  (Exo 2 Bold; Noto Sans Georgian Bold), the series chip (Exo 2 ExtraBold Italic; Noto Sans Georgian ExtraBold). */
+export type BrandFace = "display" | "word" | "body" | "chip";
+/** a text's advance width in px at a font px, in a face, in a language (no letter-spacing) */
+export type FaceMeasure = (face: BrandFace, text: string, px: number, lang: string) => number;
+
+export interface BrandBox { x: number; y: number; w: number; h: number }
+/** One drawn line: its text, font px and box (the text is centred in the box). */
+export interface BrandLine { text: string; size: number; box: BrandBox }
+
+/** The open card's numbers. */
+export const OPEN = {
+  /** the beat's default length, and the range the check allows */
+  seconds: 1.5,
+  min: 1.2,
+  max: 2.0,
+  /** every part is fully on screen by this many seconds into the card */
+  readableBy: 0.3,
+  /** the group is centred on x 510 (the middle of the safe band x 60-960) and on y 900 */
+  cx: 510,
+  cy: 900,
+  /** the widest line, px */
+  width: 840,
+  /** the lockup's width, share of the 1080 px frame */
+  lockupShare: 0.6,
+  /** topic font px: the largest that fits, from max down to min */
+  topic: { max: 120, maxKa: 108, min: 56, lh: 1.04, lhKa: 1.18, barPad: 36 },
+  sub: { max: 42, maxKa: 38, min: 28, lh: 1.25, lhKa: 1.34 },
+  slogan: { max: 44, maxKa: 40, min: 28, lh: 1.25, lhKa: 1.34 },
+  chip: { max: 30, maxKa: 28, min: 20, pad: 32, h: 14, spacing: 0.08, spacingKa: 0.02 },
+  /** px between the parts: lockup / chip / topic / question / slogan */
+  gap: { lockup: 64, chip: 20, topic: 30, sub: 56, l1l2: 8 },
+  colour: { bg: "#1B1446", word: "#FFFFFF", bar: "#45D6FF", barInk: "#1B1446", chip: "#45D6FF", chipInk: "#1B1446", sub: "#FFFFFF", slogan: "#8FE6FF" },
+} as const;
+
+/** The lockup: the mark (a square of `mark` px), a gap, the word "SteadyBall" at `size` px. */
+export const LOCKUP = { word: "SteadyBall", mark: 1.15, gap: 0.22 } as const;
+
+/** The corner logo: top-left, inside the safe area (x ≥ 60, y ≥ 210), about 22 % of the frame wide. */
+export const CORNER = { x: 72, y: 224, share: 0.22, opacity: 0.85, fade: 0.3 } as const;
+
+export interface Lockup { box: BrandBox; mark: BrandBox; word: BrandLine }
+
+/** The lockup `width` px wide (at most), its left edge at x (or centred on cx), its top at y. */
+export function lockup(width: number, at: { x?: number; cx?: number; y: number }, measure: FaceMeasure): Lockup {
+  const per = LOCKUP.mark + LOCKUP.gap + measure("word", LOCKUP.word, 1, "en");
+  const size = Math.floor((width / per) * 2) / 2;
+  const m = size * LOCKUP.mark, ww = measure("word", LOCKUP.word, size, "en");
+  const w = m + size * LOCKUP.gap + ww;
+  const x = at.x ?? (at.cx ?? 0) - w / 2;
+  return {
+    box: { x, y: at.y, w, h: m },
+    mark: { x, y: at.y, w: m, h: m },
+    word: { text: LOCKUP.word, size, box: { x: x + m + size * LOCKUP.gap, y: at.y + (m - size) / 2, w: ww, h: size } },
+  };
+}
+
+/** The corner logo's lockup. */
+export function cornerLayout(measure: FaceMeasure): Lockup {
+  return lockup(1080 * CORNER.share, { x: CORNER.x, y: CORNER.y }, measure);
+}
+
+/** At most n lines, each at most `max` px wide at `px`: one line; two split at the space nearest the
+ *  middle (even lines); else a greedy wrap. Null when it doesn't fit. */
+function lines(text: string, px: number, max: number, w: (s: string, px: number) => number, n = 2): string[] | null {
+  if (!text) return [];
+  if (w(text, px) <= max) return [text];
+  if (n < 2) return null;
+  const two = stack(text);
+  if (two && two.every((l) => w(l, px) <= max)) return two;
+  const rows: string[] = [];
+  for (const word of text.split(" ")) {
+    const next = rows.length ? `${rows[rows.length - 1]} ${word}` : word;
+    if (rows.length && w(next, px) <= max) rows[rows.length - 1] = next;
+    else rows.push(word);
+  }
+  return rows.length <= n && rows.every((l) => w(l, px) <= max) ? rows : null;
+}
+/** The largest px from `hi` down to `lo` at which every text fits in one or two lines; at `lo` anyway (fits false). */
+function largest(texts: string[], hi: number, lo: number, max: number, w: (s: string, px: number) => number) {
+  for (let px = hi; px >= lo; px--) {
+    const ls = texts.map((t) => lines(t, px, max, w));
+    if (ls.every((l) => l)) return { size: px, lines: ls as string[][], fits: true };
+  }
+  return { size: lo, lines: texts.map((t) => lines(t, lo, max, w) ?? stack(t) ?? [t]), fits: false };
+}
+
+export interface OpenTexts {
+  /** the series chip (open.label; empty = none) */
+  label?: string;
+  l1: string;
+  l2: string;
+  /** the question (open.sub) */
+  sub?: string;
+  /** end.slogan */
+  slogan: string;
+}
+export interface OpenLayout {
+  lockup: Lockup;
+  chip?: BrandLine;
+  /** the topic's lines: l1 (white), then l2 (on the cyan bar; each line's box includes its bar) */
+  l1: BrandLine[];
+  l2: BrandLine[];
+  sub: BrandLine[];
+  slogan: BrandLine[];
+  /** the whole group */
+  box: BrandBox;
+  /** false when a text doesn't fit even at its smallest size */
+  fits: boolean;
+  /** what didn't fit */
+  problems: string[];
+}
+
+/** The open card in one language. */
+export function openLayout(t: OpenTexts, lang: string, measure: FaceMeasure): OpenLayout {
+  const ka = lang === "ka", W = OPEN.width, problems: string[] = [];
+  const disp = (s: string, px: number) => measure("display", s, px, lang);
+  const body = (s: string, px: number) => measure("body", s, px, lang);
+  const T = OPEN.topic;
+  const l1 = caps(t.l1, lang), l2 = caps(t.l2, lang);
+  // the topic: one size for both lines; l2 on its bar needs the bar's padding
+  // fewest lines first: both on one line (down to 80 % of the largest size), then l2 on two, then both
+  // on two, then three (long Georgian)
+  const hi = ka ? T.maxKa : T.max;
+  let topic: { size: number; L1: string[]; L2: string[] } | undefined;
+  for (const [n1, n2, lo] of [[1, 1, Math.round(hi * 0.8)], [1, 2, T.min], [2, 2, T.min], [2, 3, T.min], [3, 3, T.min]] as const) {
+    for (let px = hi; px >= lo && !topic; px--) {
+      const a = lines(l1, px, W, disp, n1), b = lines(l2, px, W - T.barPad, disp, n2);
+      if (a && b) topic = { size: px, L1: a, L2: b };
+    }
+    if (topic) break;
+  }
+  if (!topic) problems.push(`the topic doesn't fit ${W} px at ${T.min} px`);
+  const size = topic?.size ?? T.min, L1 = topic?.L1 ?? stack(l1) ?? [l1], L2 = topic?.L2 ?? stack(l2) ?? [l2];
+  const S = OPEN.sub, G = OPEN.slogan, C = OPEN.chip;
+  const sub = t.sub ? largest([t.sub], ka ? S.maxKa : S.max, S.min, W, body) : null;
+  if (sub && !sub.fits) problems.push(`the question doesn't fit two lines of ${W} px at ${S.min} px`);
+  const slo = largest([t.slogan], ka ? G.maxKa : G.max, G.min, W, body);
+  if (!slo.fits) problems.push(`the slogan doesn't fit two lines of ${W} px at ${G.min} px`);
+  // the chip: one line, letter-spaced, in a pill
+  const chipText = t.label ? caps(t.label, lang) : "";
+  const chipW = (px: number) => measure("chip", chipText, px, lang) + px * (ka ? C.spacingKa : C.spacing) * [...chipText].length + C.pad;
+  let chipPx: number = ka ? C.maxKa : C.max;
+  while (chipText && chipPx > C.min && chipW(chipPx) > W) chipPx--;
+  if (chipText && chipW(chipPx) > W) problems.push(`the series chip doesn't fit ${W} px at ${C.min} px`);
+  // the lockup: about 60 % of the frame, its word never bigger than the topic
+  const per = LOCKUP.mark + LOCKUP.gap + measure("word", LOCKUP.word, 1, "en");
+  const lockW = Math.min(1080 * OPEN.lockupShare, size * 0.9 * per);
+
+  // heights, top to bottom
+  const lh = size * (ka ? T.lhKa : T.lh);
+  const subLh = sub ? sub.size * (ka ? S.lhKa : S.lh) : 0, sloLh = slo.size * (ka ? G.lhKa : G.lh);
+  const lockH = lockup(lockW, { cx: OPEN.cx, y: 0 }, measure).box.h, chipH = chipText ? chipPx + C.h : 0;
+  const Gp = OPEN.gap;
+  const H = lockH + Gp.lockup + (chipText ? chipH + Gp.chip : 0) + L1.length * lh + Gp.l1l2 + L2.length * lh + Gp.topic +
+    (sub ? sub.lines[0]!.length * subLh + Gp.sub : 0) + slo.lines[0]!.length * sloLh;
+  let y = OPEN.cy - H / 2;
+  const top = y;
+  const out: OpenLayout = { lockup: lockup(lockW, { cx: OPEN.cx, y }, measure), l1: [], l2: [], sub: [], slogan: [], box: { x: 0, y: 0, w: 0, h: 0 }, fits: !problems.length, problems };
+  y += lockH + Gp.lockup;
+  const centred = (text: string, px: number, w: number, h: number): BrandLine => ({ text, size: px, box: { x: OPEN.cx - w / 2, y, w, h } });
+  if (chipText) {
+    out.chip = centred(chipText, chipPx, chipW(chipPx), chipH);
+    y += chipH + Gp.chip;
+  }
+  for (const l of L1) (out.l1.push(centred(l, size, disp(l, size), lh)), (y += lh));
+  y += Gp.l1l2;
+  for (const l of L2) (out.l2.push(centred(l, size, disp(l, size) + T.barPad, lh)), (y += lh));
+  y += Gp.topic;
+  if (sub) {
+    for (const l of sub.lines[0]!) (out.sub.push(centred(l, sub.size, body(l, sub.size), subLh)), (y += subLh));
+    y += Gp.sub;
+  }
+  for (const l of slo.lines[0]!) (out.slogan.push(centred(l, slo.size, body(l, slo.size), sloLh)), (y += sloLh));
+  const all = [out.lockup.box, ...(out.chip ? [out.chip.box] : []), ...[...out.l1, ...out.l2, ...out.sub, ...out.slogan].map((l) => l.box)];
+  const x0 = Math.min(...all.map((b) => b.x)), x1 = Math.max(...all.map((b) => b.x + b.w));
+  out.box = { x: x0, y: top, w: x1 - x0, h: y - top };
+  return out;
+}
+
+/** Every part of the open card, named, for the check. */
+export function openParts(o: OpenLayout): [string, BrandBox][] {
+  return [
+    ["open logo", o.lockup.box],
+    ...(o.chip ? ([["open series chip", o.chip.box]] as [string, BrandBox][]) : []),
+    ...o.l1.map((l, i): [string, BrandBox] => [`open topic line ${i + 1}`, l.box]),
+    ...o.l2.map((l, i): [string, BrandBox] => [`open topic line ${o.l1.length + i + 1}`, l.box]),
+    ...o.sub.map((l, i): [string, BrandBox] => [`open question line ${i + 1}`, l.box]),
+    ...o.slogan.map((l, i): [string, BrandBox] => [`open slogan line ${i + 1}`, l.box]),
+  ];
+}

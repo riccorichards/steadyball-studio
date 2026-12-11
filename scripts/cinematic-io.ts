@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SERIES } from "../packages/cinema/src/page";
-import { checkCinematic } from "../packages/cinema/src/index";
+import { checkCinematic, type BrandFace, type FaceMeasure } from "../packages/cinema/src/index";
 import { cineLangs, type CineLang } from "../packages/schema/src/index";
 import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
 import { readFont, type FontMetrics } from "./font-metrics";
@@ -66,6 +66,20 @@ export function plateWidthOf(project: string) {
     lang === "ka" ? font("NotoSansGeorgian_800ExtraBold.ttf").width(text, size) : font("Exo2_800ExtraBold_Italic.ttf").width(text, size, 1);
 }
 
+/** The open card's and corner logo's text widths (packages/cinema/src/brand.ts) with the fonts
+ *  open.html and corner.html draw them in (no kerning: a few px). */
+export function brandWidthOf(project: string): FaceMeasure {
+  const fonts = new Map<string, FontMetrics>();
+  const font = (f: string) => fonts.get(f) ?? fonts.set(f, readFont(join(project, "assets/fonts", f))).get(f)!;
+  const FILE: Record<BrandFace, [string, string]> = {
+    display: ["Exo2_900Black_Italic.ttf", "NotoSansGeorgianSemiCondensed-Black.ttf"],
+    word: ["Exo2_900Black.ttf", "Exo2_900Black.ttf"],
+    body: ["Exo2_700Bold.ttf", "NotoSansGeorgian_700Bold.ttf"],
+    chip: ["Exo2_800ExtraBold_Italic.ttf", "NotoSansGeorgian_800ExtraBold.ttf"],
+  };
+  return (face, text, px, lang) => font(FILE[face][lang === "ka" ? 1 : 0]).width(text, px);
+}
+
 /** pnpm check-cinematic's findings for a loaded shot list (default: in every language its copy carries). */
 export function checkLoaded(
   io: ReturnType<typeof loadCinematic>,
@@ -73,7 +87,7 @@ export function checkLoaded(
 ) {
   const plays = io.playProblems.map((message) => ({ rule: "library" as const, where: "file", element: "recorded play", message }));
   return [...plays, ...checkCinematic(io.raw, {
-    copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px), plateWidth: plateWidthOf(io.project),
+    copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px), plateWidth: plateWidthOf(io.project), brandWidth: brandWidthOf(io.project),
     ...(o.langs ? { langs: o.langs } : {}), stepMs: o.stepMs ?? 100,
   })];
 }

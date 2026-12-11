@@ -8,13 +8,13 @@
 //    (a render may not fetch files, but it can run a local script);
 // 2. the library (packages/cinema) -> assets/cinema.js;
 // 3. per language, the root file cinema-<id>.html: the library's compositions (compositions/cinema/
-//    stage, titles, captions; brand.html; endcard.html), each voice line at its beat with its measured
+//    stage, titles, captions; open.html and corner.html, or brand.html; endcard.html), each voice line at its beat with its measured
 //    length, and the library's sounds; then the HyperFrames CLI renders it.
 // Output: cinematic/<series>/renders/cinematic/<id>-<lang>.mp4. Local only: the voice takes are the
 // files already in assets/voice/<id>/; no AI and no paid call.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { CINE_LANGS, isCineLang, parseCinematic } from "../packages/schema/src/index";
 import { compile, type Program } from "../packages/cinema/src/index";
 import { loadCinematic, root } from "./cinematic-io";
@@ -44,8 +44,14 @@ const list = parsed.value;
 const project = io.project;
 const run = (cmd: string, a: string[], cwd = project) => execFileSync(cmd, a, { stdio: "inherit", cwd, shell: cmd !== process.execPath });
 
-// 1. words and shots as local scripts
-run(process.execPath, ["build-copy.mjs", list.id]);
+// 1. words and shots as local scripts (a reel's copy.json via build-copy.mjs; a test shot list's
+// copy, outside reels/, written here the same way)
+if (resolve(io.dir, list.copy) === resolve(root, "reels", list.id, "copy.json")) run(process.execPath, ["build-copy.mjs", list.id]);
+else {
+  mkdirSync(join(project, "assets/copy"), { recursive: true });
+  const copy = Object.fromEntries(Object.entries(io.copy).filter(([k]) => !k.startsWith("_")));
+  writeFileSync(join(project, "assets/copy", `${list.id}.js`), `// Generated from ${relative(root, join(io.dir, list.copy)).replace(/\\/g, "/")} by pnpm render-cinematic. Edit copy.json, not this file.\nwindow.SB_COPY = ${JSON.stringify(copy, null, 2)};\n`);
+}
 mkdirSync(join(project, "assets/shots"), { recursive: true });
 writeFileSync(
   join(project, "assets/shots", `${list.id}.js`),
@@ -96,6 +102,8 @@ function rootHtml(prog: Program, lang: string): string {
 ${[
   clip("stage", "compositions/cinema/stage.html", 0, prog.stageEnd, 0, 1),
   ...(prog.brand.hook ? [clip("brand", "compositions/brand.html", prog.brand.hook.start, prog.brand.hook.d, 1, 2)] : []),
+  ...(prog.brand.open ? [clip("open", "compositions/open.html", prog.brand.open.start, prog.brand.open.d, 1, 6)] : []),
+  ...(prog.brand.corner ? [clip("corner", "compositions/corner.html", prog.brand.corner.start, prog.brand.corner.end - prog.brand.corner.start, 8, 5)] : []),
   clip("titles", "compositions/cinema/titles.html", 0, prog.wordsEnd, 2, 3),
   clip("captions", "compositions/cinema/captions.html", 0, prog.wordsEnd, 3, 4, "captions"),
   ...(end ? [clip("endcard", "compositions/endcard.html", end.start, end.d, 1, 5)] : []),
