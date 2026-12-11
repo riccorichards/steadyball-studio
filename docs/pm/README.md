@@ -32,12 +32,17 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 12 | Post copy needs much more creativity (Ricco 9 Dec: "I don't like it" on the trailer's post); a new creative role for post copy, later | PM (design the role) | later, Ricco's call |
 | 13 | The Studio as one library: cinematic shot lists (`cinematic.json`) beside lessons, plays as data, `check-cinematic`, Studio preview and Library page (`specs/studio-library.md`, stages 1-5) | Engineer | Ricco OK 9 Dec (key-moment rebuild); stage 1 done, accepted by PM (7994c76, f44d959, fc64bf1); stages 1-2 done, accepted by PM (0cddf3e, 77e731b); stages 3-5 wait for Ricco |
 | 14 | `check-cinematic`: only a beat's focus must be inside the safe area, not every player (`reels/pitch-map-03-lanes-attack/library-request.md`); unlocks closer push-ins | Engineer | done (7378519): `focus` on a beat or part |
-| 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer (+ PM spec) | decided 9 Dec; spec waits for Ricco's go |
+| 3 | Recorded plays: Ricco records scenario / wrong / right per level in a Studio Playbook mode; export JSON; rule-check script replaces the Playbook reviewer | Engineer | built 11 Dec (df1ddef, 83bfd13) |
 | 4 | Engine notes from Critic round 1 | Engineer | moved into #7 |
 | 5 | Beta topic list: not written down anywhere yet | Content strategist (in the plan) | in #9 |
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **11 Dec: the recorder is built** (df1ddef, 83bfd13), accepted by the PM on the Engineer's evidence:
+  half-space reel 1's routes live in `playbook/plays/half-space/sweet-spot.json` and render the same,
+  `check-play` is clean, and takes have an optional `focus`. Ricco tries it first. Half-space reel 2 is the
+  first reel to be made from his recording. Open: the root `tsc -p .` fails in `packages/reels` and
+  `scripts/measure-story.ts` (not from this work), Engineer later.
 - **11 Dec: no full re-renders** of the trailer and reel 2 (Turkish channel still undecided). New
   reels keep getting tr. The Studio preview page for cinematic reels (stage 3) is off the plan:
   nobody but Ricco watches frames now, renders cost no tokens. Music: suggested to add trending

@@ -337,7 +337,9 @@ rules that need fixing.
   playbook page when it's first used.
 - **The pilot**, cover shadow's Introduction (`cover-shadow-d1`), is done: Ricco approved and
   posted it on 8 December 2026.
-- **Recorded plays: decided 9 December 2026, not built yet.** Ricco records the play in the
+- **Recorded plays: built 11 December 2026** (`docs/pm/specs/playbook-recorder.md`; Studio
+  `/playbook.html`, files `playbook/plays/<topic>/<name>.json`, `pnpm check-play`; shot lists use
+  `"play": "<topic>/<name>#<take>"`). Original decision, 9 December 2026: Ricco records the play in the
   Studio (not on video): a Playbook mode where, for each level of a topic, he records three plays:
   **scenario** (start position and trigger), **wrong way** (the kid mistake) and **right way**. One
   button exports them to `playbook/<concept>/<level>-{scenario,wrong,right}.json`, built on the
