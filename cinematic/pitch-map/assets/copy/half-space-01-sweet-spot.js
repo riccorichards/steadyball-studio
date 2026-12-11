@@ -1,12 +1,12 @@
 // Generated from reels/half-space-01-sweet-spot/copy.json by build-copy.mjs. Edit copy.json, not this file.
 window.SB_COPY = {
   "en": {
-    "hook": {
+    "open": {
       "label": "Half-space · Part 1",
-      "l1": "Wing? Middle?",
-      "l2": "Or in between?",
-      "sub": "",
-      "voice": "Wing? Middle? Or the road in between?"
+      "l1": "The half-space",
+      "l2": "the best way into the box",
+      "sub": "How does De Bruyne always find space?",
+      "voice": "How does De Bruyne always find space?"
     },
     "where": {
       "label": "Half-space",
@@ -56,16 +56,17 @@ window.SB_COPY = {
     },
     "end": {
       "slogan": "Think one pass ahead.",
-      "cta": "Join this week's league in SteadyBall · link in bio"
+      "cta": "Join this week's league in SteadyBall · link in bio",
+      "voice": "SteadyBall. Think one pass ahead."
     }
   },
   "ka": {
-    "hook": {
+    "open": {
       "label": "ნახევარსივრცე · მე-1 ნაწილი",
-      "l1": "ფლანგი? ცენტრი?",
-      "l2": "თუ შუაში?",
-      "sub": "",
-      "voice": "ფლანგი? ცენტრი? თუ გზა მათ შუაში?"
+      "l1": "ნახევარსივრცე",
+      "l2": "საუკეთესო გზა საჯარიმოში",
+      "sub": "როგორ პოულობს დე ბრაინე ყოველთვის სივრცეს?",
+      "voice": "როგორ პოულობს დე ბრაინე ყოველთვის სივრცეს?"
     },
     "where": {
       "label": "ნახევარსივრცე",
@@ -115,16 +116,17 @@ window.SB_COPY = {
     },
     "end": {
       "slogan": "იფიქრე ერთი პასით წინ.",
-      "cta": "შემოგვიერთდი კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია"
+      "cta": "შემოგვიერთდი კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია",
+      "voice": "SteadyBall. იფიქრე ერთი პასით წინ."
     }
   },
   "ru": {
-    "hook": {
+    "open": {
       "label": "Полуфланг · Часть 1",
-      "l1": "Фланг? Центр?",
-      "l2": "Или посередине?",
-      "sub": "",
-      "voice": "Фланг? Центр? Или путь посередине?"
+      "l1": "Полуфланг",
+      "l2": "лучший путь в штрафную",
+      "sub": "Как Де Брёйне всегда находит место?",
+      "voice": "Как Де Брёйне всегда находит место?"
     },
     "where": {
       "label": "Полуфланг",
@@ -174,16 +176,17 @@ window.SB_COPY = {
     },
     "end": {
       "slogan": "Думай на пас вперёд.",
-      "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле"
+      "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле",
+      "voice": "SteadyBall. Думай на пас вперёд."
     }
   },
   "tr": {
-    "hook": {
+    "open": {
       "label": "Half-space · 1. Bölüm",
-      "l1": "Kanat mı? Merkez mi?",
-      "l2": "Yoksa aradaki yol mu?",
-      "sub": "",
-      "voice": "Kanat mı? Merkez mi? Yoksa aradaki yol mu?"
+      "l1": "Half-space",
+      "l2": "ceza sahasına en iyi yol",
+      "sub": "De Bruyne her zaman nasıl boşluk buluyor?",
+      "voice": "De Bruyne her zaman nasıl boşluk buluyor?"
     },
     "where": {
       "label": "Half-space",
@@ -233,7 +236,8 @@ window.SB_COPY = {
     },
     "end": {
       "slogan": "Bir pas sonrasını düşün.",
-      "cta": "SteadyBall'da bu haftanın ligine katıl · link bio'da"
+      "cta": "SteadyBall'da bu haftanın ligine katıl · link bio'da",
+      "voice": "SteadyBall. Bir pas sonrasını düşün."
     }
   }
 };

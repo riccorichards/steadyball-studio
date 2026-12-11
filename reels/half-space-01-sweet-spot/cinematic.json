@@ -6,9 +6,17 @@
   "copy": "copy.json",
   "beats": [
     {
-      "id": "hook",
-      "d": 4.2,
-      "brand": "hook",
+      "id": "open",
+      "d": 1.5,
+      "brand": "open",
+      "voice": {
+        "line": "open",
+        "at": 0.1
+      }
+    },
+    {
+      "id": "pitch",
+      "d": 2.6,
       "shot": {
         "type": "low-angle",
         "poses": [
@@ -23,7 +31,7 @@
             "dist": 28
           },
           {
-            "at": 4,
+            "at": 2.5,
             "on": [
               40.5,
               30
@@ -38,7 +46,7 @@
         {
           "id": "lane-left-half",
           "do": "light",
-          "at": 0.3,
+          "at": 0.1,
           "for": 0.5,
           "grow": 0.6,
           "fill": 0.5
@@ -46,20 +54,12 @@
         {
           "id": "lane-right-half",
           "do": "light",
-          "at": 0.5,
+          "at": 0.3,
           "for": 0.5,
           "grow": 0.6,
           "fill": 0.5
         }
-      ],
-      "title": {
-        "key": "hook",
-        "until": 4.1
-      },
-      "voice": {
-        "line": "hook",
-        "at": 0.1
-      }
+      ]
     },
     {
       "id": "where",
@@ -548,9 +548,13 @@
     },
     {
       "id": "end",
-      "d": 3.6,
+      "d": 4.2,
       "brand": "next-part",
-      "title": "ask.next"
+      "title": "ask.next",
+      "voice": {
+        "line": "end",
+        "at": 0.55
+      }
     }
   ]
 }

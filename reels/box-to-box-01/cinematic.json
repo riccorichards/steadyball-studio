@@ -1,0 +1,1192 @@
+{
+  "kind": "cinematic",
+  "id": "box-to-box-01",
+  "series": "box-to-box",
+  "page": "playbook/box-to-box.md",
+  "copy": "copy.json",
+  "beats": [
+    {
+      "id": "open",
+      "d": 1.5,
+      "brand": "open",
+      "voice": {
+        "line": "open",
+        "at": 0.1
+      }
+    },
+    {
+      "id": "what",
+      "d": 9.0,
+      "shot": {
+        "type": "top-down",
+        "on": [
+          34,
+          52.5
+        ],
+        "yaw": 0,
+        "elev": 82,
+        "dist": 130
+      },
+      "marks": [
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            16.5
+          ],
+          "to": [
+            54.16,
+            16.5
+          ],
+          "at": 0.2,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            0
+          ],
+          "to": [
+            13.84,
+            16.5
+          ],
+          "at": 0.2,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            54.16,
+            0
+          ],
+          "to": [
+            54.16,
+            16.5
+          ],
+          "at": 0.2,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            88.5
+          ],
+          "to": [
+            54.16,
+            88.5
+          ],
+          "at": 0.2,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            88.5
+          ],
+          "to": [
+            13.84,
+            105
+          ],
+          "at": 0.2,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            54.16,
+            88.5
+          ],
+          "to": [
+            54.16,
+            105
+          ],
+          "at": 0.2,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            34,
+            17
+          ],
+          "to": [
+            34,
+            88
+          ],
+          "at": 1.5,
+          "for": 1.5,
+          "colour": "#FFFFFF",
+          "width": 5,
+          "dash": "14 10"
+        }
+      ],
+      "title": "what",
+      "caption": {
+        "key": "what",
+        "at": 2.5,
+        "until": 8.9
+      },
+      "voice": {
+        "line": "what",
+        "at": 1.95
+      }
+    },
+    {
+      "id": "win",
+      "d": 6,
+      "shot": {
+        "type": "push-in",
+        "on": [
+          32,
+          22
+        ],
+        "yaw": 0,
+        "elev": 50,
+        "dist": 30
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                34.5,
+                22
+              ],
+              "runs": [
+                {
+                  "to": [
+                    31,
+                    20
+                  ],
+                  "at": 0,
+                  "d": 0.8,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    32,
+                    22.5
+                  ],
+                  "at": 0.8,
+                  "d": 0.6,
+                  "ease": "linear"
+                }
+              ],
+              "trail": true
+            },
+            {
+              "id": "t10",
+              "kit": "away",
+              "at": [
+                30.5,
+                24.5
+              ],
+              "runs": [
+                {
+                  "to": [
+                    31,
+                    21
+                  ],
+                  "at": 0,
+                  "d": 0.8,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    29.5,
+                    19.5
+                  ],
+                  "at": 0.8,
+                  "d": 0.6,
+                  "ease": "power1.out"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "kit": "home",
+              "at": [
+                39,
+                32
+              ]
+            },
+            {
+              "id": "7",
+              "kit": "home",
+              "at": [
+                60,
+                54
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                34,
+                58
+              ]
+            },
+            {
+              "id": "t6",
+              "kit": "away",
+              "at": [
+                26,
+                35
+              ],
+              "runs": [
+                {
+                  "to": [
+                    26.1,
+                    36.6
+                  ],
+                  "at": 1.0,
+                  "d": 0.4,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                28,
+                64
+              ],
+              "runs": [
+                {
+                  "to": [
+                    28.3,
+                    65.2
+                  ],
+                  "at": 1.0,
+                  "d": 0.4,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40,
+                64
+              ],
+              "runs": [
+                {
+                  "to": [
+                    40.3,
+                    65.4
+                  ],
+                  "at": 1.0,
+                  "d": 0.4,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                34,
+                102
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "t10",
+              "at": 0,
+              "d": 0.8,
+              "ease": "linear"
+            },
+            {
+              "type": "touch",
+              "by": "8",
+              "to": [
+                31,
+                19.6
+              ],
+              "at": 0.8,
+              "d": 0.2
+            },
+            {
+              "type": "dribble",
+              "by": "8",
+              "at": 1.0,
+              "d": 0.4,
+              "ease": "linear"
+            }
+          ]
+        },
+        "at": 0.6,
+        "slowmo": {
+          "at": 1.1,
+          "for": 2.25,
+          "speed": 0.4
+        },
+        "show": 0.1,
+        "hide": 5.8
+      },
+      "caption": {
+        "key": "win",
+        "at": 1.2,
+        "until": 5.9
+      },
+      "title": "win",
+      "voice": {
+        "line": "win",
+        "at": 0.3
+      },
+      "focus": {
+        "players": [
+          "8"
+        ],
+        "ball": true
+      }
+    },
+    {
+      "id": "go",
+      "d": 9,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              38,
+              30
+            ],
+            "yaw": 0,
+            "elev": 55,
+            "dist": 55
+          },
+          {
+            "at": 3,
+            "on": [
+              39,
+              46
+            ],
+            "yaw": 0,
+            "elev": 55,
+            "dist": 55
+          },
+          {
+            "at": 5,
+            "on": [
+              40,
+              60
+            ],
+            "yaw": 0,
+            "elev": 55,
+            "dist": 55
+          },
+          {
+            "at": 7,
+            "on": [
+              40,
+              74
+            ],
+            "yaw": 0,
+            "elev": 55,
+            "dist": 55
+          },
+          {
+            "at": 8.5,
+            "on": [
+              40,
+              84
+            ],
+            "yaw": 0,
+            "elev": 55,
+            "dist": 55
+          }
+        ]
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                32,
+                22.5
+              ],
+              "runs": [
+                {
+                  "to": [
+                    32.7,
+                    33.5
+                  ],
+                  "at": 0,
+                  "d": 2,
+                  "ease": "power1.in"
+                },
+                {
+                  "to": [
+                    35.35,
+                    75.4
+                  ],
+                  "at": 2,
+                  "d": 6,
+                  "ease": "linear"
+                }
+              ],
+              "trail": true
+            },
+            {
+              "id": "6",
+              "kit": "home",
+              "at": [
+                39,
+                32
+              ],
+              "runs": [
+                {
+                  "to": [
+                    38,
+                    31
+                  ],
+                  "at": 0,
+                  "d": 0.8,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    36.5,
+                    37.6
+                  ],
+                  "at": 1.1,
+                  "d": 6.9,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "7",
+              "kit": "home",
+              "at": [
+                60,
+                54
+              ],
+              "runs": [
+                {
+                  "to": [
+                    60,
+                    62
+                  ],
+                  "at": 1.8,
+                  "d": 2,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    53.94,
+                    90.8
+                  ],
+                  "at": 3.8,
+                  "d": 4.2,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                34.06,
+                59.6
+              ],
+              "runs": [
+                {
+                  "to": [
+                    35,
+                    86
+                  ],
+                  "at": 0,
+                  "d": 6.6,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    37.4,
+                    92.4
+                  ],
+                  "at": 6.6,
+                  "d": 1.4,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t10",
+              "kit": "away",
+              "at": [
+                29.5,
+                19.5
+              ]
+            },
+            {
+              "id": "t6",
+              "kit": "away",
+              "at": [
+                26.1,
+                36.6
+              ],
+              "runs": [
+                {
+                  "to": [
+                    29,
+                    68.5
+                  ],
+                  "at": 0,
+                  "d": 8,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                28.3,
+                65.2
+              ],
+              "runs": [
+                {
+                  "to": [
+                    33,
+                    86
+                  ],
+                  "at": 0,
+                  "d": 6.66,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    36.1,
+                    93.2
+                  ],
+                  "at": 6.66,
+                  "d": 1.34,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40.3,
+                65.4
+              ],
+              "runs": [
+                {
+                  "to": [
+                    46,
+                    92
+                  ],
+                  "at": 0,
+                  "d": 7.5,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    46.4,
+                    94.2
+                  ],
+                  "at": 7.5,
+                  "d": 0.5,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                34,
+                102
+              ],
+              "runs": [
+                {
+                  "to": [
+                    35.4,
+                    103
+                  ],
+                  "at": 4,
+                  "d": 4,
+                  "ease": "power1.inOut"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "pass",
+              "from": "8",
+              "to": [
+                38,
+                31
+              ],
+              "at": 0,
+              "d": 0.87,
+              "ease": "linear",
+              "line": "dashed"
+            },
+            {
+              "type": "pass",
+              "from": "6",
+              "to": [
+                60,
+                62
+              ],
+              "at": 1.1,
+              "d": 2.7,
+              "ease": "linear",
+              "line": "dashed"
+            },
+            {
+              "type": "dribble",
+              "by": "7",
+              "at": 3.8,
+              "d": 4.2,
+              "ease": "linear"
+            }
+          ]
+        },
+        "at": 0.3,
+        "show": 0.1,
+        "hide": 8.8
+      },
+      "caption": {
+        "key": "go",
+        "at": 1,
+        "until": 8.8
+      },
+      "title": "go",
+      "voice": {
+        "line": "go",
+        "at": 0.2
+      },
+      "focus": {
+        "players": [
+          "8"
+        ],
+        "ball": true
+      }
+    },
+    {
+      "id": "arrive",
+      "d": 8,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              40,
+              85
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 45
+          },
+          {
+            "at": 3,
+            "on": [
+              40,
+              92
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 45
+          },
+          {
+            "at": 8,
+            "on": [
+              40,
+              92
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 45
+          }
+        ]
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                35.35,
+                75.4
+              ],
+              "runs": [
+                {
+                  "to": [
+                    35.8,
+                    82.4
+                  ],
+                  "at": 0,
+                  "d": 1.0,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    36.5,
+                    93
+                  ],
+                  "at": 1.0,
+                  "d": 1.8,
+                  "ease": "power1.out"
+                }
+              ],
+              "trail": true
+            },
+            {
+              "id": "7",
+              "kit": "home",
+              "at": [
+                53.94,
+                90.8
+              ],
+              "runs": [
+                {
+                  "to": [
+                    52,
+                    100
+                  ],
+                  "at": 0,
+                  "d": 1.34,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "kit": "home",
+              "at": [
+                36.5,
+                37.6
+              ],
+              "runs": [
+                {
+                  "to": [
+                    36,
+                    40
+                  ],
+                  "at": 0,
+                  "d": 3.4,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                37.4,
+                92.4
+              ],
+              "runs": [
+                {
+                  "to": [
+                    40,
+                    99.5
+                  ],
+                  "at": 0,
+                  "d": 1.5,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t10",
+              "kit": "away",
+              "at": [
+                29.5,
+                19.5
+              ]
+            },
+            {
+              "id": "t6",
+              "kit": "away",
+              "at": [
+                29,
+                68.5
+              ],
+              "runs": [
+                {
+                  "to": [
+                    30,
+                    79.7
+                  ],
+                  "at": 0,
+                  "d": 2.8,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                36.1,
+                93.2
+              ],
+              "runs": [
+                {
+                  "to": [
+                    39.5,
+                    101
+                  ],
+                  "at": 0,
+                  "d": 1.5,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                46.4,
+                94.2
+              ],
+              "runs": [
+                {
+                  "to": [
+                    48,
+                    103
+                  ],
+                  "at": 0,
+                  "d": 1.5,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                35.4,
+                103
+              ],
+              "runs": [
+                {
+                  "to": [
+                    36.5,
+                    104
+                  ],
+                  "at": 0,
+                  "d": 1.5,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    35.5,
+                    103.5
+                  ],
+                  "at": 1.5,
+                  "d": 1.3,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    33.5,
+                    104.6
+                  ],
+                  "at": 2.8,
+                  "d": 0.6,
+                  "ease": "linear"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "7",
+              "at": 0,
+              "d": 1.34,
+              "ease": "linear"
+            },
+            {
+              "type": "pass",
+              "from": "7",
+              "to": [
+                36.5,
+                93
+              ],
+              "at": 1.5,
+              "d": 1.3,
+              "ease": "linear",
+              "line": "dashed"
+            },
+            {
+              "type": "shot",
+              "from": "8",
+              "to": [
+                31.5,
+                105
+              ],
+              "at": 2.8,
+              "d": 0.6,
+              "ease": "linear",
+              "lift": 0.2,
+              "net": 1,
+              "netFor": 0.5
+            }
+          ]
+        },
+        "at": 0.5,
+        "slowmo": {
+          "at": 3.0,
+          "for": 2.25,
+          "speed": 0.4
+        },
+        "show": 0.1,
+        "hide": 7.6
+      },
+      "marks": [
+        {
+          "mark": "tick",
+          "spot": [
+            33,
+            101
+          ],
+          "at": 5.4,
+          "until": 7.8
+        }
+      ],
+      "caption": {
+        "key": "arrive",
+        "at": 3,
+        "until": 7.8
+      },
+      "title": "arrive",
+      "voice": {
+        "line": "arrive",
+        "at": 0.1
+      },
+      "focus": {
+        "players": [
+          "8"
+        ],
+        "ball": true,
+        "marks": true
+      }
+    },
+    {
+      "id": "rule",
+      "d": 6.3,
+      "shot": {
+        "type": "top-down",
+        "on": [
+          34,
+          52.5
+        ],
+        "yaw": 0,
+        "elev": 82,
+        "dist": 130
+      },
+      "marks": [
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            16.5
+          ],
+          "to": [
+            54.16,
+            16.5
+          ],
+          "at": 0,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            0
+          ],
+          "to": [
+            13.84,
+            16.5
+          ],
+          "at": 0,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            54.16,
+            0
+          ],
+          "to": [
+            54.16,
+            16.5
+          ],
+          "at": 0,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            88.5
+          ],
+          "to": [
+            54.16,
+            88.5
+          ],
+          "at": 0,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            13.84,
+            88.5
+          ],
+          "to": [
+            13.84,
+            105
+          ],
+          "at": 0,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            54.16,
+            88.5
+          ],
+          "to": [
+            54.16,
+            105
+          ],
+          "at": 0,
+          "for": 0.8,
+          "colour": "#45D6FF",
+          "width": 6
+        },
+        {
+          "mark": "line",
+          "from": [
+            32,
+            22.5
+          ],
+          "to": [
+            36.5,
+            93
+          ],
+          "at": 0.2,
+          "for": 1.6,
+          "colour": "#45D6FF",
+          "width": 10
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.0",
+          "spot": [
+            34,
+            28
+          ],
+          "at": 0.8,
+          "h": 8
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.1",
+          "spot": [
+            34.5,
+            56
+          ],
+          "at": 1.5,
+          "h": 8
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.2",
+          "spot": [
+            35,
+            80
+          ],
+          "at": 2.2,
+          "h": 8
+        }
+      ],
+      "title": "rule",
+      "caption": {
+        "key": "rule",
+        "at": 2.6,
+        "until": 6.2
+      },
+      "voice": {
+        "line": "rule",
+        "at": 0.3
+      }
+    },
+    {
+      "id": "ask",
+      "d": 6.0,
+      "shot": {
+        "type": "pull-back",
+        "on": "middle",
+        "yaw": 0,
+        "elev": 54,
+        "dist": 140
+      },
+      "title": {
+        "key": "ask",
+        "style": "card",
+        "until": 6.0
+      },
+      "voice": {
+        "line": "ask",
+        "at": 0.2
+      }
+    },
+    {
+      "id": "end",
+      "d": 3.6,
+      "brand": "endcard",
+      "title": "end",
+      "voice": {
+        "line": "end"
+      }
+    }
+  ]
+}

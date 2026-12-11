@@ -36,6 +36,11 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 | stay wide | იდექი ფართოდ (ხაზთან) | Держи ширину (у бровки) | çizgide kal |
 | make the pitch big | მოედანი დიდი გახადე | Растяни поле | sahayı genişlet |
 | Rewind. | თავიდან. | Перемотаем. | Başa sar. |
+| box-to-box midfielder | ბოქსიდან ბოქსამდე ნახევარმცველი (never bare "ბოქსიდან ბოქსამდე" as a noun) | бокс-ту-бокс полузащитник ("лучший бокс-ту-бокс" is fine) | |
+| shirt numbers in voice (our eight, their ten) | -იანი: რვიანი, ათიანი, ექვსიანი, შვიდიანი (never bare რვა) | -ка: восьмёрка, десятка, шестёрка, семёрка | |
+| arrive late (into the box) | გვიან შეიჭერი / გვიან იჭრება (never მიდი) | Врывайся позже / врывается позже (never Приди поздно) | |
+| Tell us below. | დაწერე კომენტარებში. | Пиши в комментариях. | |
+| players | კამავინგა, დე ბრაინე (never ბრუინე) | Камавинга, Де Брёйне | |
 
 ## Rule words (painted, one word each)
 | reel | en | ka | ru | tr |
@@ -45,6 +50,7 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 | 4 | LET / CLOSE | დაუთმე / დახურე | Отдай / Закрой |
 | hs-1 | painted ru half-space word: Чисто (Свободно is too wide for the lane plate) | | | bırak / kapat |
 | Half-space 1 | FAR / OPEN / BUSY | შორს / ღია / სავსე | Далеко / Свободно / Тесно | uzak / açık / kalabalık |
+| box-to-box | WIN / RUN / ARRIVE | წაართვი / გაიქეცი / შეიჭერი | Отбери / Беги / Врывайся | |
 
 In the spoken rule line ru says "в центре тесно" (never "центр тесно").
 

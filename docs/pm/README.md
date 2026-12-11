@@ -5,6 +5,10 @@ new chat picks up where the last one stopped. Read it, then `docs/reel-team.md`,
 work. Newest first in each section. Ricco's words are quoted where they set a rule.
 
 ## Status (update at the end of every session)
+- **11 Dec 2026.** Brand open built (09b8b87; spec `specs/brand-open.md`): still 1.5 s card, corner
+  logo, slogan spoken on the end card. Half-space part 1 remade with it and `box-to-box-01` made
+  (new page `playbook/box-to-box.md`, series `box-to-box` 40-50 s, 0f3e302); both rendered in ka/en/ru/tr,
+  waiting for Ricco to watch.
 - **9 Dec 2026 (later).** Reel 2 (`pitch-map-02-thirds`) passes and is posted. The trailer: 7k views,
   +39 followers; Ricco has 30 reels posted. The plan to make the Studio one library for both kinds of
   reel is written (`specs/studio-library.md`) and waits for Ricco's OK; nothing is built.
@@ -38,6 +42,15 @@ work. Newest first in each section. Ricco's words are quoted where they set a ru
 | 6 | Reel length budget (pilot ran ~53 s; aim 25-35 s) in the brief | PM | to decide with the next brief |
 
 ## Decisions log
+- **11 Dec: the brand open (Ricco).** A reel had 20k views, but viewers can't tell it is SteadyBall
+  (bare mark, name only on the end card at ~45 s, faint slogan, reel 2 had no brand at all). New
+  format for every reel: a **still 1.5 s title card** in the centre (logo + "SteadyBall", the
+  topic, the slogan, the question written under it for muted viewers) while the **voice asks a
+  question naming a famous player** (Messi, Yamal, De Bruyne, Camavinga...: names only, never
+  faces or photos, true claims only); a **small corner logo** for the rest of the reel; the **voice
+  says "SteadyBall. Think one pass ahead."** on the end card. Spec `specs/brand-open.md`, Engineer.
+  Half-space part 1 is remade with it (part 2 waits for Ricco's recording); new topic
+  **box-to-box midfielder** (`box-to-box-01`, page `playbook/box-to-box.md`) is the first new reel.
 - **11 Dec: the recorder is built** (df1ddef, 83bfd13), accepted by the PM on the Engineer's evidence:
   half-space reel 1's routes live in `playbook/plays/half-space/sweet-spot.json` and render the same,
   `check-play` is clean, and takes have an optional `focus`. Ricco tries it first. Half-space reel 2 is the

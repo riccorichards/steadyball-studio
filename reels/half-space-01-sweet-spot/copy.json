@@ -8,15 +8,16 @@
     "Kid words: en 'between the wing and the centre', ka 'ფლანგსა და ცენტრს შორის' as the kit gives.",
     "ka wing: 'ბურთი გააცალეს' for 'cleared' (plain spoken word); check with the Language reviewer. ru 'навес выбили' for the cross cleared.",
     "ka/ru ask: not the glossary's 'Which X do you play in?', because the kit asks where you get the ball. ka 'სად იღებ ბურთს ყველაზე ხშირად?', ru 'Где ты чаще получаешь мяч?'. Next card: ka 'მე-2 ნაწილი: მცველი ვერ იგებს', ru 'Часть 2: защитник не выиграет'.",
-    "Voice has no digits; screen and cards use digits (1, 2)."
+    "Voice has no digits; screen and cards use digits (1, 2).",
+    "Open question chosen: 'How does De Bruyne always find space?' (7 words). Other drafts: (2) 'Why does Messi always get the ball here?' (3) 'Where does De Bruyne find all that space?'. Hook decision above is replaced by the open; old hook removed. tr untouched, PM redoes it."
   ],
   "en": {
-    "hook": {
+    "open": {
       "label": "Half-space · Part 1",
-      "l1": "Wing? Middle?",
-      "l2": "Or in between?",
-      "sub": "",
-      "voice": "Wing? Middle? Or the road in between?"
+      "l1": "The half-space",
+      "l2": "the best way into the box",
+      "sub": "How does De Bruyne always find space?",
+      "voice": "How does De Bruyne always find space?"
     },
     "where": {
       "label": "Half-space",
@@ -66,16 +67,17 @@
     },
     "end": {
       "slogan": "Think one pass ahead.",
-      "cta": "Join this week's league in SteadyBall · link in bio"
+      "cta": "Join this week's league in SteadyBall · link in bio",
+      "voice": "SteadyBall. Think one pass ahead."
     }
   },
   "ka": {
-    "hook": {
+    "open": {
       "label": "ნახევარსივრცე · მე-1 ნაწილი",
-      "l1": "ფლანგი? ცენტრი?",
-      "l2": "თუ შუაში?",
-      "sub": "",
-      "voice": "ფლანგი? ცენტრი? თუ გზა მათ შუაში?"
+      "l1": "ნახევარსივრცე",
+      "l2": "საუკეთესო გზა საჯარიმოში",
+      "sub": "როგორ პოულობს დე ბრაინე ყოველთვის სივრცეს?",
+      "voice": "როგორ პოულობს დე ბრაინე ყოველთვის სივრცეს?"
     },
     "where": {
       "label": "ნახევარსივრცე",
@@ -125,16 +127,17 @@
     },
     "end": {
       "slogan": "იფიქრე ერთი პასით წინ.",
-      "cta": "შემოგვიერთდი კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია"
+      "cta": "შემოგვიერთდი კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია",
+      "voice": "SteadyBall. იფიქრე ერთი პასით წინ."
     }
   },
   "ru": {
-    "hook": {
+    "open": {
       "label": "Полуфланг · Часть 1",
-      "l1": "Фланг? Центр?",
-      "l2": "Или посередине?",
-      "sub": "",
-      "voice": "Фланг? Центр? Или путь посередине?"
+      "l1": "Полуфланг",
+      "l2": "лучший путь в штрафную",
+      "sub": "Как Де Брёйне всегда находит место?",
+      "voice": "Как Де Брёйне всегда находит место?"
     },
     "where": {
       "label": "Полуфланг",
@@ -184,16 +187,17 @@
     },
     "end": {
       "slogan": "Думай на пас вперёд.",
-      "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле"
+      "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле",
+      "voice": "SteadyBall. Думай на пас вперёд."
     }
   },
   "tr": {
-    "hook": {
+    "open": {
       "label": "Half-space · 1. Bölüm",
-      "l1": "Kanat mı? Merkez mi?",
-      "l2": "Yoksa aradaki yol mu?",
-      "sub": "",
-      "voice": "Kanat mı? Merkez mi? Yoksa aradaki yol mu?"
+      "l1": "Half-space",
+      "l2": "ceza sahasına en iyi yol",
+      "sub": "De Bruyne her zaman nasıl boşluk buluyor?",
+      "voice": "De Bruyne her zaman nasıl boşluk buluyor?"
     },
     "where": {
       "label": "Half-space",
@@ -243,7 +247,8 @@
     },
     "end": {
       "slogan": "Bir pas sonrasını düşün.",
-      "cta": "SteadyBall'da bu haftanın ligine katıl · link bio'da"
+      "cta": "SteadyBall'da bu haftanın ligine katıl · link bio'da",
+      "voice": "SteadyBall. Bir pas sonrasını düşün."
     }
   }
 }
