@@ -192,4 +192,6 @@ export const SERIES: Record<string, { page: string; project: string; minSeconds:
   "half-space": { page: "playbook/pitch-map.md", project: "pitch-map", minSeconds: 40, maxSeconds: 50 },
   // the box-to-box midfielder (playbook/box-to-box.md): drawn on the Pitch Map's pitch and zones; 40-50 s, Ricco's rule for new reels
   "box-to-box": { page: "playbook/box-to-box.md", project: "pitch-map", minSeconds: 40, maxSeconds: 50 },
+  // the channels, CB-FB gaps (playbook/channels.md, movements CH and CH-W): the Pitch Map's zones, the channel is zone `gap`; 40-45 s
+  channels: { page: "playbook/channels.md", project: "pitch-map", minSeconds: 40, maxSeconds: 45 },
 };

@@ -19,7 +19,7 @@
  *            (every series draws on the Pitch Map's zones, so these hold for each; a reel that lights
  *            neither Zone 14 nor the golden zone meets the second by itself);
  *   length   the reel is longer or shorter than its series allows (Pitch Map: 35-45 s; Half-Space and
- *            Box-to-Box: 40-50 s; page.ts SERIES),
+ *            Box-to-Box: 40-50 s; Channels: 40-45 s; page.ts SERIES),
  *            or the `open` card (1.2-2.0 s) or the `live-open` block (1.2-2.5 s) is outside its range.
  * The open card, the live open and the corner logo (brand.ts), the chip and the "?" bubbles of the
  * doubt mark (words.ts) are texts like the others: inside the safe area, overlapping no title,

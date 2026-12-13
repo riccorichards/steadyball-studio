@@ -8,7 +8,7 @@ seconds from the beat's start. Every text is a copy.json key, never words. Check
 
 ## File and beat
 
-- file {kind: "cinematic", id, series (pitch-map, half-space, box-to-box), page, copy?, excerpt?, cornerLogo?, accent?, beats}
+- file {kind: "cinematic", id, series (pitch-map, half-space, box-to-box, channels), page, copy?, excerpt?, cornerLogo?, accent?, beats}
 - `accent`: the reel's colour, a colour role (`buildup`, `middle`, `finishing`, `lanes`, `half`, `zone14`, `pocket`, `gap`, `golden`) or a hex; default `pocket` cyan; never red or green. It colours the live open's bar and flash, the chip, the spotlight and its tag, the counter's edge and the "?" bubble (ink by contrast); zones keep their colours.
 - beat {id: str, d: n, brand?: live-open|open|hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: pipe, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}}
 

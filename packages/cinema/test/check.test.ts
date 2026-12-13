@@ -163,6 +163,20 @@ describe("pnpm check-cinematic", () => {
     expect(parseCinematic({ ...l, series: "box-2-box" }).ok).toBe(false);
   });
 
+  it("the channels series: its own page, the pitch-map project, 40-45 s, the channel is zone gap", () => {
+    expect(SERIES.channels).toEqual({ page: "playbook/channels.md", project: "pitch-map", minSeconds: 40, maxSeconds: 45 });
+    const l = { ...small(), series: "channels", page: "playbook/channels.md" };
+    l.beats[1].zones.push({ id: "gap", do: "light", at: 1 });
+    const short = check(l); // 35 s: short for Channels
+    expect(rules(short)).toEqual(["length"]);
+    expect(short[0]!.message).toMatch(/channels series allows 40-45 s/);
+    l.beats[1].d = 31.15; // 40 s
+    expect(check(l)).toEqual([]);
+    l.beats[1].d = 37.15; // 46 s: fine for Box-to-Box, long for Channels
+    expect(check(l)[0]!.message).toMatch(/channels series allows 40-45 s/);
+    expect(parseCinematic({ ...l, series: "channel" }).ok).toBe(false);
+  });
+
   it("the trailer's key moments: only the build-up plate, as in the approved render (under the buttons, and under the caption)", () => {
     const fs = check(trailer);
     expect(rules(fs)).toEqual(["overlap", "safe"]);
