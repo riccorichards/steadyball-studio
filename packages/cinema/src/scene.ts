@@ -501,10 +501,10 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
   }
 
   /** A plate fixed on the screen (box: its outer size and place, px) whose words change with the time (the counter). */
-  function makeCounter(textAt: (t: number) => string, box: { x: number; y: number; w: number; h: number; size: number }): Paint {
+  function makeCounter(textAt: (t: number) => string, box: { x: number; y: number; w: number; h: number; size: number }, o: { edge?: string } = {}): Paint {
     const g = el("g", { opacity: 0 }, L.tags);
     const sk = PLATE.skew, w = box.w - 2 * sk, h = box.h;
-    el("path", { d: `M${-w / 2 + sk} ${-h / 2}L${w / 2 + sk} ${-h / 2}L${w / 2 - sk} ${h / 2}L${-w / 2 - sk} ${h / 2}Z`, fill: COL.deep, stroke: "#45D6FF", "stroke-width": 4, "stroke-linejoin": "round" }, g);
+    el("path", { d: `M${-w / 2 + sk} ${-h / 2}L${w / 2 + sk} ${-h / 2}L${w / 2 - sk} ${h / 2}L${-w / 2 - sk} ${h / 2}Z`, fill: COL.deep, stroke: o.edge ?? "#45D6FF", "stroke-width": 4, "stroke-linejoin": "round" }, g);
     const tx = el("text", { x: 0, y: box.size * 0.36, "text-anchor": "middle", "font-size": box.size, "font-weight": 800, "font-style": STYLE, "font-family": FONT, fill: "#FFFFFF" }, g);
     g.setAttribute("transform", `translate(${fx(box.x + box.w / 2)} ${fx(box.y + box.h / 2)})`);
     const op = Track(0);
@@ -518,6 +518,63 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
         const s = textAt(T);
         if (tx.textContent !== s) tx.textContent = s;
         g.setAttribute("opacity", o2.toFixed(3));
+      },
+    };
+    return add(it);
+  }
+
+  /** The chip mark: a pill fixed on the screen (box: its outer size and place, px) in a colour; it pops
+   *  in from `pop` of its size with an overshoot, and leaves fast (or is replaced by the next chip). */
+  function makeChip(text: string, box: { x: number; y: number; w: number; h: number; size: number }, colour: string, ink: string, pop = 0.6): Paint {
+    const g = el("g", { opacity: 0 }, L.tags);
+    const inner = el("g", {}, g);
+    el("rect", { x: fx(-box.w / 2), y: fx(-box.h / 2), width: fx(box.w), height: fx(box.h), rx: fx(box.h / 2), fill: colour, stroke: COL.sky, "stroke-width": 3 }, inner);
+    const tx = el("text", { x: 0, y: box.size * 0.36, "text-anchor": "middle", "font-size": box.size, "font-weight": 800, "font-style": STYLE, "font-family": FONT, fill: ink }, inner);
+    tx.textContent = text;
+    g.setAttribute("transform", `translate(${fx(box.x + box.w / 2)} ${fx(box.y + box.h / 2)})`);
+    const s = Track(0);
+    const it: Paint = {
+      kind: "chip", g,
+      show: (t, d = 0.35) => (s.to(t, 1, d, "back.out(2.2)"), it),
+      hide: (t, d = 0.15) => (s.to(t, 0, d, "power2.in"), it),
+      render: () => {
+        const sv = s(T);
+        if (sv <= 0.001) return g.setAttribute("opacity", "0");
+        g.setAttribute("opacity", Math.min(1, sv * 3).toFixed(3));
+        inner.setAttribute("transform", `scale(${(pop + (1 - pop) * sv).toFixed(3)})`);
+      },
+    };
+    return add(it);
+  }
+
+  /** The doubt mark: a "?" bubble in a colour over a (moving) player's head, a fixed size on the screen;
+   *  it pops in, then wobbles once. o.box: the bubble's box over a head's screen point (words.ts doubtBox). */
+  function makeDoubt(posF: (t: number) => Pt, colour: string, ink: string, o: { r: number; size: number; tail: number; pop: number; wobble: number; tilt: number; box: (head: [number, number]) => { x: number; y: number; w: number; h: number } }): Paint {
+    const g = el("g", { opacity: 0 }, L.tags);
+    const inner = el("g", {}, g);
+    const r = o.r, tl = o.tail;
+    // the circle with a short tail down to the head (origin: the tail's tip)
+    el("path", { d: `M${fx(-r * 0.34)} ${fx(-tl - r * 0.06)}A${r} ${r} 0 1 1 ${fx(r * 0.34)} ${fx(-tl - r * 0.06)}L0 0Z`, fill: colour, stroke: COL.sky, "stroke-width": 3, "stroke-linejoin": "round" }, inner);
+    const tx = el("text", { x: 0, y: -tl - r + o.size * 0.36, "text-anchor": "middle", "font-size": o.size, "font-weight": 900, "font-style": STYLE, "font-family": FONT, fill: ink }, inner);
+    tx.textContent = "?";
+    const s = Track(0);
+    let shownAt = -Infinity;
+    const it: Paint = {
+      kind: "doubt", g,
+      show: (t, d = o.pop) => ((shownAt = t), s.to(t, 1, d, "back.out(2.6)"), it),
+      hide: (t, d = 0.2) => (s.to(t, 0, d, "power2.in"), it),
+      render: () => {
+        const sv = s(T);
+        if (sv <= 0.001) return g.setAttribute("opacity", "0");
+        const at = posF(T), c = toCam(V([at[0], at[1], PLAYER_H]));
+        if (c[2] < NEAR) return g.setAttribute("opacity", "0");
+        const head = scr(c), b = o.box([head[0], head[1]]);
+        // one wobble after the pop: a fading swing either side
+        const u = (T - shownAt - o.pop) / o.wobble;
+        const rot = u > 0 && u < 1 ? o.tilt * Math.sin(2 * Math.PI * u) * (1 - u) : 0;
+        g.setAttribute("opacity", Math.min(1, sv * 3).toFixed(3));
+        g.setAttribute("transform", `translate(${fx(b.x + b.w / 2)} ${fx(b.y + b.h)})`);
+        inner.setAttribute("transform", `rotate(${rot.toFixed(2)}) scale(${sv.toFixed(3)})`);
       },
     };
     return add(it);
@@ -569,7 +626,11 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     /** the glowing ring under a moving player: map.spotlight(t => [mx, my], r).show(t).hide(t) */
     spotlight: (pos: (t: number) => Pt, r = 1.4, o?: { color?: string }) => makeSpotlight(pos, r, o),
     /** a plate fixed on the screen whose words follow the time: map.counter(t => "75 m", box).show(t).hide(t) */
-    counter: (textAt: (t: number) => string, box: { x: number; y: number; w: number; h: number; size: number }) => makeCounter(textAt, box),
+    counter: (textAt: (t: number) => string, box: { x: number; y: number; w: number; h: number; size: number }, o?: { edge?: string }) => makeCounter(textAt, box, o),
+    /** the chip mark, a pill fixed on the screen: map.chip(text, box, colour, ink).show(t).hide(t) */
+    chip: (text: string, box: { x: number; y: number; w: number; h: number; size: number }, colour: string, ink: string, pop?: number) => makeChip(text, box, colour, ink, pop),
+    /** the "?" bubble over a moving player: map.doubt(t => [mx, my], colour, ink, o).show(t).hide(t) */
+    doubt: (pos: (t: number) => Pt, colour: string, ink: string, o: Parameters<typeof makeDoubt>[3]) => makeDoubt(pos, colour, ink, o),
     line: (a: At<Pt>, b: At<Pt>, o?: LineOptions) => makeLine(a, b, o),
     /** the ball: map.ball(t => [mx, my], t => height).show(t) */
     ball: (pos: (t: number) => Pt, h?: (t: number) => number) => makeBall(pos, h),

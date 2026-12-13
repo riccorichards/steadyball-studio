@@ -4,7 +4,7 @@
  */
 import type { PlayDef } from "@pss/schema";
 import { PAGE, ZONE_IDS, zoneCentre, zoneDef, type Pt } from "./page";
-import { OPEN } from "./brand";
+import { LIVE, OPEN } from "./brand";
 
 /** Named spots (page metres). A zone id is a spot too: its centre. */
 export const SPOTS: Record<string, Pt> = {
@@ -141,8 +141,10 @@ export const PLAYS: Record<string, PlayDef> = {
   },
 };
 
-/** Brand blocks: their own length on screen (`open`: the beat's d, from min to max). */
+/** Brand blocks: their own length on screen (`open`, `live-open`: the beat's d, from min to max). */
 export const BRAND_BLOCKS: Record<string, { seconds?: number; min?: number; max?: number; built: boolean }> = {
+  /** the brand over moving play, the reel's first beat: the one new reels use (docs/pm/specs/live-open.md; brand.ts LIVE) */
+  "live-open": { seconds: LIVE.seconds, min: LIVE.min, max: LIVE.max, built: true },
   /** the still brand card, the reel's first beat (docs/pm/specs/brand-open.md; brand.ts) */
   open: { seconds: OPEN.seconds, min: OPEN.min, max: OPEN.max, built: true },
   hook: { seconds: 2.4, built: true },

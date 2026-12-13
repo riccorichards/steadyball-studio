@@ -8,7 +8,7 @@
 //    (a render may not fetch files, but it can run a local script);
 // 2. the library (packages/cinema) -> assets/cinema.js;
 // 3. per language, the root file cinema-<id>.html: the library's compositions (compositions/cinema/
-//    stage, titles, captions; open.html and corner.html, or brand.html; endcard.html), each voice line at its beat with its measured
+//    stage, titles, captions; live-open.html or open.html, and corner.html, or brand.html; endcard.html), each voice line at its beat with its measured
 //    length, and the library's sounds; then the HyperFrames CLI renders it.
 // Output: cinematic/<series>/renders/cinematic/<id>-<lang>.mp4. Local only: the voice takes are the
 // files already in assets/voice/<id>/; no AI and no paid call.
@@ -103,6 +103,7 @@ ${[
   clip("stage", "compositions/cinema/stage.html", 0, prog.stageEnd, 0, 1),
   ...(prog.brand.hook ? [clip("brand", "compositions/brand.html", prog.brand.hook.start, prog.brand.hook.d, 1, 2)] : []),
   ...(prog.brand.open ? [clip("open", "compositions/open.html", prog.brand.open.start, prog.brand.open.d, 1, 6)] : []),
+  ...(prog.brand.liveOpen ? [clip("live-open", "compositions/live-open.html", prog.brand.liveOpen.start, prog.brand.liveOpen.d, 9, 6)] : []),
   ...(prog.brand.corner ? [clip("corner", "compositions/corner.html", prog.brand.corner.start, prog.brand.corner.end - prog.brand.corner.start, 8, 5)] : []),
   clip("titles", "compositions/cinema/titles.html", 0, prog.wordsEnd, 2, 3),
   clip("captions", "compositions/cinema/captions.html", 0, prog.wordsEnd, 3, 4, "captions"),

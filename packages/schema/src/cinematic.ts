@@ -138,6 +138,10 @@ export const MarkSchema = z.discriminatedUnion("mark", [
   z.strictObject({ mark: z.literal("counter"), player: z.string().min(1), at: Seconds.default(0), until: z.number().optional(), from: z.number().nonnegative().optional(), unit: z.literal("m").optional(), time: z.boolean().optional() }),
   /** the ball goes in: a white flash, a short camera shake and the crowd */
   z.strictObject({ mark: z.literal("goal"), at: Seconds.default(0) }),
+  /** a pill in the reel's accent under the corner logo ("REASON 1/3", text = copy key); a new chip replaces the one on screen */
+  z.strictObject({ mark: z.literal("chip"), text: CopyKeySchema, at: Seconds.default(0), until: z.number().optional() }),
+  /** a "?" bubble in the reel's accent above one player of the beat's play, following him */
+  z.strictObject({ mark: z.literal("doubt"), player: z.string().min(1), at: Seconds.default(0), until: z.number().optional() }),
 ]);
 
 export const CineRunSchema = z.strictObject({
@@ -284,7 +288,7 @@ export const RuleFrameSchema = z.strictObject({
   size: z.number().positive().optional(),
 });
 
-export const BRANDS = ["open", "hook", "endcard", "next-part"] as const;
+export const BRANDS = ["live-open", "open", "hook", "endcard", "next-part"] as const;
 export const CinematicBeatSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9][\w-]{0,31}$/, "a short beat id such as hook or half-space"),
   d: z.number().positive(),
@@ -313,6 +317,8 @@ export const CinematicSchema = z.strictObject({
   excerpt: z.boolean().optional(),
   /** the small SteadyBall lockup in the top-left corner from the end of the `open` card to the end card (default: on when the reel opens with `open`) */
   cornerLogo: z.boolean().optional(),
+  /** the reel's accent colour: a colour role of the page ("gap" = pink) or a hex (default: cyan); never red or green (the check) */
+  accent: z.union([Hex, z.string().regex(/^[a-z][a-z0-9-]*$/, "a colour role such as gap, or a hex such as #FF7AC6")]).optional(),
   beats: z.array(CinematicBeatSchema).min(1),
 });
 

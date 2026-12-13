@@ -6,7 +6,7 @@ import { copyAt, type Program } from "./compile";
 import { PAGE } from "./page";
 import { createScene, type SceneOptions } from "./scene";
 import type { FaceMeasure } from "./brand";
-import { SPOT_TAG, counterBox } from "./words";
+import { DOUBT, MARK_CHIP, SPOT_TAG, chipBox, counterBox, doubtBox } from "./words";
 import { counterText } from "./lang";
 import { estimateWidth } from "./fit";
 
@@ -50,13 +50,19 @@ export function buildStage(svg: SVGSVGElement, prog: Program, copy: unknown, opt
     const it = map.paint(words(copy, p.text), p.spot, { ...(p.h ? { h: p.h } : {}), ...(p.colour ? { color: p.colour } : {}) }).show(p.t);
     if (p.hide != null) it.hide(p.hide);
   }
+  // the spotlight's ring and tag, the counter's edge, the chip and the "?" bubble: the reel's accent (default cyan)
   for (const s of prog.spotlights) {
-    map.spotlight(s.pos, s.r).show(s.t).hide(s.hide);
-    if (s.label) map.tag(words(copy, s.label), SPOT_TAG.colour, s.pos, { size: SPOT_TAG.size, ink: SPOT_TAG.ink, lift: SPOT_TAG.lift }).show(s.t + 0.15).hide(s.hide);
+    map.spotlight(s.pos, s.r, { color: prog.accent }).show(s.t).hide(s.hide);
+    if (s.label) map.tag(words(copy, s.label), prog.accent, s.pos, { size: SPOT_TAG.size, ink: prog.accentInk, lift: SPOT_TAG.lift }).show(s.t + 0.15).hide(s.hide);
   }
   const lang = opts.lang ?? "en", measure: FaceMeasure = opts.measure ?? ((_f, s, px) => estimateWidth(s, px));
   for (const c of prog.counters)
-    map.counter((t) => counterText(c.metres(t), c.seconds ? c.seconds(t) : null, lang), counterBox(c, lang, measure)).show(c.t).hide(c.hide);
+    map.counter((t) => counterText(c.metres(t), c.seconds ? c.seconds(t) : null, lang), counterBox(c, lang, measure), { edge: prog.accent }).show(c.t).hide(c.hide);
+  for (const c of prog.chips) {
+    const box = chipBox(words(copy, c.text), lang, measure);
+    map.chip(box.text, box, prog.accent, prog.accentInk, MARK_CHIP.pop).show(c.t).hide(c.hide, c.replaced ? 0.1 : 0.2);
+  }
+  for (const d of prog.doubts) map.doubt(d.pos, prog.accent, prog.accentInk, { ...DOUBT, box: doubtBox }).show(d.t).hide(d.hide);
   // the order the original scene made them in: players, then the ball of each beat
   const beatsWithActors = [...new Set([...prog.players.map((p) => p.beat), ...prog.balls.map((b) => b.beat)])];
   for (const id of beatsWithActors) {

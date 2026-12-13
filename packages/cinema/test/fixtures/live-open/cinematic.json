@@ -1,0 +1,203 @@
+{
+  "kind": "cinematic",
+  "id": "live-open-test",
+  "series": "box-to-box",
+  "page": "playbook/box-to-box.md",
+  "copy": "copy.json",
+  "excerpt": true,
+  "accent": "gap",
+  "beats": [
+    {
+      "id": "open",
+      "d": 1.5,
+      "brand": "live-open",
+      "shot": {
+        "type": "follow",
+        "player": "8"
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                32,
+                30
+              ],
+              "runs": [
+                {
+                  "to": [
+                    37,
+                    52
+                  ],
+                  "at": 0,
+                  "d": 3.4,
+                  "ease": "power1.inOut"
+                }
+              ]
+            },
+            {
+              "id": "t6",
+              "kit": "away",
+              "at": [
+                38,
+                44
+              ],
+              "runs": [
+                {
+                  "to": [
+                    36,
+                    40
+                  ],
+                  "at": 0.2,
+                  "d": 1.6,
+                  "ease": "power1.inOut"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "8",
+              "at": 0,
+              "d": 3.4
+            }
+          ]
+        },
+        "at": 0,
+        "hide": 1.5
+      },
+      "focus": {
+        "players": [
+          "8"
+        ],
+        "ball": true
+      }
+    },
+    {
+      "id": "doubt",
+      "d": 5,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              34,
+              77
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 42,
+            "hold": true
+          },
+          {
+            "at": 5,
+            "on": [
+              34,
+              77
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 42,
+            "hold": true
+          }
+        ]
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "cb-l",
+              "kit": "away",
+              "at": [
+                29,
+                80
+              ]
+            },
+            {
+              "id": "cb-r",
+              "kit": "away",
+              "at": [
+                39,
+                80
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                34,
+                66
+              ],
+              "runs": [
+                {
+                  "to": [
+                    34,
+                    82
+                  ],
+                  "at": 0.8,
+                  "d": 2.4,
+                  "ease": "power1.inOut"
+                }
+              ]
+            }
+          ]
+        },
+        "at": 0
+      },
+      "marks": [
+        {
+          "mark": "chip",
+          "text": "reason.1",
+          "at": 0.3,
+          "until": 7
+        },
+        {
+          "mark": "doubt",
+          "player": "cb-l",
+          "at": 1.4,
+          "until": 4.6
+        },
+        {
+          "mark": "doubt",
+          "player": "cb-r",
+          "at": 1.55,
+          "until": 4.6
+        }
+      ],
+      "caption": {
+        "key": "where",
+        "at": 0.5,
+        "until": 4.8
+      },
+      "focus": {
+        "players": [
+          "9",
+          "cb-l",
+          "cb-r"
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "d": 3,
+      "shot": {
+        "type": "hold",
+        "on": "middle",
+        "yaw": 0,
+        "elev": 54,
+        "dist": 120
+      },
+      "marks": [
+        {
+          "mark": "chip",
+          "text": "reason.2",
+          "at": 0.4
+        }
+      ]
+    }
+  ]
+}

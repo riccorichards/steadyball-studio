@@ -5,7 +5,7 @@
  * these boxes (the browser measures with the real fonts); check.ts measures the same boxes, so a
  * line that can't fit fails the check instead of running off the frame.
  */
-import { TEXT_PLATE, largestFit, wrapLines, type BrandBox, type BrandFace, type BrandLine, type FaceMeasure } from "./brand";
+import { TEXT_PLATE, cornerLayout, largestFit, wrapLines, type BrandBox, type BrandFace, type BrandLine, type FaceMeasure } from "./brand";
 import { COUNTER, type CounterOp } from "./compile";
 import { PLATE, stack } from "./fit";
 import { caps, counterText } from "./lang";
@@ -201,4 +201,24 @@ export function counterBox(c: CounterOp, lang: string, measure: FaceMeasure): Br
   const widest = counterText(c.most.metres, c.most.seconds, lang).replace(/\d/g, "8");
   const w = measure("chip", widest, size, lang) + size * 0.9 + 2 * PLATE.skew;
   return { x: 510 - w / 2, y: COUNTER.cy[c.place] - COUNTER.h / 2, w, h: COUNTER.h, size };
+}
+
+/** The chip mark (docs/pm/specs/live-open.md 3): a pill in the reel's accent, left-aligned under the
+ *  corner logo; its words in caps, in the chip face, shrunk (never wrapped) until it fits `maxW`. */
+export const MARK_CHIP = { size: 34, sizeKa: 32, min: 22, padX: 24, h: 1.5, gap: 14, maxW: 560, pop: 0.6 } as const;
+/** The chip's pill in one language: its box (the pill), font px, the caps text, and whether it fits. */
+export function chipBox(text: string, lang: string, measure: FaceMeasure): BrandBox & { size: number; text: string; fits: boolean } {
+  const C = MARK_CHIP, words = caps(text, lang), corner = cornerLayout(measure).box;
+  const w = (px: number) => measure("chip", words, px, lang) + 2 * C.padX;
+  let px: number = lang === "ka" ? C.sizeKa : C.size;
+  while (px > C.min && w(px) > C.maxW) px--;
+  return { x: corner.x, y: corner.y + corner.h + C.gap, w: w(px), h: px * C.h, size: px, text: words, fits: w(px) <= C.maxW };
+}
+
+/** The doubt mark: a "?" bubble (radius r px, its tail `tail` px) `above` px over the player's head, screen px at any zoom. */
+export const DOUBT = { r: 40, size: 60, tail: 14, above: 8, pop: 0.35, wobble: 0.45, tilt: 14 } as const;
+/** The bubble's box (circle and tail) over a head at screen point [x, y]. */
+export function doubtBox(head: readonly [number, number]): BrandBox {
+  const D = DOUBT, h = 2 * D.r + D.tail;
+  return { x: head[0] - D.r, y: head[1] - D.above - h, w: 2 * D.r, h };
 }

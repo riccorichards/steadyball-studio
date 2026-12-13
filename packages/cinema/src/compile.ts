@@ -7,7 +7,7 @@
 import type { CamPose, Cinematic, CinematicBeat, Focus, PlayDef, Shot, VoiceMood } from "@pss/schema";
 import { BRAND_BLOCKS, EDGES, PLAYS, spotOf, zoneRect } from "./library";
 import { NEAR, PLAYER_H, V, camera as cameraAt, ease as builtinEase, frame, scr, spline, toCam, type CamKey, type EaseResolver, type Pose } from "./maths";
-import { PAGE, inkOn, zoneDef, type Pt } from "./page";
+import { PAGE, accentOf, inkFor, inkOn, zoneDef, type Pt } from "./page";
 import { actionClock, compilePlay, type CompiledPlay } from "./play";
 
 export interface BeatTimes {
@@ -52,6 +52,10 @@ export interface CounterOp {
   /** where its plate stands: the slot (COUNTER) its player never runs through, bottom first */
   place: "bottom" | "top";
 }
+/** The chip mark: a pill under the corner logo from t to hide (a new chip hides the one before it). */
+export interface ChipOp { beat: string; text: string; t: number; hide: number; replaced: boolean }
+/** The doubt mark: a "?" bubble over one player, following him. */
+export interface DoubtOp { beat: string; player: string; pos: (t: number) => Pt; t: number; hide: number }
 export interface BallOp { beat: string; pos: (t: number) => Pt; h: (t: number) => number; show: number; hide: number }
 export interface TitleOp { beat: string; key: string; style: "card" | "zone"; start: number; end: number; first: boolean; bar?: string; ink: string }
 export interface CaptionOp { beat: string; key: string; start: number; end: number }
@@ -62,6 +66,9 @@ export interface Program {
   id: string;
   series: string;
   total: number;
+  /** the reel's accent colour (the file's accent; default cyan) and the ink on it */
+  accent: string;
+  accentInk: string;
   /** the pitch is drawn until here (the end card's sheet slides over it) */
   stageEnd: number;
   /** the titles and captions layer ends here */
@@ -81,6 +88,8 @@ export interface Program {
     hook?: { start: number; d: number };
     /** the still brand card (the reel's first beat) */
     open?: { start: number; d: number };
+    /** the brand over moving play (the reel's first beat; docs/pm/specs/live-open.md) */
+    liveOpen?: { start: number; d: number };
     /** the corner logo: from the end of the open card to the start of the end card */
     corner?: { start: number; end: number };
     endcard?: { start: number; d: number; title?: string };
@@ -93,6 +102,8 @@ export interface Program {
   marks: MarkOp[];
   spotlights: SpotlightOp[];
   counters: CounterOp[];
+  chips: ChipOp[];
+  doubts: DoubtOp[];
   /** the goal moments: the white flash, the camera's shake (in camera) and the crowd */
   goals: number[];
   sfx: SfxOp[];
@@ -231,9 +242,10 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
 
   const prog: Program = {
     id: list.id, series: list.series, total, stageEnd, wordsEnd, beats,
+    accent: accentOf(list.accent), accentInk: inkFor(accentOf(list.accent)),
     camera: () => DEFAULT_POSE,
     zoneOps: [], tags: [], lines: [], paints: [], players: [], balls: [], titles: [], captions: [], voices: [],
-    brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], spotlights: [], counters: [], goals: [], sfx: [], mysteries: [],
+    brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], spotlights: [], counters: [], chips: [], doubts: [], goals: [], sfx: [], mysteries: [],
     focus: (id, t) => {
       const b = beats.find((x) => x.id === id);
       if (!b) return undefined;
@@ -255,6 +267,11 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     // brand blocks
     if (beat.brand === "hook") prog.brand.hook = { start: T0, d: Math.min(d, BRAND_BLOCKS.hook!.seconds!) };
     if (beat.brand === "open" && !prog.brand.open) prog.brand.open = { start: T0, d };
+    if (beat.brand === "live-open" && !prog.brand.liveOpen) {
+      prog.brand.liveOpen = { start: T0, d };
+      // the whoosh under the topic's slam
+      prog.sfx.push({ src: swoosh, start: T0 + 0.02, d: 0.5, volume: 0.5 });
+    }
     if (beat.brand === "endcard" || beat.brand === "next-part") {
       const title = typeof beat.title === "string" ? beat.title : beat.title?.key;
       prog.brand.endcard = { start: T0, d, ...(title ? { title } : {}) };
@@ -294,8 +311,13 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     // marks (a spotlight or a counter follows a player of the play: made once the play is)
     const onPlayers: Extract<NonNullable<CinematicBeat["marks"]>[number], { player: string }>[] = [];
     for (const m of beat.marks ?? []) {
-      if (m.mark === "spotlight" || m.mark === "counter") {
+      if (m.mark === "spotlight" || m.mark === "counter" || m.mark === "doubt") {
         onPlayers.push(m);
+        continue;
+      }
+      if (m.mark === "chip") {
+        prog.chips.push({ beat: beat.id, text: m.text, t: at(m.at), hide: at(m.until, d), replaced: false });
+        prog.sfx.push({ src: ding, start: at(m.at) - 0.02, d: 1.045, volume: 0.45 });
         continue;
       }
       if (m.mark === "goal") {
@@ -335,7 +357,8 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
           return { def, cp, slow, start: at(pt.at), clock: actionClock(at(pt.at), cp.length, T0, slow, listOf(pt.freeze), pt.rewind), rewind: pt.rewind };
         });
       if (parts.length) {
-        const show = at(ref.show, 0.2), hide = at(ref.hide, d - 0.15), linesHide = ref.linesHide != null ? at(ref.linesHide) : hide - 0.1;
+        // the live open's players are on the pitch from frame 1 (their 0.3 s fade-in done by then)
+        const show = at(ref.show, beat.brand === "live-open" ? -0.3 : 0.2), hide = at(ref.hide, d - 0.15), linesHide = ref.linesHide != null ? at(ref.linesHide) : hide - 0.1;
         const zoneColour = ref.zone ? PAGE.colour[zoneDef(ref.zone)?.colour ?? "lanes"] : "#FFFFFF";
         /** the part playing at reel time t */
         const active = (t: number) => {
@@ -394,7 +417,8 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
       const p = prog.players.find((q) => q.beat === beat.id && q.id === m.player);
       if (!p) continue; // the check names it
       const t0 = at(m.at), t1 = Math.min(at(m.until, d), p.hide);
-      if (m.mark === "spotlight") prog.spotlights.push({ beat: beat.id, player: m.player, pos: p.pos, t: t0, hide: t1, r: m.r ?? 1.4, ...(m.label ? { label: m.label } : {}) });
+      if (m.mark === "doubt") prog.doubts.push({ beat: beat.id, player: m.player, pos: p.pos, t: t0, hide: t1 });
+      else if (m.mark === "spotlight") prog.spotlights.push({ beat: beat.id, player: m.player, pos: p.pos, t: t0, hide: t1, r: m.r ?? 1.4, ...(m.label ? { label: m.label } : {}) });
       else {
         // the metres along his real path, sampled 30 times a second
         const step = 1 / 30, cum: number[] = [0];
@@ -430,7 +454,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
 
     // words
     // the open card draws its own words (copy key "open"); the end cards theirs
-    if (beat.title && beat.brand !== "endcard" && beat.brand !== "next-part" && beat.brand !== "open") {
+    if (beat.title && beat.brand !== "endcard" && beat.brand !== "next-part" && beat.brand !== "open" && beat.brand !== "live-open") {
       const tt = typeof beat.title === "string" ? { key: beat.title } : beat.title;
       const c = opts.copy?.[tt.key] as Record<string, unknown> | undefined;
       const style = tt.style ?? (c && "l1" in c ? "card" : "zone");
@@ -460,7 +484,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
   // the pitch is drawn until the camera's last pose (the end card's sheet slides over it), at least
   // until the end card starts; the words until the last title or caption leaves
   // the corner logo: on by default after an open card, until the end card (or the reel's end)
-  const open = prog.brand.open;
+  const open = prog.brand.open ?? prog.brand.liveOpen;
   if (open && list.cornerLogo !== false) {
     const start = open.start + open.d, end = endBeat ? endBeat.start : total;
     if (end > start) prog.brand.corner = { start, end };
@@ -471,6 +495,13 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     prog.wordsEnd = Math.max(endBeat.start, ...prog.titles.map((t) => t.end), ...prog.captions.map((c) => c.end));
     for (const op of prog.zoneOps) if (op.op === "breathe" && op.until === stageEnd) op.until = prog.stageEnd;
   }
+  // one chip on screen at a time: a new chip replaces the one before it; none over the end card
+  prog.chips.sort((a, b) => a.t - b.t);
+  prog.chips.forEach((c, i) => {
+    const next = prog.chips[i + 1];
+    if (next && next.t < c.hide) (c.hide = next.t), (c.replaced = true);
+    if (endBeat) c.hide = Math.min(c.hide, endBeat.start);
+  });
   prog.sfx.sort((a, b) => a.start - b.start);
   for (const s of prog.sfx) s.start = Math.max(0, +s.start.toFixed(3));
   return prog;

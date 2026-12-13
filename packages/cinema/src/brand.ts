@@ -143,6 +143,30 @@ export interface OpenLayout {
   problems: string[];
 }
 
+/** The topic (l1 white, l2 on its bar) at one size: the fewest lines first, both on one line down to
+ *  `floor` of the largest size, then l2 on two, both on two, then three (long Georgian). */
+function fitTopic(l1: string, l2: string, hi: number, min: number, W: number, barPad: number, floor: number, disp: (s: string, px: number) => number, problems: string[]) {
+  let topic: { size: number; L1: string[]; L2: string[] } | undefined;
+  for (const [n1, n2, lo] of [[1, 1, Math.round(hi * floor)], [1, 2, min], [2, 2, min], [2, 3, min], [3, 3, min]] as const) {
+    for (let px = hi; px >= lo && !topic; px--) {
+      const a = lines(l1, px, W, disp, n1), b = lines(l2, px, W - barPad, disp, n2);
+      if (a && b) topic = { size: px, L1: a, L2: b };
+    }
+    if (topic) break;
+  }
+  if (!topic) problems.push(`the topic doesn't fit ${W} px at ${min} px`);
+  return { size: topic?.size ?? min, L1: topic?.L1 ?? stack(l1) ?? [l1], L2: topic?.L2 ?? stack(l2) ?? [l2] };
+}
+/** The series chip: one line, letter-spaced, in a pill, shrunk until it fits W. */
+function fitSeriesChip(chipText: string, lang: string, W: number, measure: FaceMeasure, problems: string[]) {
+  const C = OPEN.chip, ka = lang === "ka";
+  const chipW = (px: number) => measure("chip", chipText, px, lang) + px * (ka ? C.spacingKa : C.spacing) * [...chipText].length + C.pad;
+  let chipPx: number = ka ? C.maxKa : C.max;
+  while (chipText && chipPx > C.min && chipW(chipPx) > W) chipPx--;
+  if (chipText && chipW(chipPx) > W) problems.push(`the series chip doesn't fit ${W} px at ${C.min} px`);
+  return { chipW, chipPx };
+}
+
 /** The open card in one language. */
 export function openLayout(t: OpenTexts, lang: string, measure: FaceMeasure): OpenLayout {
   const ka = lang === "ka", W = OPEN.width, problems: string[] = [];
@@ -153,17 +177,7 @@ export function openLayout(t: OpenTexts, lang: string, measure: FaceMeasure): Op
   // the topic: one size for both lines; l2 on its bar needs the bar's padding
   // fewest lines first: both on one line (down to 80 % of the largest size), then l2 on two, then both
   // on two, then three (long Georgian)
-  const hi = ka ? T.maxKa : T.max;
-  let topic: { size: number; L1: string[]; L2: string[] } | undefined;
-  for (const [n1, n2, lo] of [[1, 1, Math.round(hi * 0.8)], [1, 2, T.min], [2, 2, T.min], [2, 3, T.min], [3, 3, T.min]] as const) {
-    for (let px = hi; px >= lo && !topic; px--) {
-      const a = lines(l1, px, W, disp, n1), b = lines(l2, px, W - T.barPad, disp, n2);
-      if (a && b) topic = { size: px, L1: a, L2: b };
-    }
-    if (topic) break;
-  }
-  if (!topic) problems.push(`the topic doesn't fit ${W} px at ${T.min} px`);
-  const size = topic?.size ?? T.min, L1 = topic?.L1 ?? stack(l1) ?? [l1], L2 = topic?.L2 ?? stack(l2) ?? [l2];
+  const { size, L1, L2 } = fitTopic(l1, l2, ka ? T.maxKa : T.max, T.min, W, T.barPad, 0.8, disp, problems);
   const S = OPEN.sub, G = OPEN.slogan, C = OPEN.chip;
   const P = TEXT_PLATE.padX * 2;
   const sub = t.sub ? largest([t.sub], ka ? S.maxKa : S.max, S.min, W - P, body) : null;
@@ -172,10 +186,7 @@ export function openLayout(t: OpenTexts, lang: string, measure: FaceMeasure): Op
   if (!slo.fits) problems.push(`the slogan doesn't fit two lines of ${W} px at ${G.min} px`);
   // the chip: one line, letter-spaced, in a pill
   const chipText = t.label ? caps(t.label, lang) : "";
-  const chipW = (px: number) => measure("chip", chipText, px, lang) + px * (ka ? C.spacingKa : C.spacing) * [...chipText].length + C.pad;
-  let chipPx: number = ka ? C.maxKa : C.max;
-  while (chipText && chipPx > C.min && chipW(chipPx) > W) chipPx--;
-  if (chipText && chipW(chipPx) > W) problems.push(`the series chip doesn't fit ${W} px at ${C.min} px`);
+  const { chipW, chipPx } = fitSeriesChip(chipText, lang, W, measure, problems);
   // the lockup: about 60 % of the frame, its word never bigger than the topic
   const per = LOCKUP.mark + LOCKUP.gap + measure("word", LOCKUP.word, 1, "en");
   const lockW = Math.min(1080 * OPEN.lockupShare, size * 0.9 * per);
@@ -220,5 +231,114 @@ export function openParts(o: OpenLayout): [string, BrandBox][] {
     ...o.l2.map((l, i): [string, BrandBox] => [`open topic line ${o.l1.length + i + 1}`, l.box]),
     ...o.sub.map((l, i): [string, BrandBox] => [`open question line ${i + 1}`, l.box]),
     ...o.slogan.map((l, i): [string, BrandBox] => [`open slogan line ${i + 1}`, l.box]),
+  ];
+}
+
+/** The live open's numbers (docs/pm/specs/live-open.md 1): the brand over moving play. */
+export const LIVE = {
+  /** the beat's default length, and the range the check allows */
+  seconds: 1.5,
+  min: 1.2,
+  max: 2.5,
+  /** every part is on screen by this many seconds into the beat */
+  readableBy: 0.4,
+  /** the brand group leaves up and out over the beat's last `leave` seconds */
+  leave: 0.2,
+  cx: 510,
+  width: 840,
+  /** the lockup's width, share of the 1080 px frame, and its top */
+  lockupShare: 0.45,
+  top: 230,
+  /** the bottom group (question, slogan) ends here */
+  bottom: 1560,
+  topic: { max: 104, maxKa: 96, min: 52, lh: 1.04, lhKa: 1.18, barPad: 36 },
+  /** px between the parts: lockup / chip / topic l1-l2 / question-slogan */
+  gap: { lockup: 30, chip: 16, l1l2: 6, sub: 18 },
+  /** px of soft dark gradient beyond each text group (behind the top and bottom groups only) */
+  shade: 110,
+  /** the topic's slam: each word from this scale, `gap` s apart (60-80 ms; closer for many words, so all is in by readableBy) */
+  slam: { from: 1.25, first: 0.04, gap: 0.07, minGap: 0.035, fade: 0.06, settle: 0.2 },
+} as const;
+
+/** When each of the topic's n words slams in (seconds into the beat): `slam.gap` apart, closer when
+ *  there are so many words that the last would not be fully opaque by `readableBy`. */
+export function slamTimes(n: number): number[] {
+  const S = LIVE.slam, room = LIVE.readableBy - S.first - S.fade;
+  const gap = n > 1 ? Math.max(S.minGap, Math.min(S.gap, room / (n - 1))) : 0;
+  return Array.from({ length: n }, (_, i) => +(S.first + i * gap).toFixed(4));
+}
+
+export interface LiveOpenLayout extends Omit<OpenLayout, "box"> {
+  /** the top group (lockup, chip, topic) and the bottom group (question, slogan) */
+  top: BrandBox;
+  bottom: BrandBox;
+  /** the soft dark gradients behind the groups: from the frame's top edge, and to its bottom edge */
+  shades: { top: BrandBox; bottom: BrandBox };
+}
+
+/** The live open in one language: the lockup at the top, the series chip and the topic in the upper
+ *  third, the question and the slogan in the lower third; the middle of the frame stays for the play. */
+export function liveOpenLayout(t: OpenTexts, lang: string, measure: FaceMeasure): LiveOpenLayout {
+  const ka = lang === "ka", W = LIVE.width, problems: string[] = [];
+  const disp = (s: string, px: number) => measure("display", s, px, lang);
+  const body = (s: string, px: number) => measure("body", s, px, lang);
+  const T = LIVE.topic, S = OPEN.sub, G = OPEN.slogan, C = OPEN.chip, Gp = LIVE.gap, P = TEXT_PLATE.padX * 2;
+  const { size, L1, L2 } = fitTopic(caps(t.l1, lang), caps(t.l2, lang), ka ? T.maxKa : T.max, T.min, W, T.barPad, 0.75, disp, problems);
+  const sub = t.sub ? largest([t.sub], ka ? S.maxKa : S.max, S.min, W - P, body) : null;
+  if (sub && !sub.fits) problems.push(`the question doesn't fit two lines of ${W} px at ${S.min} px`);
+  const slo = largest([t.slogan], ka ? G.maxKa : G.max, G.min, W - P, body);
+  if (!slo.fits) problems.push(`the slogan doesn't fit two lines of ${W} px at ${G.min} px`);
+  const chipText = t.label ? caps(t.label, lang) : "";
+  const { chipW, chipPx } = fitSeriesChip(chipText, lang, W, measure, problems);
+  const centred = (text: string, px: number, w: number, y: number, h: number): BrandLine => ({ text, size: px, box: { x: LIVE.cx - w / 2, y, w, h } });
+
+  // the top group, from LIVE.top down
+  let y: number = LIVE.top;
+  const lock = lockup(1080 * LIVE.lockupShare, { cx: LIVE.cx, y }, measure);
+  const out: LiveOpenLayout = {
+    lockup: lock, l1: [], l2: [], sub: [], slogan: [], fits: false, problems,
+    top: { x: 0, y: 0, w: 0, h: 0 }, bottom: { x: 0, y: 0, w: 0, h: 0 }, shades: { top: { x: 0, y: 0, w: 0, h: 0 }, bottom: { x: 0, y: 0, w: 0, h: 0 } },
+  };
+  y += lock.box.h + Gp.lockup;
+  if (chipText) {
+    const h = chipPx + C.h;
+    out.chip = centred(chipText, chipPx, chipW(chipPx), y, h);
+    y += h + Gp.chip;
+  }
+  const lh = size * (ka ? T.lhKa : T.lh);
+  for (const l of L1) (out.l1.push(centred(l, size, disp(l, size), y, lh)), (y += lh));
+  y += Gp.l1l2;
+  for (const l of L2) (out.l2.push(centred(l, size, disp(l, size) + T.barPad, y, lh)), (y += lh));
+
+  // the bottom group, up from LIVE.bottom
+  const subLh = sub ? sub.size * (ka ? S.lhKa : S.lh) : 0, sloLh = slo.size * (ka ? G.lhKa : G.lh);
+  const subLines = sub ? sub.lines[0]! : [], sloLines = slo.lines[0]!;
+  let b = LIVE.bottom - sloLines.length * sloLh - (subLines.length ? subLines.length * subLh + Gp.sub : 0);
+  for (const l of subLines) (out.sub.push(centred(l, sub!.size, body(l, sub!.size) + P, b, subLh)), (b += subLh));
+  if (subLines.length) b += Gp.sub;
+  for (const l of sloLines) (out.slogan.push(centred(l, slo.size, body(l, slo.size) + P, b, sloLh)), (b += sloLh));
+
+  const bounds = (bs: BrandBox[]): BrandBox => {
+    const x0 = Math.min(...bs.map((q) => q.x)), y0 = Math.min(...bs.map((q) => q.y));
+    return { x: x0, y: y0, w: Math.max(...bs.map((q) => q.x + q.w)) - x0, h: Math.max(...bs.map((q) => q.y + q.h)) - y0 };
+  };
+  out.top = bounds([lock.box, ...(out.chip ? [out.chip.box] : []), ...[...out.l1, ...out.l2].map((l) => l.box)]);
+  out.bottom = bounds([...out.sub, ...out.slogan].map((l) => l.box));
+  if (out.top.y + out.top.h > out.bottom.y) problems.push("the topic runs into the question: shorter words");
+  const sh = LIVE.shade;
+  out.shades = { top: { x: 0, y: 0, w: 1080, h: out.top.y + out.top.h + sh }, bottom: { x: 0, y: out.bottom.y - sh, w: 1080, h: 1920 - (out.bottom.y - sh) } };
+  out.fits = !problems.length;
+  return out;
+}
+
+/** Every text part of the live open, named, for the check. */
+export function liveOpenParts(o: LiveOpenLayout): [string, BrandBox][] {
+  return [
+    ["live-open logo", o.lockup.box],
+    ...(o.chip ? ([["live-open series chip", o.chip.box]] as [string, BrandBox][]) : []),
+    ...o.l1.map((l, i): [string, BrandBox] => [`live-open topic line ${i + 1}`, l.box]),
+    ...o.l2.map((l, i): [string, BrandBox] => [`live-open topic line ${o.l1.length + i + 1}`, l.box]),
+    ...o.sub.map((l, i): [string, BrandBox] => [`live-open question line ${i + 1}`, l.box]),
+    ...o.slogan.map((l, i): [string, BrandBox] => [`live-open slogan line ${i + 1}`, l.box]),
   ];
 }

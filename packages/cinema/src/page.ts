@@ -160,6 +160,32 @@ export function inkOn(colour: string): string {
   return c === PAGE.colour.buildup || c === PAGE.colour.half ? "#FFFFFF" : PAGE.labelInk;
 }
 
+/** The reel's accent colour (docs/pm/specs/live-open.md 2): the file's `accent`, a colour role of the
+ *  page or a hex; default today's cyan. Zone colours never change with it. */
+export const ACCENT_DEFAULT: string = PAGE.colour.pocket;
+/** The accent's hex: a role's colour, the hex itself, the default when there is none; undefined when unknown. */
+export function accentColour(accent: string | undefined): string | undefined {
+  if (accent == null) return ACCENT_DEFAULT;
+  if (/^#[0-9a-fA-F]{6}$/.test(accent)) return accent.toUpperCase();
+  return (PAGE.colour as Record<string, string>)[accent];
+}
+/** The accent's hex, falling back to the default (an unknown accent is the check's finding). */
+export const accentOf = (accent: string | undefined): string => accentColour(accent) ?? ACCENT_DEFAULT;
+/** WCAG relative luminance of a hex colour. */
+export function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * ch(n >> 16) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+}
+const contrast = (a: string, b: string) => {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+/** The text on an accent plate: the label ink on a light accent, white on a dark one (the higher contrast). */
+export function inkFor(colour: string): string {
+  return contrast(colour, PAGE.labelInk) >= contrast(colour, "#FFFFFF") ? PAGE.labelInk : "#FFFFFF";
+}
+
 /** Each series: its page, the HyperFrames project folder under cinematic/ it renders in, and how long a reel may be. */
 export const SERIES: Record<string, { page: string; project: string; minSeconds: number; maxSeconds: number }> = {
   "pitch-map": { page: "playbook/pitch-map.md", project: "pitch-map", minSeconds: 35, maxSeconds: 45 },

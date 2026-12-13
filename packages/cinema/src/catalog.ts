@@ -10,7 +10,7 @@ import {
   VOICE_MOODS, VoiceSchema, ZONE_ACTIONS, ZoneActionSchema,
 } from "@pss/schema";
 import { BRAND_BLOCKS, EDGES, PLAYS, SPOTS } from "./library";
-import { SERIES, ZONES } from "./page";
+import { PAGE, SERIES, ZONES } from "./page";
 
 /** "Use it for", per block. A block with no line here fails the catalog test. */
 export const USE: Record<string, string> = {
@@ -41,6 +41,8 @@ export const USE: Record<string, string> = {
   "mark/spotlight": "a glowing ring under one player of the play that follows him (label: a copy key on a tag above him): the star, readable on a phone",
   "mark/counter": "a big plate counting the metres a player runs from at (from + his real path; time: the seconds too, \"75 m · 12 s\"); it takes the slot (above the captions, else under the titles) he never runs through",
   "mark/goal": "the ball goes in (needs a shot in the play): a white flash, a short camera shake and the crowd (cheer.mp3); the net ripple is the shot's net",
+  "mark/chip": "a pill in the reel's accent under the corner logo that pops in with a soft ding; one at a time, a new chip replaces the old (until: default the beat's end). E.g. `{\"mark\": \"chip\", \"text\": \"reason.1\", \"at\": 0.3}` (copy reason.1 = \"Reason 1/3\")",
+  "mark/doubt": "a \"?\" bubble in the reel's accent over one player of the play, following him; pops in, wobbles once; two at once are fine (two defenders looking at each other). E.g. `{\"mark\": \"doubt\", \"player\": \"their-cb\", \"at\": 1.2, \"until\": 3}`",
   // ball events (play.def.ball[].type)
   "ball/pass": "a pass along the grass from a player to a spot or a player",
   "ball/dribble": "the ball stays at a player's foot while he runs",
@@ -51,7 +53,8 @@ export const USE: Record<string, string> = {
   "time/freeze": "the play stands still for a moment",
   "time/rewind": "the play runs back to action second `to` with the rewind look (wrong way, then right way)",
   // brand blocks (beat.brand)
-  "brand/open": "the still brand card, the reel's first beat (d 1.5 s, 1.2-2.0): logo lockup, series chip (open.label), topic (open.l1, open.l2 on the cyan bar), question (open.sub), slogan (end.slogan); its voice (open.voice) may run into beat 2. Then the corner logo",
+  "brand/live-open": "NEW REELS USE THIS: the brand over moving play, the reel's first beat (d 1.5 s, 1.2-2.5) with a shot (and a play: its players on the pitch from frame 1): logo at the top, series chip and topic (open.l2 on the accent bar) slamming in, question (open.sub) and slogan at the bottom, all in by 0.4 s; same copy keys as open; its voice may run into beat 2. Then the corner logo",
+  "brand/open": "the still brand card, the reel's first beat (d 1.5 s, 1.2-2.0): logo lockup, series chip (open.label), topic (open.l1, open.l2 on the cyan bar), question (open.sub), slogan (end.slogan); its voice (open.voice) may run into beat 2. Then the corner logo. Kept for the posted reels; new reels use live-open",
   "brand/hook": "the logo and slogan over the opening beat (2.4 s); kept for the posted reels, new reels use open",
   "brand/endcard": "the locked end card: title (l1, l2, sub), slogan, call to action; may carry a voice line (end.voice: the spoken slogan)",
   "brand/next-part": "the end card that teases the next part (title key with l1, l2, sub); may carry a voice line (end.voice)",
@@ -148,7 +151,8 @@ export function catalogMarkdown(): string {
   );
 
   h("File and beat");
-  L.push(`- file {kind: "cinematic", id, series (${Object.keys(SERIES).join(", ")}), page, copy?, excerpt?, cornerLogo?, beats}`);
+  L.push(`- file {kind: "cinematic", id, series (${Object.keys(SERIES).join(", ")}), page, copy?, excerpt?, cornerLogo?, accent?, beats}`);
+  L.push(`- \`accent\`: the reel's colour, a colour role (${Object.keys(PAGE.colour).map(code).join(", ")}) or a hex; default \`pocket\` cyan; never red or green. It colours the live open's bar and flash, the chip, the spotlight and its tag, the counter's edge and the "?" bubble (ink by contrast); zones keep their colours.`);
   L.push(`- beat {${fields(CinematicBeatSchema)}}`);
 
   h("Camera shots (`shot`)");
@@ -188,7 +192,7 @@ export function catalogMarkdown(): string {
   for (const b of BRANDS) row(b, "", `${use(`brand/${b}`)}${BRAND_BLOCKS[b]?.built ? "" : " (not built yet)"}`);
   L.push(
     "",
-    "- `cornerLogo` (file, bool): the small SteadyBall lockup in the top-left corner (about 22 % of the frame wide, 85 % opacity, a 0.3 s fade-in), from the end of the `open` card to the end card. On by default when the reel opens with `open`; `\"cornerLogo\": false` turns it off.",
+    "- `cornerLogo` (file, bool): the small SteadyBall lockup in the top-left corner (about 22 % of the frame wide, 85 % opacity, a 0.3 s fade-in), from the end of the `open` or `live-open` beat to the end card. On by default after either; `\"cornerLogo\": false` turns it off.",
     "- Copy keys: `open.label` (series chip, \"\" = none), `open.l1`, `open.l2` (the topic), `open.sub` (the question on screen, \"\" = none), `open.voice` (the spoken question: `\"voice\": {\"line\": \"open\"}`); `end.slogan`; `end.voice` (the spoken slogan on the end card: `\"voice\": {\"line\": \"end\"}`).",
   );
 
