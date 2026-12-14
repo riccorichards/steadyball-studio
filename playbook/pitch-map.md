@@ -467,7 +467,7 @@ players. Knowing the map tells a player what his job is where he stands.
   is free space. This is the series' pocket colour; the app's gold pocket drawing should follow
   (PM to raise with the Engineer).
 
-### 6. The gap (1.3.1, CB-FB gap; we say "the gap", never "channel")
+### 6. The gap (1.3.1, CB-FB gap; "the gap" in this series; the channels reel calls it "channel", Ricco 14 Dec 2026)
 - **Edges (worked out at one moment):** the space between their centre-back (CB) and the
   full-back (FB) next to him in the same defensive line.
   - Draw the line from the CB to the FB. Start it 1 m from the CB and end it 1 m before the FB
@@ -593,7 +593,7 @@ worked out from the players in the scene.
 - The pocket drawn at a fixed place with no opponents, behind their defensive line, or in front
   of their midfield line; or shown open when it is under 4 m deep or wide.
 - The gap drawn between the two centre-backs (that is a different space), at a fixed place with
-  no defenders, or called "channel" on screen or in a caption.
+  no defenders, or called "channel" on screen or in a caption (except in the channels reel, playbook/channels.md, where "channel" is the word and is explained as this gap).
 - The golden zone drawn as the whole box, including the six-yard box, past the penalty spot, or
   wider than the six-yard box.
 - One zone family in another family's colour, or two families in one colour.

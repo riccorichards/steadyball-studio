@@ -44,6 +44,13 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 | cut-back | უკან ჩამოწოდება (never "ბურთი უკან მოდის") | откат | |
 | Most midfielders (plate) | ჩვეულებრივი ნახევარმცველი (never "უმეტესი ნახევარმცველი") | Обычный полузащитник | |
 | Then do it again. | და კიდევ ერთხელ. (never "და თავიდან": that is Rewind) | И снова. | |
+| channel (gap between centre-back and full-back; not zone 6's "gap") | დერეფანი | коридор | |
+| blind side | ბრმა ზონა (never ბრმა მხარე) | слепая зона | |
+| in behind (plate) | ზურგში (never bare უკან: reads as "backwards", clashes with cut-back) | Сзади (voice: за спину) | |
+| striker / strikers | თავდამსხმელი / თავდამსხმელები | нападающий / нападающие | |
+| live in channels | დერეფანში ცხოვრობენ (never ბინადრობენ: written style) | живут в коридорах | |
+| Haaland | ჰოლანდი (never ჰაალანდი) | Холанд | |
+| centre-back | ცენტრალური მცველი | центральный защитник | |
 
 ## Rule words (painted, one word each)
 | reel | en | ka | ru | tr |
@@ -54,6 +61,7 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 | hs-1 | painted ru half-space word: Чисто (Свободно is too wide for the lane plate) | | | bırak / kapat |
 | Half-space 1 | FAR / OPEN / BUSY | შორს / ღია / სავსე | Далеко / Свободно / Тесно | uzak / açık / kalabalık |
 | box-to-box | WIN / RUN / ARRIVE | წაართვი / გაიქეცი / შეიჭერი | Отбери / Беги / Врывайся | |
+| channels | FIND / CURVE / BEHIND | იპოვე / რკალით / ზურგში | Найди / Дугой / Сзади | |
 
 In the spoken rule line ru says "в центре тесно" (never "центр тесно").
 
