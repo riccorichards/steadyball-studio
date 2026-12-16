@@ -7,6 +7,7 @@ import { PLAY_TAKE_REF, parseCinematic, parsePlayFile, type BallEvent, type Cine
 import { compilePlay, type CompiledPlay } from "./play";
 import { PAGE, zoneDef, type Pt } from "./page";
 import { checkCinematic, type CineCheckOptions } from "./check";
+import { checkDrawings } from "./drawings";
 
 /** The kid-speed limits: a run over RUN_MAX m/s, a pass outside PASS_MIN-PASS_MAX m/s (warnings). */
 export const RUN_MAX = 5.5;
@@ -105,7 +106,7 @@ export function resolvePlayRefs<T>(raw: T, load: PlayLoader): { list: T; problem
 
 // ---------------------------------------------------------------- check-play
 
-export type PlayCheckRule = "schema" | "speed" | "pass" | "lane-edge" | "rules" | "safe";
+export type PlayCheckRule = "schema" | "speed" | "pass" | "lane-edge" | "rules" | "safe" | "drawings";
 export const PLAY_CHECK_RULES: Record<PlayCheckRule, string> = {
   schema: "the file matches the play-file schema, and every take compiles",
   speed: `every run at kid speed (at most ${RUN_MAX} m/s); a warning`,
@@ -113,6 +114,7 @@ export const PLAY_CHECK_RULES: Record<PlayCheckRule, string> = {
   "lane-edge": `no player within ${LANE_EDGE_M} m of a lane edge at a key moment (the start, each strike, each ball arrival, the end); with a focus, only its players`,
   rules: "the right take keeps every rule; each wrong take breaks at least one",
   safe: "every player and the ball (with a focus: the focus) inside the 9:16 social safe area, from the suggested camera",
+  drawings: "every drawing on the pitch the whole time it shows, its times inside the take, its players (and recorded run) there, its colour in the palette",
 };
 export interface PlayFinding {
   rule: PlayCheckRule;
@@ -279,6 +281,14 @@ export function checkPlay(raw: unknown, opts: PlayCheckOptions = {}): PlayFindin
         if (v < PASS_MIN - 1e-9 || v > PASS_MAX + 1e-9)
           out.push({ rule: "pass", take: t.name, at: e.at, element: `pass ${e.from} -> ${typeof e.to === "string" ? e.to : `[${e.to.join(", ")}]`}`, warning: true, message: `${f1(d)} m in ${e.d.toFixed(2)} s = ${v.toFixed(2)} m/s (a kid's pass: ${PASS_MIN}-${PASS_MAX} m/s)` });
       }
+  }
+
+  // drawings (reel director phase 2): on the pitch, inside the take, the players they name exist
+  for (const name of Object.keys(file.takes)) {
+    const t = file.takes[name]!;
+    if (!t.drawings?.length) continue;
+    const cp = takes.find((x) => x.name === name)?.cp ?? null;
+    for (const f of checkDrawings(file, t, cp)) out.push({ rule: "drawings", take: name, ...f });
   }
 
   // rules: the right take keeps them all, each wrong take breaks at least one

@@ -12,3 +12,4 @@ export * from "./scene";
 export * from "./check";
 export * from "./catalog";
 export * from "./playfile";
+export * from "./drawings";

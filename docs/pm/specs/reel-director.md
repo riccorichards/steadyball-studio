@@ -27,6 +27,35 @@
 > 7. Mirror the play, check it, then Ctrl+Z.
 > 8. Save: check-play passes. Open `half-space/sweet-spot` and Save with no edit: the file is unchanged.
 
+> **How to use phase 2** (built 16 Dec 2026). Open a take (not Start); the **Draw** tools are under
+> *Edit the take*. A new drawing starts at the timeline's head and lasts 2 s, in the chosen colour.
+> - **Space box**: `▭ Space box` and drag a rectangle, or `⬠ Space shape` and click the corners
+>   (click the first corner, or `Done`, to close). To make it move with two players: select it, pick
+>   the two players under *Pin between*, `Pin`; `Fix on the grass` undoes that.
+> - **Offside line**: `⎯ Offside line` (follows their last outfield player); `Fix it here` / `Make it automatic`.
+> - **Run arrow**: `➜ Run arrow` and drag a curve, or `Use this player's run…` (follows the recording, timed on the run).
+> - **Pass line**: `⇢ Pass line`, choose straight / curve left / curve right, click the passer, then the spot.
+> - **Spotlight** and **? Question**: pick the tool, click a player (tick *number tag* for the ring plus number).
+> - **Label**: type 1-3 words, then click a spot.
+> - **Colour**: the swatches (accent, red = wrong, green = right, the zone colours) set the next
+>   drawing's colour and the selected one's.
+> - **Select** a drawing on the pitch or in the list; **move** it by dragging; **times**: under the
+>   timeline each drawing has a bar: drag its middle to slide it, an end to set in or out; **Delete**
+>   (button or the Delete key); **Copy to take…**. Ctrl+Z / Ctrl+Y undo and redo all of it. Esc puts the tool down.
+> - Saved as `takes.<name>.drawings[]`; `check-play` has a new line, **drawings** (on the pitch the
+>   whole time, inside the take, its players there, a palette colour). The geometry and edits are
+>   pure functions in `packages/cinema/src/drawings.ts`.
+>
+> **Check-list for Ricco (phase 2)**
+> 1. Open `half-space/sweet-spot`, take `half`. Draw a space box between their 5 and their 4, then pin it to t5 and t4 and drag its bar to about 2-5 s; play: it moves with them.
+> 2. Add the offside line; play: it follows their last defender. Fix it, then make it automatic again.
+> 3. Draw a free run arrow, then add one with `Use this player's run…` on 10.
+> 4. Add a curved pass line from 8 to a spot, a spotlight with the number tag on 10, a "?" on t8, and the label `sweet spot`.
+> 5. Colour the free run arrow red and the recorded one green.
+> 6. Drag two bars on the timeline (slide one, shorten one); scrub: each drawing shows only between its in and out.
+> 7. Move the label, delete the "?", copy the label to `wing`; Ctrl+Z three times, then Ctrl+Y three times.
+> 8. Save: check-play passes (the drawings line ✓). Open another play, open this one again: all seven kinds come back the same. *Done when* this is true.
+
 Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **waiting for Ricco's OK on phase 1.**
 Builds on `playbook-recorder.md` (stages 1-2 built: `apps/studio/src/playbook.tsx`,
 `playbook/plays/<topic>/<name>.json`, `pnpm check-play`). No AI in this spec. The script

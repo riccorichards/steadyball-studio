@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { parsePlayFile, type PlayFile, type PlayStartPlayer, type PlayTake } from "@pss/schema";
+import { parsePlayFile, type PlayDrawing, type PlayFile, type PlayStartPlayer, type PlayTake } from "@pss/schema";
 import {
   SHAPES,
   applyShape,
@@ -29,7 +29,32 @@ import {
   type MetreSample,
   type ShapeId,
 } from "@pss/studio";
-import { PAGE, ZONES, compilePlay, takeKind, takeToPlayDef, zoneDef, type PlayFinding } from "../../../packages/cinema/src/index";
+import {
+  DRAW_COLOURS,
+  PAGE,
+  ZONES,
+  addDrawing,
+  compilePlay,
+  copyDrawing,
+  deleteDrawing,
+  drawColour,
+  drawLimit,
+  drawingBars,
+  drawingShape,
+  moveDrawing,
+  newDrawingId,
+  pinBox,
+  runArrowFromRecording,
+  setDrawingTimes,
+  shiftDrawingTimes,
+  takeKind,
+  takeToPlayDef,
+  thinPath,
+  updateDrawing,
+  zoneDef,
+  type DrawShape,
+  type PlayFinding,
+} from "../../../packages/cinema/src/index";
 
 /**
  * The Playbook page (docs/pm/specs/playbook-recorder.md, stage 2): Ricco sets the start, records
@@ -42,6 +67,11 @@ import { PAGE, ZONES, compilePlay, takeKind, takeToPlayDef, zoneDef, type PlayFi
  * delete a run or a ball event; Ctrl+Z / Ctrl+Y); quick-start shapes, mirror, copy a start; ghost
  * trails of the other takes and a faint offside line. The edits are pure functions in
  * packages/studio/src/playEdit.ts.
+ *
+ * Phase 2: drawing tools on a take (space box, offside line, run arrow, pass line, spotlight, "?",
+ * label), each with an in/out bar on the timeline and a palette colour; select, move, delete, copy
+ * to another take, undo. Saved as takes.<name>.drawings[]; shown flat here (the cinematic look is
+ * phase 3). The geometry and edits are pure functions in packages/cinema/src/drawings.ts.
  */
 
 type Spot = [number, number];
@@ -72,7 +102,38 @@ type Drag =
   | { kind: "start-ball" }
   | { kind: "rec-player"; id: string; stroke: number; t0: number; dribble: boolean }
   | { kind: "rec-ball"; from: string; t0: number }
-  | { kind: "path-point"; player: string; leg: number };
+  | { kind: "path-point"; player: string; leg: number }
+  | { kind: "draw-rect"; from: Spot; to: Spot }
+  | { kind: "draw-run"; points: Spot[] }
+  | { kind: "move-draw"; id: string; last: Spot }
+  | { kind: "bar" };
+
+type Tool = "box" | "shape" | "run" | "pass" | "spotlight" | "question" | "label";
+const TOOLS: { id: Tool; label: string; how: string }[] = [
+  { id: "box", label: "▭ Space box", how: "drag a rectangle on the pitch" },
+  { id: "shape", label: "⬠ Space shape", how: "click the corners; click the first one (or Done) to close" },
+  { id: "run", label: "➜ Run arrow", how: "drag a curve on the pitch" },
+  { id: "pass", label: "⇢ Pass line", how: "click the passer, then the spot" },
+  { id: "spotlight", label: "◎ Spotlight", how: "click a player" },
+  { id: "question", label: "? Question", how: "click a player" },
+  { id: "label", label: "T Label", how: "type 1-3 words, then click a spot" },
+];
+const clampPitch = (p: Spot): Spot => [Math.max(0, Math.min(W, p[0])), Math.max(0, Math.min(L, p[1]))];
+const inPoly = (p: Spot, poly: Spot[]) => {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!, b = poly[j]!;
+    if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+};
+/** an arrowhead at the end of a path, metres */
+const head3 = (path: Spot[], size = 1.6): string => {
+  const b = path[path.length - 1]!, a = path[path.length - 2] ?? b;
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+  const p = (x: number, y: number) => `${x},${Y(y)}`;
+  return [p(b[0], b[1]), p(b[0] - ux * size - uy * size * 0.55, b[1] - uy * size + ux * size * 0.55), p(b[0] - ux * size + uy * size * 0.55, b[1] - uy * size - ux * size * 0.55)].join(" ");
+};
 
 const HIT_POINT = 1.2, HIT_LINE = 0.8, TAIL = 0.6;
 const TICK: Record<string, string> = { pass: C.cyan, dribble: C.gold, shot: C.red, touch: "#fff" };
@@ -111,6 +172,17 @@ function App() {
   const quiet = useRef(false);
   const lastPush = useRef(0);
   const [, setHistTick] = useState(0);
+  // phase 2: the drawing tool, the selected drawing, the colour for new ones, a shape being clicked, the pass's passer
+  const [tool, setTool] = useState<Tool | null>(null);
+  const [selDraw, setSelDraw] = useState<string | null>(null);
+  const [colour, setColour] = useState("accent");
+  const [poly, setPoly] = useState<Spot[]>([]);
+  const [passFrom, setPassFrom] = useState<string | null>(null);
+  const [labelText, setLabelText] = useState("");
+  const [curve, setCurve] = useState(0);
+  const [tagOn, setTagOn] = useState(false);
+  const [sketch, setSketch] = useState<Drag | null>(null);
+  const lane = useRef<HTMLDivElement>(null);
 
   const loadList = () => fetch("/api/playbook/list").then((r) => r.json()).then(setNames).catch(() => setNames([]));
   useEffect(() => {
@@ -149,6 +221,9 @@ function App() {
   fileRef.current = file;
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  /** Delete: the selected drawing; Escape: put the tool down */
+  const keyDel = useRef<(() => void) | null>(null);
+  const keyEsc = useRef<(() => void) | null>(null);
   const doUndo = () => {
     const r = modeRef.current === "idle" && !drag.current ? undoHistory(hist.current, fileRef.current) : null;
     if (r) replace(r.value, r.history);
@@ -159,8 +234,11 @@ function App() {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
       const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+      if (!typing && (e.key === "Delete" || e.key === "Backspace") && keyDel.current) return e.preventDefault(), keyDel.current();
+      if (e.key === "Escape") return keyEsc.current?.();
+      if (!(e.ctrlKey || e.metaKey)) return;
       if (el && (el.tagName === "INPUT" && (el as HTMLInputElement).type === "text")) return; // the field's own undo
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) (e.preventDefault(), doUndo());
@@ -227,8 +305,38 @@ function App() {
         setSel(id);
         if (id) drag.current = { kind: "start-player", id };
       }
+    } else if (mode === "idle" && tool) {
+      const p = clampPitch(at);
+      if (tool === "box") drag.current = { kind: "draw-rect", from: p, to: p };
+      else if (tool === "run") drag.current = { kind: "draw-run", points: [p] };
+      else if (tool === "shape") {
+        if (poly.length >= 3 && Math.hypot(poly[0]![0] - p[0], poly[0]![1] - p[1]) <= HIT_POINT) closePoly();
+        else setPoly([...poly, p]);
+        return;
+      } else if (tool === "pass") {
+        if (!passFrom) {
+          const id = nearest(at, shown, HIT_PLAYER);
+          if (!id) return setMsg("Click the passer first.");
+          setPassFrom(id);
+          return setMsg(`Pass from ${id}: now click the spot.`);
+        }
+        addNew({ type: "pass", from: passFrom, to: [r2(p[0]), r2(p[1])], ...(curve ? { curve } : {}) });
+        setPassFrom(null);
+        return;
+      } else if (tool === "spotlight" || tool === "question") {
+        const id = nearest(at, shown, HIT_PLAYER);
+        if (!id) return setMsg("Click a player.");
+        addNew(tool === "spotlight" ? { type: "spotlight", player: id, ...(tagOn ? { tag: true } : {}) } : { type: "question", player: id });
+        return;
+      } else if (tool === "label") {
+        const words = labelText.trim().split(/\s+/).filter(Boolean);
+        if (!words.length || words.length > 3) return setMsg("Type the label first: 1-3 words.");
+        addNew({ type: "label", at: [r2(p[0]), r2(p[1])], text: words.join(" ").slice(0, 24) });
+        return;
+      }
+      setSketch(drag.current);
     } else if (mode === "idle") {
-      // a path point (drag it), a run's line (select it), else a player (the take's focus)
+      // a path point (drag it), a drawing (select it, drag it), a run's line (select it), else a player (the take's focus)
       let best: { player: string; leg: number; run: number; d: number } | null = null;
       for (const r of runs) {
         const skip = r.path.length - (r.last - r.first + 1); // 1: the path starts where he stood before the run
@@ -240,17 +348,27 @@ function App() {
       if (best) {
         setSelRun({ player: best.player, run: best.run });
         setSelBall(null);
+        setSelDraw(null);
         drag.current = { kind: "path-point", player: best.player, leg: best.leg };
       } else {
         const line = runs.find((r) => r.path.some((p, i) => i > 0 && distSeg(at, r.path[i - 1]!, p) <= HIT_LINE));
         const id = nearest(at, shown, HIT_PLAYER);
-        if (line && !id) {
-          setSelRun({ player: line.player, run: line.run });
+        const hit = hitDrawing(at, false) ?? (!id && !line ? hitDrawing(at, true) : null);
+        if (hit) {
+          setSelDraw(hit);
+          setSelRun(null);
           setSelBall(null);
+          drag.current = { kind: "move-draw", id: hit, last: at };
+        } else {
+          setSelDraw(null);
+          if (line && !id) {
+            setSelRun({ player: line.player, run: line.run });
+            setSelBall(null);
+            return;
+          }
+          if (id) toggleFocus({ player: id });
           return;
         }
-        if (id) toggleFocus({ player: id });
-        return;
       }
     } else if (mode === "rec" && live) {
       const r = rec.current!;
@@ -276,6 +394,21 @@ function App() {
       setFile((f) => ({ ...f, start: { ...f.start, players: f.start.players.map((p) => (p.id === d.id ? { ...p, at } : p)) } }));
     else if (d.kind === "start-ball") setFile((f) => ({ ...f, start: { ...f.start, ball: at } }));
     else if (d.kind === "path-point") setFile((f) => ({ ...f, takes: { ...f.takes, [tab]: movePathPoint(f.takes[tab]!, d.player, d.leg, at) } }));
+    else if (d.kind === "draw-rect") setSketch((d.to = clampPitch(at), { ...d }));
+    else if (d.kind === "draw-run") {
+      const p = clampPitch(at), l = d.points[d.points.length - 1]!;
+      if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= 0.3) d.points.push(p);
+      setSketch({ ...d, points: [...d.points] });
+    } else if (d.kind === "move-draw") {
+      const delta: Spot = [at[0] - d.last[0], at[1] - d.last[1]];
+      if (!delta[0] && !delta[1]) return;
+      d.last = at;
+      setFile((f) => {
+        const t = f.takes[tab]!, d0 = t.drawings?.find((x) => x.id === d.id);
+        const d1 = d0 ? moveDrawing(d0, delta, shown) : d0;
+        return !d0 || d1 === d0 ? f : { ...f, takes: { ...f.takes, [tab]: { ...t, drawings: t.drawings!.map((x) => (x === d0 ? d1! : x)) } } };
+      });
+    }
     else if (d.kind === "rec-player") {
       sample(d.id, d.stroke, at);
       setLive((l) => (l ? { at: { ...l.at, [d.id]: at }, ball: d.dribble ? footOf(at) : l.ball } : l));
@@ -284,7 +417,21 @@ function App() {
   const up = (e: RPointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     drag.current = null;
-    if (d && (d.kind === "start-player" || d.kind === "start-ball" || d.kind === "path-point")) settle(fileRef.current);
+    if (d && (d.kind === "start-player" || d.kind === "start-ball" || d.kind === "path-point" || d.kind === "move-draw")) settle(fileRef.current);
+    if (d?.kind === "draw-rect") {
+      setSketch(null);
+      const [x0, x1] = [Math.min(d.from[0], d.to[0]), Math.max(d.from[0], d.to[0])].map(r2) as [number, number];
+      const [y0, y1] = [Math.min(d.from[1], d.to[1]), Math.max(d.from[1], d.to[1])].map(r2) as [number, number];
+      if (x1 - x0 < 1 || y1 - y0 < 1) return setMsg("Drag a bigger box (at least 1 m each way).");
+      return addNew({ type: "box", points: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] });
+    }
+    if (d?.kind === "draw-run") {
+      setSketch(null);
+      const path = thinPath(d.points);
+      const len = path.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - path[i - 1]![0], p[1] - path[i - 1]![1]) : 0), 0);
+      if (path.length < 2 || len < 2) return setMsg("Drag a longer arrow (at least 2 m).");
+      return addNew({ type: "run", points: path });
+    }
     if (!d || !live) return;
     const at = toM(e), r = rec.current;
     if (!r) return;
@@ -318,6 +465,8 @@ function App() {
     setHead(0);
     setSelRun(null);
     setSelBall(null);
+    setTool(null);
+    setSelDraw(null);
     setMsg(file.start.ball ? "Recording: drag players; drag the ball onto a player (pass), onto their goal (shot); drag the player on the ball to dribble." : "Recording players only: place the ball in Start to record passes.");
     const tick = () => {
       setClock(now() / 1000);
@@ -473,12 +622,144 @@ function App() {
       .catch((e: Error) => setMsg(`Couldn't copy from ${n}: ${e.message}`));
   const takeNames = Object.keys(file.takes);
 
+  // ------------------------------------------------------------ drawings (phase 2)
+  const k = take?.speed ?? 1;
+  /** the latest a drawing may end, action seconds */
+  const limitA = take ? drawLimit(take, cp?.length ?? 0) : 0;
+  const drawings = take?.drawings ?? [];
+  const selD = drawings.find((d) => d.id === selDraw) ?? null;
+  /** the drawings showing at the head (and the selected one, faint, when it isn't) */
+  const drawn = take && !live
+    ? drawings.flatMap((d) => {
+        const on = head * k >= d.in - 1e-6 && head * k <= d.out + 1e-6;
+        if (!on && d.id !== selDraw) return [];
+        const sh = drawingShape(d, { file, take, at: shown });
+        return sh ? [{ d, sh, on }] : [];
+      })
+    : [];
+  /** a new drawing: a free id, from the head for 2 s (inside the take), in the chosen colour */
+  const addNew = (part: { type: PlayDrawing["type"] } & Record<string, unknown>) => {
+    if (!take) return;
+    const id = newDrawingId(take, part.type);
+    const a = Math.round(Math.min(head * k, Math.max(0, limitA - 0.1)) * 1000) / 1000;
+    const d = { ...part, id, in: a, out: Math.round(Math.min(limitA, a + 2 * k) * 1000) / 1000, ...(colour !== "accent" ? { colour } : {}) } as PlayDrawing;
+    editTake((t) => addDrawing(t, d));
+    setSelDraw(id);
+    setSelRun(null);
+    setSelBall(null);
+    setMsg(`Added ${id}. Drag its bar under the timeline to set when it shows.`);
+  };
+  const closePoly = () => {
+    if (poly.length >= 3) addNew({ type: "box", points: poly.map((p) => [r2(p[0]), r2(p[1])]) });
+    setPoly([]);
+  };
+  const pickTool = (t: Tool | null) => {
+    setTool(t);
+    setPoly([]);
+    setPassFrom(null);
+    if (t) setMsg(TOOLS.find((x) => x.id === t)!.how);
+  };
+  /** a drawing under the pointer: lines, arrows and labels; boxes (inside) only when asked */
+  const hitDrawing = (at: Spot, boxes: boolean): string | null => {
+    for (const { d, sh } of [...drawn].reverse()) {
+      if (sh.type === "run" || sh.type === "pass") {
+        if (sh.points.some((p, i) => i > 0 && distSeg(at, sh.points[i - 1]!, p) <= HIT_LINE * 1.3)) return d.id;
+      } else if (sh.type === "offside") {
+        if (Math.abs(at[1] - sh.my) <= HIT_LINE) return d.id;
+      } else if (sh.type === "label") {
+        if (Math.abs(at[0] - sh.at[0]) <= sh.text.length * 0.6 + 0.8 && Math.abs(at[1] - sh.at[1]) <= 1.6) return d.id;
+      } else if (sh.type === "box" && boxes && inPoly(at, sh.points)) return d.id;
+    }
+    return null;
+  };
+  const delDrawing = (id: string) => {
+    editTake((t) => deleteDrawing(t, id));
+    setSelDraw(null);
+  };
+  keyDel.current = mode === "idle" && selD ? () => delDrawing(selD.id) : null;
+  keyEsc.current = () => (pickTool(null), setSketch(null));
+  const editSel = (patch: Record<string, unknown>) => selD && editTake((t) => updateDrawing(t, selD.id, patch));
+  const [pinA, setPinA] = useState("");
+  const [pinB, setPinB] = useState("");
+  const timeLabel = (d: PlayDrawing) => `${(d.in / k).toFixed(1)}-${(d.out / k).toFixed(1)} s`;
+  /** drag a drawing's bar: its middle slides it, its ends set in or out; one undo step */
+  const barDown = (e: RPointerEvent<HTMLDivElement>, d: PlayDrawing) => {
+    if (mode !== "idle" || !take || !lane.current) return;
+    e.stopPropagation();
+    const el = e.currentTarget, r = el.getBoundingClientRect(), w = lane.current.getBoundingClientRect().width || 1;
+    const edge = e.clientX - r.left < 6 ? "in" : r.right - e.clientX < 6 ? "out" : "move";
+    const base = take, x0 = e.clientX, perPx = (length / w) * k;
+    drag.current = { kind: "bar" };
+    setSelDraw(d.id);
+    setSelRun(null);
+    setSelBall(null);
+    el.setPointerCapture(e.pointerId);
+    const mv = (ev: PointerEvent) => {
+      const dt = (ev.clientX - x0) * perPx;
+      const t = edge === "move" ? shiftDrawingTimes(base, d.id, dt, limitA) : edge === "in" ? setDrawingTimes(base, d.id, d.in + dt, d.out, limitA) : setDrawingTimes(base, d.id, d.in, d.out + dt, limitA);
+      setFile((f) => ({ ...f, takes: { ...f.takes, [tab]: t } }));
+    };
+    const end = () => {
+      el.removeEventListener("pointermove", mv);
+      el.removeEventListener("pointerup", end);
+      el.removeEventListener("pointercancel", end);
+      drag.current = null;
+      setTimeout(() => settle(fileRef.current));
+    };
+    el.addEventListener("pointermove", mv);
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+  };
+  const shapeSvg = (key: string, sh: DrawShape, col: string, sel: boolean, faded: boolean) => {
+    const op = faded ? 0.35 : 1, sw = sel ? 0.5 : 0.3;
+    switch (sh.type) {
+      case "box":
+        return <polygon key={key} points={pts(sh.points)} fill={col} fillOpacity={0.28} stroke={col} strokeWidth={sw} strokeDasharray={sel ? "1 0.6" : undefined} opacity={op} />;
+      case "offside":
+        return <line key={key} x1={0} x2={W} y1={Y(sh.my)} y2={Y(sh.my)} stroke={col} strokeWidth={sw + 0.1} opacity={op} />;
+      case "run":
+      case "pass":
+        return (
+          <g key={key} opacity={op}>
+            <polyline points={pts(sh.points)} fill="none" stroke={col} strokeWidth={sw + 0.15} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={sh.type === "pass" ? "1.2 0.8" : undefined} />
+            <polygon points={head3(sh.points)} fill={col} />
+          </g>
+        );
+      case "spotlight":
+        return (
+          <g key={key} opacity={op} style={{ pointerEvents: "none" }}>
+            <circle cx={sh.at[0]} cy={Y(sh.at[1])} r={2.6} fill="none" stroke={col} strokeWidth={sw + 0.1} />
+            {sh.tag ? (
+              <g>
+                <rect x={sh.at[0] + 2} y={Y(sh.at[1]) - 4.4} width={1.2 + sh.tag.length * 1} height={2} rx={0.4} fill={col} />
+                <text x={sh.at[0] + 2.6 + sh.tag.length * 0.5} y={Y(sh.at[1]) - 2.9} fontSize={1.5} textAnchor="middle" fontWeight={700} fill={C.bg}>{sh.tag}</text>
+              </g>
+            ) : null}
+          </g>
+        );
+      case "question":
+        return (
+          <g key={key} opacity={op} style={{ pointerEvents: "none" }}>
+            <circle cx={sh.at[0]} cy={Y(sh.at[1]) - 3.6} r={1.5} fill={col} stroke={sel ? "#fff" : "none"} strokeWidth={0.2} />
+            <text x={sh.at[0]} y={Y(sh.at[1]) - 3} fontSize={1.8} textAnchor="middle" fontWeight={800} fill={C.bg}>?</text>
+          </g>
+        );
+      case "label":
+        return (
+          <g key={key} opacity={op}>
+            <rect x={sh.at[0] - sh.text.length * 0.6 - 0.6} y={Y(sh.at[1]) - 1.4} width={sh.text.length * 1.2 + 1.2} height={2.8} rx={0.6} fill={col} stroke={sel ? "#fff" : "none"} strokeWidth={0.2} />
+            <text x={sh.at[0]} y={Y(sh.at[1]) + 0.6} fontSize={1.8} textAnchor="middle" fontWeight={700} fill={C.bg}>{sh.text}</text>
+          </g>
+        );
+    }
+  };
+
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(380px, 1fr) 420px", height: "100vh" }}>
       <div style={{ padding: 12, display: "flex", flexDirection: "column", minHeight: 0 }}>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
           {["start", ...takeNames].map((n) => (
-            <button key={n} style={tabBtn(n === tab)} disabled={mode !== "idle"} onClick={() => (setTab(n), setSel(null), setSelRun(null), setSelBall(null), setHead(0))}>
+            <button key={n} style={tabBtn(n === tab)} disabled={mode !== "idle"} onClick={() => (setTab(n), setSel(null), setSelRun(null), setSelBall(null), setSelDraw(null), pickTool(null), setHead(0))}>
               {n}
               {n !== "start" ? <span style={{ opacity: 0.65 }}> · {takeKind(n, file.takes[n]!)}</span> : null}
             </button>
@@ -521,6 +802,15 @@ function App() {
                 );
               })
             : null}
+          {drawn.filter((x) => !["spotlight", "question", "label"].includes(x.sh.type)).map((x) => shapeSvg(x.d.id, x.sh, drawColour(x.d.colour), x.d.id === selDraw, !x.on))}
+          {sketch?.kind === "draw-rect" ? <rect x={Math.min(sketch.from[0], sketch.to[0])} y={Y(Math.max(sketch.from[1], sketch.to[1]))} width={Math.abs(sketch.to[0] - sketch.from[0])} height={Math.abs(sketch.to[1] - sketch.from[1])} fill={drawColour(colour)} fillOpacity={0.2} stroke={drawColour(colour)} strokeWidth={0.3} strokeDasharray="1 0.6" /> : null}
+          {sketch?.kind === "draw-run" && sketch.points.length > 1 ? <polyline points={pts(sketch.points)} fill="none" stroke={drawColour(colour)} strokeWidth={0.4} strokeDasharray="1 0.6" /> : null}
+          {tool === "shape" && poly.length ? (
+            <g>
+              <polyline points={pts(poly)} fill="none" stroke={drawColour(colour)} strokeWidth={0.3} strokeDasharray="1 0.6" />
+              {poly.map((p, i) => <circle key={i} cx={p[0]} cy={Y(p[1])} r={i === 0 && poly.length >= 3 ? 0.9 : 0.5} fill={drawColour(colour)} />)}
+            </g>
+          ) : null}
           {file.start.players.map((p) => {
             const at = shown[p.id] ?? (p.at as Spot);
             return (
@@ -534,11 +824,13 @@ function App() {
             );
           })}
           {ball ? <circle cx={ball[0]} cy={Y(ball[1])} r={0.75} fill="#fff" stroke="#0b1726" strokeWidth={0.2} /> : null}
+          {drawn.filter((x) => ["spotlight", "question", "label"].includes(x.sh.type)).map((x) => shapeSvg(x.d.id, x.sh, drawColour(x.d.colour), x.d.id === selDraw, !x.on))}
+          {passFrom && shown[passFrom] ? <circle cx={shown[passFrom]![0]} cy={Y(shown[passFrom]![1])} r={2.2} fill="none" stroke={drawColour(colour)} strokeWidth={0.3} strokeDasharray="0.8 0.5" /> : null}
         </svg>
         {take ? (
           <div style={{ paddingTop: 8 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              {mode === "play" ? <button style={btn} onClick={pause}>❚❚ Pause</button> : <button style={btn} disabled={mode !== "idle"} onClick={play}>▶ Play</button>}
+              {mode === "play" ? <button style={{ ...btn, width: 84 }} onClick={pause}>❚❚ Pause</button> : <button style={{ ...btn, width: 84 }} disabled={mode !== "idle"} onClick={play}>▶ Play</button>}
               <div style={{ position: "relative", flex: 1, height: 34 }}>
                 {/* the selected run's span, and the ball events as ticks */}
                 {selInfo && length ? <div style={{ position: "absolute", left: `${(selInfo.at / (take.speed ?? 1) / length) * 100}%`, width: `${((selInfo.end - selInfo.at) / (take.speed ?? 1) / length) * 100}%`, top: 2, height: 6, background: C.cyan, opacity: 0.5, borderRadius: 3 }} /> : null}
@@ -554,8 +846,27 @@ function App() {
                   : null}
                 <input type="range" min={0} max={length || 1} step={0.01} value={mode === "rec" ? 0 : Math.min(head, length)} disabled={mode === "rec" || !length} onChange={(e) => scrub(Number(e.target.value))} style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", margin: 0 }} />
               </div>
-              <span style={{ color: C.gold, fontVariantNumeric: "tabular-nums", minWidth: 92, textAlign: "right" }}>{(mode === "rec" ? clock : head).toFixed(1)} s{mode !== "rec" && length ? ` / ${length.toFixed(1)}` : ""}</span>
+              <span style={{ color: C.gold, fontVariantNumeric: "tabular-nums", width: 92, textAlign: "right" }}>{(mode === "rec" ? clock : head).toFixed(1)} s{mode !== "rec" && length ? ` / ${length.toFixed(1)}` : ""}</span>
             </div>
+            {drawings.length && length ? (
+              <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                <div style={{ width: 84 }} />
+                {/* the drawings' bars: drag the middle to slide, an end to set in or out */}
+                <div ref={lane} style={{ position: "relative", flex: 1, height: drawingBars(take).length * 14 }}>
+                  {drawingBars(take).map((b, i) => (
+                    <div
+                      key={b.id}
+                      title={`${b.id} (${b.type}) ${b.at.toFixed(1)}-${b.end.toFixed(1)} s: drag to slide, drag an end to set in or out`}
+                      onPointerDown={(e) => barDown(e, drawings[i]!)}
+                      style={{ position: "absolute", top: i * 14, height: 12, left: `${(b.at / length) * 100}%`, width: `${Math.max(0.5, ((b.end - b.at) / length) * 100)}%`, background: drawColour(b.colour), opacity: b.id === selDraw ? 1 : 0.7, outline: b.id === selDraw ? "2px solid #fff" : "none", borderRadius: 3, cursor: "grab", fontSize: 10, lineHeight: "12px", color: C.bg, paddingLeft: 6, overflow: "hidden", whiteSpace: "nowrap", boxSizing: "border-box", borderLeft: "4px solid rgba(0,0,0,.35)", borderRight: "4px solid rgba(0,0,0,.35)", touchAction: "none" }}
+                    >
+                      {b.id}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ width: 92 }} />
+              </div>
+            ) : null}
             <div style={{ ...hint, display: "flex", gap: 10 }}>
               {Object.entries(TICK).map(([k, c]) => <span key={k}><span style={{ color: c }}>■</span> {k}</span>)}
               <span><span style={{ color: C.gold }}>- -</span> offside line</span>
@@ -701,6 +1012,135 @@ function App() {
                     <button style={btn} disabled={mode !== "idle"} onClick={() => (editTake((t) => deleteBallEvent(t, i)), setSelBall(null))}>Delete</button>
                   </div>
                 ))}
+              </div>
+            ) : null}
+            <h3 style={h3}>Draw</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {TOOLS.map((t) => (
+                <button key={t.id} style={tabBtn(tool === t.id)} disabled={mode !== "idle"} title={t.how} onClick={() => pickTool(tool === t.id ? null : t.id)}>
+                  {t.label}
+                </button>
+              ))}
+              <button style={btn} disabled={mode !== "idle"} title="follows their last outfield player" onClick={() => (pickTool(null), addNew({ type: "offside" }))}>
+                ⎯ Offside line
+              </button>
+              <select style={field} value="" disabled={mode !== "idle" || !runs.length} onChange={(e) => {
+                const r = runs[Number(e.target.value)];
+                if (!r) return;
+                editTake((t) => {
+                  const id = newDrawingId(t, "run");
+                  setSelDraw(id);
+                  return addDrawing(t, runArrowFromRecording(file, t, r.player, r.run + 1, id, colour !== "accent" ? colour : undefined));
+                });
+              }}>
+                <option value="">➜ Use this player's run…</option>
+                {runs.map((r, i) => <option key={i} value={i}>{r.player}{runs.filter((q) => q.player === r.player).length > 1 ? ` run ${r.run + 1}` : ""}</option>)}
+              </select>
+            </div>
+            {tool === "label" ? <div style={row}><input autoFocus style={{ ...field, flex: 1 }} placeholder="1-3 words, then click a spot" maxLength={24} value={labelText} onChange={(e) => setLabelText(e.target.value)} /></div> : null}
+            {tool === "pass" ? (
+              <div style={row}>
+                {[[0, "straight"], [4, "curve left"], [-4, "curve right"]].map(([v, l]) => <button key={l} style={tabBtn(curve === v)} onClick={() => setCurve(v as number)}>{l}</button>)}
+              </div>
+            ) : null}
+            {tool === "spotlight" ? <label style={{ ...row, cursor: "pointer" }}><input type="checkbox" checked={tagOn} onChange={(e) => setTagOn(e.target.checked)} /> with his number tag</label> : null}
+            {tool === "shape" ? <div style={row}><button style={btn} disabled={poly.length < 3} onClick={closePoly}>Done ({poly.length} points)</button><button style={btn} onClick={() => setPoly([])}>Clear</button></div> : null}
+            <div style={{ ...row, flexWrap: "wrap", gap: 4 }}>
+              <span style={{ color: C.muted }}>Colour</span>
+              {DRAW_COLOURS.map((c) => (
+                <button
+                  key={c}
+                  title={c === "red" ? "red: wrong" : c === "green" ? "green: right" : c === "accent" ? "the reel's accent" : `zone colour: ${c}`}
+                  onClick={() => (setColour(c), selD ? editSel({ colour: c === "accent" ? undefined : c }) : undefined)}
+                  style={{ width: 20, height: 20, borderRadius: 4, cursor: "pointer", background: drawColour(c), border: (selD ? (selD.colour ?? "accent") : colour) === c ? "2px solid #fff" : `1px solid ${C.line}`, padding: 0 }}
+                />
+              ))}
+            </div>
+            {drawings.length ? (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {drawings.map((d) => (
+                  <button key={d.id} style={tabBtn(d.id === selDraw)} disabled={mode !== "idle"} onClick={() => (setSelDraw(d.id), setSelRun(null), setSelBall(null))}>
+                    <span style={{ color: drawColour(d.colour) }}>■</span> {d.id} · {timeLabel(d)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {selD ? (
+              <div style={{ border: `1px solid ${C.line}`, borderRadius: 6, padding: "4px 8px", margin: "8px 0" }}>
+                <div style={row}>
+                  <b>{selD.id}</b>
+                  <span style={{ color: C.muted }}>{selD.type} · shows {timeLabel(selD)} · drag it on the pitch, its bar under the timeline</span>
+                </div>
+                {selD.type === "box" ? (
+                  <div style={row}>
+                    {selD.pin ? (
+                      <>
+                        <span>Pinned between {selD.pin[0]} and {selD.pin[1]}</span>
+                        <button style={btn} onClick={() => editTake((t) => ({ ...t, drawings: t.drawings!.map((d) => (d.id === selD.id ? pinBox(d, null, shown) : d)) }))}>Fix on the grass</button>
+                      </>
+                    ) : (
+                      <>
+                        <span>Pin between</span>
+                        {[[pinA, setPinA], [pinB, setPinB]].map(([v, set], i) => (
+                          <select key={i} style={field} value={v as string} onChange={(e) => (set as (s: string) => void)(e.target.value)}>
+                            <option value="">player</option>
+                            {file.start.players.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
+                          </select>
+                        ))}
+                        <button style={btn} disabled={!pinA || !pinB} onClick={() => editTake((t) => ({ ...t, drawings: t.drawings!.map((d) => (d.id === selD.id ? pinBox(d, [pinA, pinB], shown) : d)) }))}>Pin</button>
+                      </>
+                    )}
+                  </div>
+                ) : null}
+                {selD.type === "offside" ? (
+                  <div style={row}>
+                    <span>{selD.my == null ? "Follows their last outfield player" : `Fixed at my ${selD.my}`}</span>
+                    {selD.my == null ? (
+                      <button style={btn} onClick={() => { const sh = drawingShape(selD, { file, take: take!, at: shown }); if (sh?.type === "offside") editSel({ my: r2(sh.my) }); }}>Fix it here</button>
+                    ) : (
+                      <button style={btn} onClick={() => editSel({ my: undefined })}>Make it automatic</button>
+                    )}
+                  </div>
+                ) : null}
+                {selD.type === "run" ? <div style={row}><span>{selD.player ? `On ${selD.player}'s run ${selD.run} (follows the recording)` : "A free curve"}</span></div> : null}
+                {selD.type === "pass" ? (
+                  <div style={row}>
+                    <span>From {selD.from}</span>
+                    {[[0, "straight"], [4, "curve left"], [-4, "curve right"]].map(([v, l]) => <button key={l} style={tabBtn((selD.curve ?? 0) === v)} onClick={() => editSel({ curve: v || undefined })}>{l}</button>)}
+                  </div>
+                ) : null}
+                {selD.type === "spotlight" ? <label style={{ ...row, cursor: "pointer" }}><input type="checkbox" checked={!!selD.tag} onChange={(e) => editSel({ tag: e.target.checked || undefined })} /> number tag ({selD.player})</label> : null}
+                {selD.type === "question" ? <div style={row}><span>Over {selD.player}</span></div> : null}
+                {selD.type === "label" ? (
+                  <div style={row}>
+                    <input
+                      style={{ ...field, flex: 1 }}
+                      defaultValue={selD.text}
+                      key={selD.id}
+                      maxLength={24}
+                      onChange={(e) => {
+                        const words = e.target.value.trim().split(/\s+/).filter(Boolean);
+                        if (words.length >= 1 && words.length <= 3) editSel({ text: words.join(" ") });
+                      }}
+                    />
+                  </div>
+                ) : null}
+                <div style={row}>
+                  <select style={field} value="" onChange={(e) => {
+                    const to = e.target.value;
+                    if (!to) return;
+                    try {
+                      setFile((f) => copyDrawing(f, tab, selD.id, to, drawLimit(f.takes[to]!)));
+                      setMsg(`Copied ${selD.id} to "${to}".`);
+                    } catch (err) {
+                      setMsg((err as Error).message);
+                    }
+                  }}>
+                    <option value="">Copy to take…</option>
+                    {takeNames.filter((n) => n !== tab).map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                  <button style={{ ...btn, color: C.red }} onClick={() => delDrawing(selD.id)}>Delete</button>
+                </div>
               </div>
             ) : null}
             <p style={hint}>

@@ -22,6 +22,52 @@ export const PlayStartPlayerSchema = z.strictObject({
 export const PlayCameraSchema = CamPoseSchema.omit({ at: true, hold: true });
 export const PLAY_TAKE_KINDS = ["wrong", "right", "extra"] as const;
 export const TakeNameSchema = z.string().regex(/^[a-z0-9][\w-]{0,31}$/, "a short take name such as wrong, right or wing");
+
+/**
+ * A drawing on a take (docs/pm/specs/reel-director.md, phase 2): shown from `in` to `out` (the
+ * take's action seconds), in a colour of the palette: "accent" (the reel's, the default), "red"
+ * (wrong), "green" (right) or a zone colour role of the page ("half", "gap"…; check-play checks the
+ * name). Players are named by id; `check-play` checks they exist, the times and the pitch.
+ */
+const DrawBase = {
+  /** unique in the take; a later shot list keeps only some by id */
+  id: z.string().regex(/^[a-z0-9][\w-]{0,31}$/, "a short id such as box1"),
+  in: z.number().nonnegative(),
+  out: z.number().positive(),
+  colour: z.string().regex(/^[a-z][a-z0-9-]*$/, "accent, red, green or a zone colour role").optional(),
+};
+const Pid = z.string().min(1);
+export const PLAY_DRAWING_TYPES = ["box", "offside", "run", "pass", "spotlight", "question", "label"] as const;
+export const PlayDrawingSchema = z.discriminatedUnion("type", [
+  /** a space box: a shape on the grass (page metres, a rectangle is 4 points), or pinned between two
+   *  players: then each point is [u, v] in their frame (u: 0 at `pin[0]`, 1 at `pin[1]`; v: metres to
+   *  the left of the line from pin[0] to pin[1]), so the box moves and stretches with them */
+  z.strictObject({ type: z.literal("box"), points: z.array(SpotSchema).min(3).max(24), pin: z.tuple([Pid, Pid]).optional(), ...DrawBase }),
+  /** the offside line: follows their last outfield player, or fixed at `my` */
+  z.strictObject({ type: z.literal("offside"), my: z.number().optional(), ...DrawBase }),
+  /** a run arrow: a free curve (`points`), or a player's recorded run (`player` and `run`, 1 = his first) */
+  z.strictObject({ type: z.literal("run"), points: z.array(SpotSchema).min(2).max(64).optional(), player: Pid.optional(), run: z.number().int().min(1).optional(), ...DrawBase }),
+  /** a dashed pass line from a player to a spot; `curve`: metres it bends to the left (0 or none: straight) */
+  z.strictObject({ type: z.literal("pass"), from: Pid, to: SpotSchema, curve: z.number().optional(), ...DrawBase }),
+  /** a ring on a player; `tag`: with his number */
+  z.strictObject({ type: z.literal("spotlight"), player: Pid, tag: z.boolean().optional(), ...DrawBase }),
+  /** the "?" bubble over a player */
+  z.strictObject({ type: z.literal("question"), player: Pid, ...DrawBase }),
+  /** a short label (1-3 words) at a spot; later a copy key */
+  z.strictObject({ type: z.literal("label"), at: SpotSchema, text: z.string().trim().min(1).max(24).regex(/^\S+(\s\S+){0,2}$/, "1-3 words"), ...DrawBase }),
+]);
+export type PlayDrawing = z.infer<typeof PlayDrawingSchema>;
+export const PlayDrawingsSchema = z.array(PlayDrawingSchema).superRefine((ds, ctx) => {
+  const seen = new Set<string>();
+  ds.forEach((d, i) => {
+    if (d.out <= d.in) ctx.addIssue({ code: "custom", path: [i, "out"], message: "out must be after in" });
+    if (seen.has(d.id)) ctx.addIssue({ code: "custom", path: [i, "id"], message: `two drawings are "${d.id}"` });
+    seen.add(d.id);
+    if (d.type === "run" && !d.points === !d.player) ctx.addIssue({ code: "custom", path: [i], message: "a run arrow has either points (a free curve) or a player (his recorded run)" });
+    if (d.type === "run" && d.player && d.run == null) ctx.addIssue({ code: "custom", path: [i, "run"], message: "which of his runs (1 = his first)" });
+  });
+});
+
 export const PlayTakeSchema = z.strictObject({
   /** wrong: must break at least one rule; right: must keep them all; extra: not judged.
    *  Default: from the name (wrong, right; any other name is an extra). */
@@ -40,6 +86,8 @@ export const PlayTakeSchema = z.strictObject({
   focus: FocusSchema.optional(),
   /** a line on what the take shows */
   note: z.string().optional(),
+  /** the drawings on the take (reel director phase 2) */
+  drawings: PlayDrawingsSchema.optional(),
 });
 
 /** Who or where a rule measures: a player id, "ball", or a spot. */
