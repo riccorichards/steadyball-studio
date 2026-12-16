@@ -1,0 +1,164 @@
+{
+  "kind": "cinematic",
+  "_madeBy": "draft-reel",
+  "id": "create-space-01-draft",
+  "series": "pitch-map",
+  "page": "playbook/pitch-map.md",
+  "copy": "copy.json",
+  "accent": "gap",
+  "beats": [
+    {
+      "id": "open",
+      "d": 2,
+      "brand": "live-open",
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              40,
+              82
+            ],
+            "yaw": 0,
+            "elev": 45,
+            "dist": 90,
+            "hold": true
+          }
+        ]
+      },
+      "play": {
+        "parts": [
+          {
+            "play": "create-space/drop-and-run#wrong",
+            "at": 0.2,
+            "rewind": {
+              "at": 6.7,
+              "for": 0.9
+            }
+          },
+          {
+            "play": "create-space/drop-and-run#right",
+            "at": 7.7,
+            "slowmo": {
+              "at": 8.6,
+              "for": 2.4,
+              "speed": 0.4
+            }
+          }
+        ],
+        "hide": 16.19
+      }
+    },
+    {
+      "id": "wrong",
+      "d": 5.7,
+      "shot": {
+        "type": "establish",
+        "on": [
+          40,
+          82
+        ]
+      },
+      "caption": {
+        "key": "notes.n1",
+        "at": 0.3,
+        "until": 5.5
+      }
+    },
+    {
+      "id": "right",
+      "d": 1.65,
+      "shot": {
+        "type": "follow",
+        "player": "9"
+      },
+      "caption": {
+        "key": "notes.n2",
+        "at": 0.3,
+        "until": 1.45
+      }
+    },
+    {
+      "id": "right-n3",
+      "d": 2.19,
+      "shot": {
+        "type": "push-in",
+        "on": [
+          38.88,
+          83.19
+        ],
+        "elev": 30,
+        "dist": 35
+      },
+      "caption": {
+        "key": "notes.n3",
+        "at": 0.3,
+        "until": 1.99
+      }
+    },
+    {
+      "id": "right-n4",
+      "d": 2.4,
+      "shot": {
+        "type": "follow",
+        "player": "10"
+      },
+      "caption": {
+        "key": "notes.n4",
+        "at": 0.3,
+        "until": 2.2
+      }
+    },
+    {
+      "id": "right-n5",
+      "d": 2.4,
+      "shot": {
+        "type": "establish",
+        "on": [
+          40,
+          82
+        ]
+      },
+      "caption": {
+        "key": "notes.n5",
+        "at": 0.3,
+        "until": 2.2
+      }
+    },
+    {
+      "id": "rule",
+      "d": 5,
+      "shot": {
+        "type": "top-down",
+        "on": [
+          40,
+          82
+        ]
+      },
+      "title": {
+        "key": "rule",
+        "style": "card"
+      }
+    },
+    {
+      "id": "ask",
+      "d": 4.2,
+      "shot": {
+        "type": "pull-back",
+        "on": "middle"
+      },
+      "title": {
+        "key": "ask",
+        "style": "card",
+        "until": 4.2
+      }
+    },
+    {
+      "id": "end",
+      "d": 3.6,
+      "brand": "endcard",
+      "title": "end"
+    }
+  ]
+}

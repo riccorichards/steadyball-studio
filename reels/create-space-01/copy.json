@@ -1,0 +1,183 @@
+{
+  "_madeBy": "draft-reel",
+  "_readme": "Draft words for create-space-01, made by pnpm draft-reel from director.json: the vision's topic, hook and learn line, and the notes as captions (notes.<note id>.screen). ka, ru and tr are the en words, marked _draft: the words writer replaces them all.",
+  "en": {
+    "open": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "How does Kane drop deep to free Son?"
+    },
+    "notes": {
+      "n1": {
+        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+      },
+      "n2": {
+        "screen": "Our 9 drops short."
+      },
+      "n3": {
+        "screen": "Their 4 follows him: space opens behind."
+      },
+      "n4": {
+        "screen": "Our 10 runs in behind, onside."
+      },
+      "n5": {
+        "screen": "Through ball, shot."
+      }
+    },
+    "rule": {
+      "l1": "One player drags a defender away so",
+      "l2": "a teammate can run into the space."
+    },
+    "ask": {
+      "l1": "How does Kane drop",
+      "l2": "deep to free Son?",
+      "sub": ""
+    },
+    "end": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "",
+      "slogan": "Think one pass ahead.",
+      "cta": "Join this week's league in SteadyBall · link in bio"
+    },
+    "labels": {
+      "no-space": "no space",
+      "space": "space"
+    }
+  },
+  "ka": {
+    "_draft": true,
+    "open": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "How does Kane drop deep to free Son?"
+    },
+    "notes": {
+      "n1": {
+        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+      },
+      "n2": {
+        "screen": "Our 9 drops short."
+      },
+      "n3": {
+        "screen": "Their 4 follows him: space opens behind."
+      },
+      "n4": {
+        "screen": "Our 10 runs in behind, onside."
+      },
+      "n5": {
+        "screen": "Through ball, shot."
+      }
+    },
+    "rule": {
+      "l1": "One player drags a defender away so",
+      "l2": "a teammate can run into the space."
+    },
+    "ask": {
+      "l1": "How does Kane drop",
+      "l2": "deep to free Son?",
+      "sub": ""
+    },
+    "end": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "",
+      "slogan": "Think one pass ahead.",
+      "cta": "Join this week's league in SteadyBall · link in bio"
+    },
+    "labels": {
+      "no-space": "no space",
+      "space": "space"
+    }
+  },
+  "ru": {
+    "_draft": true,
+    "open": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "How does Kane drop deep to free Son?"
+    },
+    "notes": {
+      "n1": {
+        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+      },
+      "n2": {
+        "screen": "Our 9 drops short."
+      },
+      "n3": {
+        "screen": "Their 4 follows him: space opens behind."
+      },
+      "n4": {
+        "screen": "Our 10 runs in behind, onside."
+      },
+      "n5": {
+        "screen": "Through ball, shot."
+      }
+    },
+    "rule": {
+      "l1": "One player drags a defender away so",
+      "l2": "a teammate can run into the space."
+    },
+    "ask": {
+      "l1": "How does Kane drop",
+      "l2": "deep to free Son?",
+      "sub": ""
+    },
+    "end": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "",
+      "slogan": "Think one pass ahead.",
+      "cta": "Join this week's league in SteadyBall · link in bio"
+    },
+    "labels": {
+      "no-space": "no space",
+      "space": "space"
+    }
+  },
+  "tr": {
+    "_draft": true,
+    "open": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "How does Kane drop deep to free Son?"
+    },
+    "notes": {
+      "n1": {
+        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+      },
+      "n2": {
+        "screen": "Our 9 drops short."
+      },
+      "n3": {
+        "screen": "Their 4 follows him: space opens behind."
+      },
+      "n4": {
+        "screen": "Our 10 runs in behind, onside."
+      },
+      "n5": {
+        "screen": "Through ball, shot."
+      }
+    },
+    "rule": {
+      "l1": "One player drags a defender away so",
+      "l2": "a teammate can run into the space."
+    },
+    "ask": {
+      "l1": "How does Kane drop",
+      "l2": "deep to free Son?",
+      "sub": ""
+    },
+    "end": {
+      "l1": "How to",
+      "l2": "create space",
+      "sub": "",
+      "slogan": "Think one pass ahead.",
+      "cta": "Join this week's league in SteadyBall · link in bio"
+    },
+    "labels": {
+      "no-space": "no space",
+      "space": "space"
+    }
+  }
+}

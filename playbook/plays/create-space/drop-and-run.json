@@ -1,0 +1,68 @@
+{
+  "kind": "play",
+  "start": {
+    "players": [
+      { "id": "8", "team": "home", "number": 8, "at": [46, 68] },
+      { "id": "9", "team": "home", "number": 9, "at": [36, 83] },
+      { "id": "10", "team": "home", "number": 10, "at": [50, 81] },
+      { "id": "t2", "team": "away", "number": 2, "at": [10, 84] },
+      { "id": "t5", "team": "away", "number": 5, "at": [29, 84] },
+      { "id": "t4", "team": "away", "number": 4, "at": [39, 84] },
+      { "id": "t3", "team": "away", "number": 3, "at": [58, 84] },
+      { "id": "t1", "team": "away", "number": 1, "kit": "keeper", "at": [34, 102] }
+    ],
+    "ball": [46, 68]
+  },
+  "takes": {
+    "wrong": {
+      "kind": "wrong",
+      "note": "9 and 10 both come short, their 4 stays, nobody runs in behind: the 4 steps in and cuts out the pass into the 9",
+      "runs": {
+        "9": [{ "to": [34, 76], "at": 0.3, "d": 2, "ease": "linear" }],
+        "10": [{ "to": [45, 73], "at": 0.6, "d": 2, "ease": "linear" }],
+        "t4": [{ "to": [36.4, 74.4], "at": 2.5, "d": 1.9, "ease": "linear" }]
+      },
+      "ball": [
+        { "type": "pass", "from": "8", "to": [36.4, 74.4], "at": 3.3, "d": 1.1, "ease": "linear" },
+        { "type": "shot", "from": "t4", "to": [50, 82], "at": 4.5, "d": 1, "ease": "linear", "lift": 3, "line": "none" }
+      ],
+      "focus": { "players": ["9", "10", "t4"], "ball": true, "marks": true },
+      "drawings": [
+        { "id": "nospace", "type": "label", "at": [40, 90], "text": "no space", "in": 1.6, "out": 4.4, "colour": "red" },
+        { "id": "cut", "type": "spotlight", "player": "t4", "in": 3.6, "out": 5.2, "colour": "red" }
+      ]
+    },
+    "right": {
+      "kind": "right",
+      "note": "9 drops, their 4 follows him off the line, 10 runs in behind into the space, 8 plays him in, 10 shoots",
+      "runs": {
+        "9": [{ "to": [37, 75], "at": 0.3, "d": 2.2, "ease": "linear" }],
+        "t4": [{ "to": [38, 77.5], "at": 1, "d": 1.6, "ease": "linear" }],
+        "10": [{ "to": [42, 92.5], "at": 2.5, "d": 2.6, "ease": "linear" }]
+      },
+      "ball": [
+        { "type": "pass", "from": "8", "to": [42, 92.5], "at": 3, "d": 2.1, "ease": "linear" },
+        { "type": "shot", "from": "10", "to": [31.5, 105], "at": 5.2, "d": 1, "ease": "linear", "lift": 1, "line": "dashed" }
+      ],
+      "focus": { "players": ["9", "t4", "10"], "ball": true, "marks": true },
+      "drawings": [
+        { "id": "nine", "type": "spotlight", "player": "9", "tag": true, "in": 0.3, "out": 2.2 },
+        { "id": "doubt", "type": "question", "player": "t4", "in": 0.4, "out": 1.2 },
+        { "id": "space", "type": "box", "pin": ["t5", "t3"], "points": [[0.2, 1.5], [0.6, 1.5], [0.6, 11], [0.2, 11]], "in": 1.8, "out": 5.2 },
+        { "id": "spacetag", "type": "label", "at": [40.5, 89], "text": "space", "in": 2, "out": 5.2 },
+        { "id": "line", "type": "offside", "in": 2.2, "out": 3.2 },
+        { "id": "run10", "type": "run", "player": "10", "run": 1, "in": 2.5, "out": 5.2 }
+      ]
+    }
+  },
+  "rules": [
+    { "type": "min_distance", "a": "t4", "b": [39, 84], "m": 5, "at": 2.6, "note": "their 4 has left his spot in the line: there is space behind" },
+    { "type": "lane_open", "from": "8", "to": [42, 92.5], "at": 3, "note": "the lane from our 8 into the space behind is open" }
+  ],
+  "camera": { "on": [40, 82], "yaw": 0, "elev": 45, "dist": 90 },
+  "meta": {
+    "by": "Engineer, worked example for the Reel Director (approved 16 Dec 2026)",
+    "date": "2026-12-16",
+    "zone": "lane-centre"
+  }
+}
