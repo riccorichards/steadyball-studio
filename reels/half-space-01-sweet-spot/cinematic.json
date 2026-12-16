@@ -182,7 +182,8 @@
               ],
               "ball": false,
               "marks": true
-            }
+            },
+            "drawings": false
           },
           {
             "play": "half-space/sweet-spot#centre",
@@ -199,7 +200,8 @@
             "focus": {
               "ball": true,
               "marks": true
-            }
+            },
+            "drawings": false
           },
           {
             "play": "half-space/sweet-spot#half",
@@ -215,7 +217,8 @@
               ],
               "ball": true,
               "marks": true
-            }
+            },
+            "drawings": false
           }
         ],
         "show": 0.1,
