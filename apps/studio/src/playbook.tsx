@@ -1,7 +1,34 @@
-import { StrictMode, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
+import { StrictMode, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { parsePlayFile, type PlayFile, type PlayStartPlayer, type PlayTake } from "@pss/schema";
-import { dropTarget, recordingToTake, type BallGesture, type MetreSample } from "@pss/studio";
+import {
+  SHAPES,
+  applyShape,
+  ballTicks,
+  copyStart,
+  deleteBallEvent,
+  deleteRun,
+  dropTarget,
+  emptyHistory,
+  mirrorPlay,
+  movePathPoint,
+  offsideLine,
+  playForSave,
+  pushHistory,
+  recordingToTake,
+  redoHistory,
+  removePlayPlayer,
+  renamePlayPlayer,
+  setRunSpeed,
+  shiftRun,
+  takeLength,
+  takeRuns,
+  undoHistory,
+  type BallGesture,
+  type History,
+  type MetreSample,
+  type ShapeId,
+} from "@pss/studio";
 import { PAGE, ZONES, compilePlay, takeKind, takeToPlayDef, zoneDef, type PlayFinding } from "../../../packages/cinema/src/index";
 
 /**
@@ -9,6 +36,12 @@ import { PAGE, ZONES, compilePlay, takeKind, takeToPlayDef, zoneDef, type PlayFi
  * takes by dragging players and the ball, and saves playbook/plays/<topic>/<name>.json; the save
  * runs pnpm check-play and shows its findings. Takes play back through the cinema library's own
  * engine (compilePlay), so what he sees is what a shot list renders.
+ *
+ * Reel director phase 1 (docs/pm/specs/reel-director.md): a timeline under the pitch (play/pause,
+ * scrub, ball-event ticks); edits after recording (drag a path point, shift a run, one run's speed,
+ * delete a run or a ball event; Ctrl+Z / Ctrl+Y); quick-start shapes, mirror, copy a start; ghost
+ * trails of the other takes and a faint offside line. The edits are pure functions in
+ * packages/studio/src/playEdit.ts.
  */
 
 type Spot = [number, number];
@@ -34,40 +67,23 @@ const holderOf = (ball: Spot | undefined, at: Record<string, Spot>): string | nu
 };
 const footOf = (p: Spot): Spot => [p[0] + 0.5, p[1] + 0.6];
 
-/** rename a player everywhere: the start, every take's runs and ball events */
-function renamePlayer(f: PlayFile, from: string, to: string): PlayFile {
-  const id = (s: string) => (s === from ? to : s);
-  const takes = Object.fromEntries(
-    Object.entries(f.takes).map(([n, t]) => [
-      n,
-      {
-        ...t,
-        ...(t.runs ? { runs: Object.fromEntries(Object.entries(t.runs).map(([k, v]) => [id(k), v])) } : {}),
-        ...(t.ball
-          ? { ball: t.ball.map((e) => ({ ...e, ...("from" in e ? { from: id(e.from) } : {}), ...("by" in e ? { by: id(e.by) } : {}), ...(e.type === "pass" && typeof e.to === "string" ? { to: id(e.to) } : {}) })) }
-          : {}),
-      } as PlayTake,
-    ]),
-  );
-  return { ...f, start: { ...f.start, players: f.start.players.map((p) => (p.id === from ? { ...p, id: to } : p)) }, takes };
-}
-function removePlayer(f: PlayFile, id: string): PlayFile {
-  const takes = Object.fromEntries(
-    Object.entries(f.takes).map(([n, t]) => {
-      const runs = { ...(t.runs ?? {}) };
-      delete runs[id];
-      const ball = t.ball?.filter((e) => !(("from" in e && e.from === id) || ("by" in e && e.by === id) || (e.type === "pass" && e.to === id)));
-      return [n, { ...t, runs, ...(ball ? { ball } : {}) }];
-    }),
-  );
-  return { ...f, start: { ...f.start, players: f.start.players.filter((p) => p.id !== id) }, takes };
-}
-
 type Drag =
   | { kind: "start-player"; id: string }
   | { kind: "start-ball" }
   | { kind: "rec-player"; id: string; stroke: number; t0: number; dribble: boolean }
-  | { kind: "rec-ball"; from: string; t0: number };
+  | { kind: "rec-ball"; from: string; t0: number }
+  | { kind: "path-point"; player: string; leg: number };
+
+const HIT_POINT = 1.2, HIT_LINE = 0.8, TAIL = 0.6;
+const TICK: Record<string, string> = { pass: C.cyan, dribble: C.gold, shot: C.red, touch: "#fff" };
+const KIND_COLOUR: Record<string, string> = { wrong: C.red, right: C.green, extra: C.muted };
+/** metres from a point to a segment */
+const distSeg = (p: Spot, a: Spot, b: Spot) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
+  const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
+  return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy);
+};
+const pts = (path: Spot[]) => path.map((p) => `${p[0]},${Y(p[1])}`).join(" ");
 
 function App() {
   const [names, setNames] = useState<string[]>([]);
@@ -85,12 +101,74 @@ function App() {
   const drag = useRef<Drag | null>(null);
   const rec = useRef<{ t0: number; samples: MetreSample[]; gestures: BallGesture[]; holder: string | null; stroke: number; lastT: number } | null>(null);
   const anim = useRef(0);
+  // phase 1: the opened file (an unedited save leaves it as it was), the timeline head, the selection, undo
+  const [opened, setOpened] = useState<{ name: string; file: PlayFile } | null>(null);
+  const [head, setHead] = useState(0);
+  const [selRun, setSelRun] = useState<{ player: string; run: number } | null>(null);
+  const [selBall, setSelBall] = useState<number | null>(null);
+  const hist = useRef<History<PlayFile>>(emptyHistory());
+  const prev = useRef(file);
+  const quiet = useRef(false);
+  const lastPush = useRef(0);
+  const [, setHistTick] = useState(0);
 
   const loadList = () => fetch("/api/playbook/list").then((r) => r.json()).then(setNames).catch(() => setNames([]));
   useEffect(() => {
     loadList();
   }, []);
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
+
+  // ------------------------------------------------------------ undo / redo
+  /** every change of the file is one undo step; a drag is one step; changes within 0.5 s (a slider) are one step */
+  const settle = (f: PlayFile) => {
+    if (prev.current === f) return;
+    const t = performance.now();
+    if (t - lastPush.current > 500) hist.current = pushHistory(hist.current, prev.current);
+    lastPush.current = t;
+    prev.current = f;
+    setHistTick((n) => n + 1);
+  };
+  useEffect(() => {
+    if (quiet.current) {
+      quiet.current = false;
+      prev.current = file;
+      return;
+    }
+    if (!drag.current) settle(file);
+  }, [file]);
+  const replace = (f: PlayFile, history: History<PlayFile>) => {
+    quiet.current = true;
+    hist.current = history;
+    lastPush.current = 0;
+    setFile(f);
+    setSelRun(null);
+    setSelBall(null);
+    setHistTick((n) => n + 1);
+  };
+  const fileRef = useRef(file);
+  fileRef.current = file;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const doUndo = () => {
+    const r = modeRef.current === "idle" && !drag.current ? undoHistory(hist.current, fileRef.current) : null;
+    if (r) replace(r.value, r.history);
+  };
+  const doRedo = () => {
+    const r = modeRef.current === "idle" && !drag.current ? redoHistory(hist.current, fileRef.current) : null;
+    if (r) replace(r.value, r.history);
+  };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" && (el as HTMLInputElement).type === "text")) return; // the field's own undo
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) (e.preventDefault(), doUndo());
+      else if (k === "y" || (k === "z" && e.shiftKey)) (e.preventDefault(), doRedo());
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
 
   const startAt = (): Record<string, Spot> => Object.fromEntries(file.start.players.map((p) => [p.id, [p.at[0], p.at[1]] as Spot]));
   const take: PlayTake | undefined = tab === "start" ? undefined : file.takes[tab];
@@ -150,9 +228,30 @@ function App() {
         if (id) drag.current = { kind: "start-player", id };
       }
     } else if (mode === "idle") {
-      const id = nearest(at, startAt(), HIT_PLAYER);
-      if (id) toggleFocus({ player: id });
-      return;
+      // a path point (drag it), a run's line (select it), else a player (the take's focus)
+      let best: { player: string; leg: number; run: number; d: number } | null = null;
+      for (const r of runs) {
+        const skip = r.path.length - (r.last - r.first + 1); // 1: the path starts where he stood before the run
+        for (let i = skip; i < r.path.length; i++) {
+          const p = r.path[i]!, d = Math.hypot(p[0] - at[0], p[1] - at[1]);
+          if (d <= HIT_POINT && (!best || d < best.d)) best = { player: r.player, leg: r.first + i - skip, run: r.run, d };
+        }
+      }
+      if (best) {
+        setSelRun({ player: best.player, run: best.run });
+        setSelBall(null);
+        drag.current = { kind: "path-point", player: best.player, leg: best.leg };
+      } else {
+        const line = runs.find((r) => r.path.some((p, i) => i > 0 && distSeg(at, r.path[i - 1]!, p) <= HIT_LINE));
+        const id = nearest(at, shown, HIT_PLAYER);
+        if (line && !id) {
+          setSelRun({ player: line.player, run: line.run });
+          setSelBall(null);
+          return;
+        }
+        if (id) toggleFocus({ player: id });
+        return;
+      }
     } else if (mode === "rec" && live) {
       const r = rec.current!;
       if (live.ball && onBall(at, live.ball, live.at)) {
@@ -176,6 +275,7 @@ function App() {
     if (d.kind === "start-player")
       setFile((f) => ({ ...f, start: { ...f.start, players: f.start.players.map((p) => (p.id === d.id ? { ...p, at } : p)) } }));
     else if (d.kind === "start-ball") setFile((f) => ({ ...f, start: { ...f.start, ball: at } }));
+    else if (d.kind === "path-point") setFile((f) => ({ ...f, takes: { ...f.takes, [tab]: movePathPoint(f.takes[tab]!, d.player, d.leg, at) } }));
     else if (d.kind === "rec-player") {
       sample(d.id, d.stroke, at);
       setLive((l) => (l ? { at: { ...l.at, [d.id]: at }, ball: d.dribble ? footOf(at) : l.ball } : l));
@@ -184,6 +284,7 @@ function App() {
   const up = (e: RPointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     drag.current = null;
+    if (d && (d.kind === "start-player" || d.kind === "start-ball" || d.kind === "path-point")) settle(fileRef.current);
     if (!d || !live) return;
     const at = toM(e), r = rec.current;
     if (!r) return;
@@ -214,6 +315,9 @@ function App() {
     rec.current = { t0: performance.now(), samples: [], gestures: [], holder, stroke: 0, lastT: 0 };
     setLive({ at, ball: file.start.ball ? (holder ? footOf(at[holder]!) : file.start.ball) : null });
     setMode("rec");
+    setHead(0);
+    setSelRun(null);
+    setSelBall(null);
     setMsg(file.start.ball ? "Recording: drag players; drag the ball onto a player (pass), onto their goal (shot); drag the player on the ball to dribble." : "Recording players only: place the ball in Start to record passes.");
     const tick = () => {
       setClock(now() / 1000);
@@ -229,31 +333,53 @@ function App() {
     setLive(null);
     if (!r) return;
     const got = recordingToTake(r.samples, r.gestures);
+    setHead(0);
     const old = take ?? {};
     setTake({ ...(old.kind ? { kind: old.kind } : {}), ...(old.speed ? { speed: old.speed } : {}), ...(old.camera ? { camera: old.camera } : {}), ...got });
     setMsg(`Recorded ${Object.keys(got.runs ?? {}).length} player(s) running and ${got.ball?.length ?? 0} ball event(s). Play it back, or record again.`);
   };
+  /** the open take, compiled by the cinema library (what a shot list renders) */
+  const cp = useMemo(() => {
+    if (tab === "start" || !file.takes[tab]) return null;
+    try {
+      return compilePlay(takeToPlayDef(file, tab));
+    } catch {
+      return null;
+    }
+  }, [file, tab]);
+  const length = take ? Math.max(cp?.length ?? 0, takeLength(take)) + TAIL : 0;
+  const pause = () => {
+    cancelAnimationFrame(anim.current);
+    setMode("idle");
+  };
   const play = () => {
     if (tab === "start") return;
-    let cp;
-    try {
-      cp = compilePlay(takeToPlayDef(file, tab));
-    } catch (e) {
-      return setMsg((e as Error).message);
+    if (!cp) {
+      try {
+        compilePlay(takeToPlayDef(file, tab));
+      } catch (e) {
+        return setMsg((e as Error).message);
+      }
+      return;
     }
+    const from = head >= length - 0.05 ? 0 : head;
     setMode("play");
     const t0 = performance.now();
     const tick = () => {
-      const m = (performance.now() - t0) / 1000;
-      setClock(m);
-      setLive({ at: Object.fromEntries(cp.ids.map((id) => [id, cp.pos[id]!(m)])), ball: cp.ball ? cp.ball.pos(m) : null });
-      if (m < cp.length + 0.6) anim.current = requestAnimationFrame(tick);
-      else {
+      const m = from + (performance.now() - t0) / 1000;
+      if (m < length) {
+        setHead(m);
+        anim.current = requestAnimationFrame(tick);
+      } else {
+        setHead(length);
         setMode("idle");
-        setLive(null);
       }
     };
     anim.current = requestAnimationFrame(tick);
+  };
+  const scrub = (m: number) => {
+    if (mode === "play") pause();
+    setHead(Math.max(0, Math.min(length, m)));
   };
 
   // ------------------------------------------------------------ start editor
@@ -273,7 +399,7 @@ function App() {
     const id = `${selected.team === "away" ? "t" : ""}${n}`;
     if (id !== selected.id && file.start.players.some((p) => p.id === id)) return setMsg(`There is already a ${id}.`);
     setFile((f) => {
-      const g = renamePlayer(f, selected.id, id);
+      const g = renamePlayPlayer(f, selected.id, id);
       return { ...g, start: { ...g.start, players: g.start.players.map((p) => (p.id === id ? { ...p, number: n } : p)) } };
     });
     setSel(id);
@@ -286,17 +412,18 @@ function App() {
       .then((j) => {
         const p = parsePlayFile(j);
         if (!p.ok) throw new Error(p.issues.map((i) => `${i.path}: ${i.message}`).join("; "));
-        setFile(p.value);
+        replace(p.value, emptyHistory());
+        setOpened({ name: n, file: p.value });
         setName(n);
+        setHead(0);
         setTab("start");
         setCheck(null);
         setMsg(`Opened ${n}.`);
       })
       .catch((e: Error) => setMsg(`Couldn't open ${n}: ${e.message}`));
   const save = () => {
-    const out: PlayFile = { ...file, meta: { ...file.meta, by: file.meta?.by ?? "Ricco", date: today() } };
-    // empty takes and empty run lists are left out
-    out.takes = Object.fromEntries(Object.entries(out.takes).map(([n, t]) => [n, { ...t, ...(t.runs ? { runs: Object.fromEntries(Object.entries(t.runs).filter(([, v]) => v.length)) } : {}) }]));
+    // unedited: the file as it was opened (the server then leaves it alone); edited: today's date, empty run lists left out
+    const out = playForSave(file, opened?.name === name ? opened.file : null, today());
     const p = parsePlayFile(out);
     if (!p.ok) return setMsg(`Not saved: ${p.issues.map((i) => `${i.path}: ${i.message}`).join("; ")}`);
     setMsg("Saving and checking…");
@@ -304,6 +431,7 @@ function App() {
       .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error(await r.text()))))
       .then((j) => {
         setCheck(j);
+        setOpened({ name, file: out });
         setMsg(`Saved ${j.path}. Use a take in a shot list as "play": "${name}#right".`);
         loadList();
       })
@@ -311,16 +439,38 @@ function App() {
   };
 
   // ------------------------------------------------------------ drawing
-  const shown: Record<string, Spot> = live?.at ?? startAt();
-  const ball = live ? live.ball : file.start.ball ?? null;
+  // on a take: the players where the timeline's head is (the start at 0)
+  const atHead = cp && mode !== "rec" ? { at: Object.fromEntries(cp.ids.map((id) => [id, cp.pos[id]!(head) as Spot])), ball: cp.ball ? (cp.ball.pos(head) as Spot) : null } : null;
+  const shown: Record<string, Spot> = live?.at ?? atHead?.at ?? startAt();
+  const ball = live ? live.ball : atHead ? atHead.ball : file.start.ball ?? null;
   const zone = file.meta?.zone ? zoneDef(file.meta.zone) : undefined;
-  const runLines =
-    take && !live
-      ? Object.entries(take.runs ?? {}).map(([id, runs]) => {
-          const s = startAt()[id];
-          return s ? [s, ...runs.map((q) => q.to as Spot)] : [];
-        })
-      : [];
+  const runs = take ? takeRuns(file, take) : [];
+  const selInfo = selRun ? runs.find((r) => r.player === selRun.player && r.run === selRun.run) : undefined;
+  const ticks = take ? ballTicks(take) : [];
+  const offside = take ? offsideLine(file.start.players, shown) : null;
+  /** while recording: the other takes' runs, faint, in their kind's colour */
+  const ghosts = mode === "rec" ? Object.entries(file.takes).filter(([n]) => n !== tab).flatMap(([n, t]) => takeRuns(file, t).map((r) => ({ key: `${n}-${r.player}-${r.run}`, colour: KIND_COLOUR[takeKind(n, t)] ?? C.muted, path: r.path }))) : [];
+  const editTake = (fn: (t: PlayTake) => PlayTake) => {
+    try {
+      setTake(fn(take ?? {}));
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+  const quickStart = (fn: (f: PlayFile) => PlayFile, said: string) => {
+    setFile(fn);
+    setSel(null);
+    setMsg(said);
+  };
+  const copyFrom = (n: string) =>
+    fetch(`/api/playbook/file?name=${encodeURIComponent(n)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("not found"))))
+      .then((j) => {
+        const p = parsePlayFile(j);
+        if (!p.ok) throw new Error(p.issues.map((i) => `${i.path}: ${i.message}`).join("; "));
+        quickStart((f) => copyStart(f, p.value), `Copied the start from ${n}. Ctrl+Z to undo.`);
+      })
+      .catch((e: Error) => setMsg(`Couldn't copy from ${n}: ${e.message}`));
   const takeNames = Object.keys(file.takes);
 
   return (
@@ -328,7 +478,7 @@ function App() {
       <div style={{ padding: 12, display: "flex", flexDirection: "column", minHeight: 0 }}>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
           {["start", ...takeNames].map((n) => (
-            <button key={n} style={tabBtn(n === tab)} disabled={mode !== "idle"} onClick={() => (setTab(n), setSel(null))}>
+            <button key={n} style={tabBtn(n === tab)} disabled={mode !== "idle"} onClick={() => (setTab(n), setSel(null), setSelRun(null), setSelBall(null), setHead(0))}>
               {n}
               {n !== "start" ? <span style={{ opacity: 0.65 }}> · {takeKind(n, file.takes[n]!)}</span> : null}
             </button>
@@ -357,7 +507,20 @@ function App() {
               </g>
             ))}
           </g>
-          {runLines.map((pts, i) => (pts.length > 1 ? <polyline key={i} points={pts.map((p) => `${p[0]},${Y(p[1])}`).join(" ")} fill="none" stroke="#fff" strokeWidth={0.25} strokeDasharray="0.8 0.6" opacity={0.6} /> : null))}
+          {offside != null ? <line x1={0} x2={W} y1={Y(offside)} y2={Y(offside)} stroke={C.gold} strokeWidth={0.2} strokeDasharray="1.5 1" opacity={0.45} /> : null}
+          {ghosts.map((g) => (g.path.length > 1 ? <polyline key={g.key} points={pts(g.path)} fill="none" stroke={g.colour} strokeWidth={0.35} opacity={0.3} /> : null))}
+          {!live
+            ? runs.map((r) => {
+                const on = selInfo === r;
+                const skip = r.path.length - (r.last - r.first + 1);
+                return (
+                  <g key={`${r.player}-${r.run}`}>
+                    {r.path.length > 1 ? <polyline points={pts(r.path)} fill="none" stroke={on ? C.cyan : "#fff"} strokeWidth={on ? 0.4 : 0.25} strokeDasharray="0.8 0.6" opacity={on ? 0.95 : 0.6} /> : null}
+                    {mode === "idle" ? r.path.slice(skip).map((p, i) => <circle key={i} cx={p[0]} cy={Y(p[1])} r={on ? 0.6 : 0.4} fill={on ? C.cyan : "#fff"} opacity={on ? 0.95 : 0.55} />) : null}
+                  </g>
+                );
+              })
+            : null}
           {file.start.players.map((p) => {
             const at = shown[p.id] ?? (p.at as Spot);
             return (
@@ -372,6 +535,33 @@ function App() {
           })}
           {ball ? <circle cx={ball[0]} cy={Y(ball[1])} r={0.75} fill="#fff" stroke="#0b1726" strokeWidth={0.2} /> : null}
         </svg>
+        {take ? (
+          <div style={{ paddingTop: 8 }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              {mode === "play" ? <button style={btn} onClick={pause}>❚❚ Pause</button> : <button style={btn} disabled={mode !== "idle"} onClick={play}>▶ Play</button>}
+              <div style={{ position: "relative", flex: 1, height: 34 }}>
+                {/* the selected run's span, and the ball events as ticks */}
+                {selInfo && length ? <div style={{ position: "absolute", left: `${(selInfo.at / (take.speed ?? 1) / length) * 100}%`, width: `${((selInfo.end - selInfo.at) / (take.speed ?? 1) / length) * 100}%`, top: 2, height: 6, background: C.cyan, opacity: 0.5, borderRadius: 3 }} /> : null}
+                {length
+                  ? ticks.map((t) => (
+                      <div
+                        key={t.index}
+                        title={`${t.type} at ${t.at.toFixed(1)} s`}
+                        onClick={() => (setSelBall(t.index), setSelRun(null), scrub(t.at))}
+                        style={{ position: "absolute", left: `calc(${(t.at / length) * 100}% - 4px)`, top: 0, width: 8, height: 12, cursor: "pointer", background: TICK[t.type], borderRadius: 2, outline: selBall === t.index ? "2px solid #fff" : "none" }}
+                      />
+                    ))
+                  : null}
+                <input type="range" min={0} max={length || 1} step={0.01} value={mode === "rec" ? 0 : Math.min(head, length)} disabled={mode === "rec" || !length} onChange={(e) => scrub(Number(e.target.value))} style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", margin: 0 }} />
+              </div>
+              <span style={{ color: C.gold, fontVariantNumeric: "tabular-nums", minWidth: 92, textAlign: "right" }}>{(mode === "rec" ? clock : head).toFixed(1)} s{mode !== "rec" && length ? ` / ${length.toFixed(1)}` : ""}</span>
+            </div>
+            <div style={{ ...hint, display: "flex", gap: 10 }}>
+              {Object.entries(TICK).map(([k, c]) => <span key={k}><span style={{ color: c }}>■</span> {k}</span>)}
+              <span><span style={{ color: C.gold }}>- -</span> offside line</span>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <aside style={{ background: C.panel, borderLeft: `1px solid ${C.line}`, padding: 16, overflowY: "auto" }}>
@@ -380,13 +570,15 @@ function App() {
         <div style={row}>
           <input style={{ ...field, flex: 1 }} value={name} onChange={(e) => setName(e.target.value.toLowerCase())} placeholder="topic/name" />
           <button style={btnHi} onClick={save} disabled={mode !== "idle"}>Save</button>
+          <button style={btn} disabled={mode !== "idle" || !hist.current.past.length} onClick={doUndo} title="Ctrl+Z">↶ Undo</button>
+          <button style={btn} disabled={mode !== "idle" || !hist.current.future.length} onClick={doRedo} title="Ctrl+Y">↷ Redo</button>
         </div>
         <div style={row}>
           <select style={{ ...field, flex: 1 }} value="" onChange={(e) => e.target.value && open(e.target.value)}>
             <option value="">Open a play…</option>
             {names.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
-          <button style={btn} onClick={() => (setFile(blank()), setTab("start"), setCheck(null), setMsg("New play."))}>New</button>
+          <button style={btn} onClick={() => (replace(blank(), emptyHistory()), setOpened(null), setHead(0), setTab("start"), setCheck(null), setMsg("New play."))}>New</button>
         </div>
         <div style={row}>
           <span style={{ color: C.muted }}>Zone</span>
@@ -408,12 +600,25 @@ function App() {
               <button style={btn} onClick={() => setFile((f) => ({ ...f, start: { ...f.start, ball: f.start.ball ? undefined : [34, 52.5] } }))}>{file.start.ball ? "Remove ball" : "+ Ball"}</button>
             </div>
             <p style={hint}>Drag players and the ball. Put the ball within 2.5 m of the player who has it.</p>
+            <h3 style={h3}>Quick start</h3>
+            <div style={{ ...row, flexWrap: "wrap" }}>
+              {(Object.keys(SHAPES) as ShapeId[]).map((k) => (
+                <button key={k} style={btn} onClick={() => quickStart((f) => applyShape(f, k), `${SHAPES[k].label} added. Ctrl+Z to undo.`)}>
+                  + {SHAPES[k].label}
+                </button>
+              ))}
+              <button style={btn} disabled={!file.start.players.length} onClick={() => quickStart((f) => mirrorPlay(f), "Mirrored left/right (the start and every take). Ctrl+Z to undo.")}>⇆ Mirror</button>
+              <select style={field} value="" onChange={(e) => e.target.value && copyFrom(e.target.value)}>
+                <option value="">Copy the start from…</option>
+                {names.filter((n) => n !== opened?.name).map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
             {selected ? (
               <div style={row}>
                 <span>{selected.team} {selected.kit === "keeper" ? "keeper" : "player"} · shirt</span>
                 <input type="number" style={{ ...field, width: 60 }} value={selected.number ?? ""} onChange={(e) => setNumber(Number(e.target.value))} />
                 <span style={{ color: C.muted }}>[{selected.at[0].toFixed(1)}, {selected.at[1].toFixed(1)}]</span>
-                <button style={btn} onClick={() => (setFile((f) => removePlayer(f, selected.id)), setSel(null))}>Delete</button>
+                <button style={btn} onClick={() => (setFile((f) => removePlayPlayer(f, selected.id)), setSel(null))}>Delete</button>
               </div>
             ) : null}
           </>
@@ -422,9 +627,7 @@ function App() {
             <h3 style={h3}>Take "{tab}"</h3>
             <div style={row}>
               {mode === "rec" ? <button style={{ ...btnHi, background: C.red }} onClick={stop}>Stop</button> : <button style={btnHi} disabled={mode !== "idle" || !file.start.players.length} onClick={record}>● Record</button>}
-              <button style={btn} disabled={mode !== "idle"} onClick={play}>▶ Play</button>
               <button style={btn} disabled={mode !== "idle"} onClick={() => setTake({ ...(take?.kind ? { kind: take.kind } : {}) })}>Clear</button>
-              {mode !== "idle" ? <span style={{ color: C.gold }}>{clock.toFixed(1)} s</span> : null}
             </div>
             <div style={row}>
               <span>Speed</span>
@@ -454,8 +657,54 @@ function App() {
                 </label>
               </div>
             </div>
+            <h3 style={h3}>Edit the take</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {runs.map((r) => (
+                <button key={`${r.player}-${r.run}`} style={tabBtn(selInfo === r)} disabled={mode !== "idle"} onClick={() => (setSelRun({ player: r.player, run: r.run }), setSelBall(null))}>
+                  {r.player}
+                  {runs.filter((q) => q.player === r.player).length > 1 ? ` run ${r.run + 1}` : ""} · {r.at.toFixed(1)}-{r.end.toFixed(1)} s
+                </button>
+              ))}
+              {!runs.length ? <span style={hint}>No runs yet: record the take.</span> : null}
+            </div>
+            {selInfo && selRun ? (
+              <div style={{ border: `1px solid ${C.line}`, borderRadius: 6, padding: "4px 8px", margin: "8px 0" }}>
+                <div style={row}>
+                  <b>{selInfo.player}</b>
+                  <span style={{ color: C.muted }}>starts {selInfo.at.toFixed(1)} s, lasts {(selInfo.end - selInfo.at).toFixed(1)} s · drag its points on the pitch</span>
+                </div>
+                <div style={row}>
+                  <span>Start</span>
+                  {[-0.5, -0.1, 0.1, 0.5].map((dt) => (
+                    <button key={dt} style={btn} disabled={mode !== "idle"} onClick={() => editTake((t) => shiftRun(t, selRun.player, selRun.run, dt))}>
+                      {dt < 0 ? `◀ ${-dt}` : `${dt} ▶`}
+                    </button>
+                  ))}
+                </div>
+                <div style={row}>
+                  <span>Speed</span>
+                  <button style={btn} disabled={mode !== "idle"} onClick={() => editTake((t) => setRunSpeed(t, selRun.player, selRun.run, 1 / 1.1))}>slower</button>
+                  <button style={btn} disabled={mode !== "idle"} onClick={() => editTake((t) => setRunSpeed(t, selRun.player, selRun.run, 1.1))}>faster</button>
+                  <button style={{ ...btn, color: C.red }} disabled={mode !== "idle"} onClick={() => (editTake((t) => deleteRun(t, selRun.player, selRun.run)), setSelRun(null))}>Delete run</button>
+                </div>
+              </div>
+            ) : null}
+            {take?.ball?.length ? (
+              <div style={{ margin: "8px 0" }}>
+                {take.ball.map((e, i) => (
+                  <div key={i} style={{ ...row, margin: "2px 0", background: selBall === i ? C.line : "transparent", borderRadius: 4, padding: "0 4px" }}>
+                    <span style={{ color: TICK[e.type] }}>■</span>
+                    <span style={{ flex: 1, cursor: "pointer" }} onClick={() => (setSelBall(i), setSelRun(null), scrub(e.at / (take.speed ?? 1)))}>
+                      {e.type} {"from" in e ? e.from : e.by}
+                      {e.type === "pass" && typeof e.to === "string" ? ` → ${e.to}` : ""} · {(e.at / (take.speed ?? 1)).toFixed(1)} s
+                    </span>
+                    <button style={btn} disabled={mode !== "idle"} onClick={() => (editTake((t) => deleteBallEvent(t, i)), setSelBall(null))}>Delete</button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
             <p style={hint}>
-              Record restarts from the start. Drag a player to run. Drag the ball onto a player to pass, onto their goal to shoot, onto grass to pass into space. Drag the player who has the ball to dribble. {Object.keys(take?.runs ?? {}).length} player(s) running, {take?.ball?.length ?? 0} ball event(s).
+              Record restarts from the start. While recording, the other takes show as faint trails. Drag a player to run. Drag the ball onto a player to pass, onto their goal to shoot, onto grass to pass into space. Drag the player who has the ball to dribble. {Object.keys(take?.runs ?? {}).length} player(s) running, {take?.ball?.length ?? 0} ball event(s).
             </p>
           </>
         )}

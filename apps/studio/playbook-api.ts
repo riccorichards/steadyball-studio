@@ -4,12 +4,15 @@
  *   GET  /api/playbook/list            the play names under playbook/plays/ ("half-space/sweet-spot")
  *   GET  /api/playbook/file?name=…     one play file
  *   POST /api/playbook/save?name=…     writes playbook/plays/<name>.json, then runs pnpm check-play on
- *                                      it and returns { path, ok, findings } (its --json output)
+ *                                      it and returns { path, ok, findings } (its --json output). A
+ *                                      play equal to the file on disk (whatever the key order) is
+ *                                      not rewritten, so an unedited old file stays byte for byte.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { Plugin } from "vite";
+import { samePlay } from "../../packages/studio/src/playEdit";
 
 const NAME = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
 
@@ -48,8 +51,16 @@ export function playbookApi(root: string): Plugin {
             req.on("end", () => {
               try {
                 const play = JSON.parse(body);
-                mkdirSync(dirname(fileOf(name)), { recursive: true });
-                writeFileSync(fileOf(name), `${JSON.stringify(play, null, 2)}\n`);
+                let old: unknown;
+                try {
+                  old = existsSync(fileOf(name)) ? JSON.parse(readFileSync(fileOf(name), "utf8")) : undefined;
+                } catch {
+                  old = undefined; // a broken file on disk is replaced
+                }
+                if (old === undefined || !samePlay(old, play)) {
+                  mkdirSync(dirname(fileOf(name)), { recursive: true });
+                  writeFileSync(fileOf(name), `${JSON.stringify(play, null, 2)}\n`);
+                }
                 const rel = `playbook/plays/${name}.json`;
                 const r = spawnSync(process.execPath, ["--import", "tsx", "--conditions=source", join(base, "scripts/check-play.ts"), rel, "--json"], { cwd: base, encoding: "utf8" });
                 let check: unknown;

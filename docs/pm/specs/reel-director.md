@@ -1,0 +1,131 @@
+# Spec: Studio Reel Director (record, draw, explain, preview), phase by phase
+
+> **How to use phase 1** (built 16 Dec 2026). `pnpm studio`, then open `/playbook.html`.
+> - **Quick start** (Start tab): `+ Their back four`, `+ Their back four + 2 midfielders`,
+>   `+ Our front three` add the shape (a player with the same id moves to the shape's spot);
+>   `⇆ Mirror` swaps left/right for the start and every take; `Copy the start from…` takes the
+>   players and ball of another play.
+> - **Record** a take as before. While recording, the other takes show as faint trails (red wrong,
+>   green right) and their offside line is a faint gold dashed line.
+> - **Timeline** under the pitch: `▶ Play` / `❚❚ Pause`, drag to scrub, the time to 0.1 s, the ball
+>   events as ticks (blue pass, gold dribble, red shot); click a tick to jump there.
+> - **Fix a run**: click its line or a point on the pitch (or its button under *Edit the take*).
+>   Drag a point to move it; `◀ 0.5` `◀ 0.1` `0.1 ▶` `0.5 ▶` start it earlier or later; `slower` /
+>   `faster` change only that run (10% a click); `Delete run`. Ball events have their own `Delete`.
+> - **Undo / Redo**: Ctrl+Z / Ctrl+Y (or the buttons by Save). A drag is one step.
+> - **Save** writes the file and runs `pnpm check-play`. A play saved with no edit stays as it was
+>   on disk (no new date). The edits are pure functions in `packages/studio/src/playEdit.ts`.
+>
+> **Check-list for Ricco (phase 1)**
+> 1. New play. Add their back four + 2 midfielders and our front three; add the ball next to a player.
+> 2. Record the channels play: set the start, record `wrong` and `right`, and a third take with
+>    `+ take` (e.g. `wide`; `start` is the start position, not a take name). Time it: under 5 minutes.
+> 3. While recording `right`, see the faint trails of `wrong` and the offside line.
+> 4. Play `right` on the timeline, pause, scrub back; the ticks sit on the pass and the shot.
+> 5. Fix one run without recording again: drag a point, start it 0.5 s later, make it faster.
+> 6. Delete a ball event, then Ctrl+Z (it comes back) and Ctrl+Y (it goes again).
+> 7. Mirror the play, check it, then Ctrl+Z.
+> 8. Save: check-play passes. Open `half-space/sweet-spot` and Save with no edit: the file is unchanged.
+
+Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **waiting for Ricco's OK on phase 1.**
+Builds on `playbook-recorder.md` (stages 1-2 built: `apps/studio/src/playbook.tsx`,
+`playbook/plays/<topic>/<name>.json`, `pnpm check-play`). No AI in this spec. The script
+assistant comes later, in its own spec.
+
+## Why
+On channels-01 the agents spent about 1M tokens: the Playbook writer and reviewer alone used
+about 0.5M inventing a play in coordinates. Ricco is the football authority, and he wants to
+**show** the reel: move the players, draw the space, the offside line and the runs, and write
+what matters and when. Then the cinema library makes it cinematic. Every phase ends with Ricco
+using it in the Studio and saying OK before the next phase starts.
+
+## Rules for every phase
+- Everything saved is data in the play file (or the reel's director file in phase 4), validated
+  by `@pss/schema` and checked by `pnpm check-play`. The Studio never writes code or HTML.
+- Old play files and every posted reel keep working (new fields are optional).
+- Each phase ends with: tests, a short "how to use" block at the top of this spec, and a
+  check-list for Ricco to try in the Studio.
+
+---
+
+## Phase 1: a recorder you can trust (timeline and editing)
+Today a mistake means recording the whole take again.
+- **Timeline** under the pitch for the open take: play/pause, scrub, time readout (0.1 s), the
+  ball events shown as ticks (pass, dribble, shot).
+- **Edit after recording:** select a player's run and drag a point of its path; make a run start
+  later or earlier, or make it faster or slower (only that run); delete a run or a ball event;
+  undo/redo (Ctrl+Z / Ctrl+Y).
+- **Quick start:** shape presets (their back four, their back four plus two midfielders, our
+  front three), mirror left/right, copy the start from another play.
+- **Show while recording:** ghost trails of the other takes; the offside line as a faint guide.
+- *Done when:* Ricco records the channels play (start, wrong, right) in under 5 minutes, fixes one
+  run without re-recording, and `check-play` passes.
+
+## Phase 2: drawing tools (in the Studio, saved in the take)
+A tool bar with these drawings. Each one belongs to a take, has an **in and out time** (set on
+the timeline by dragging its bar), and a colour from a short palette: the reel's accent, the
+zone colours, red for wrong, green for right.
+| Tool | What Ricco does | Options |
+|---|---|---|
+| **Space box** | drag a rectangle, or click points for a shape | fixed on the grass, or **pinned between players** (e.g. between their 5 and their 2), so it moves with them |
+| **Offside line** | click "offside line" | follows their last outfield player automatically, or fixed |
+| **Run arrow** | draw a curve by dragging | free curve, or "use this player's run", which takes the path from the recording |
+| **Pass line** | click from player to spot | straight or curved, dashed |
+| **Spotlight** | click a player | ring, ring plus number tag |
+| **Question mark** | click a player | the "?" bubble |
+| **Label** | click a spot and type | short text (1-3 words); it becomes a copy key later |
+- Select, move, delete and copy drawings to another take.
+- Saved as `takes.<name>.drawings[]` in the play file; `check-play` checks each one: in the
+  pitch, times inside the take, pinned players exist.
+- In the Studio they show as simple flat drawings. The cinematic look comes in phase 3.
+- *Done when:* Ricco draws all seven kinds on a recorded take, saves, reloads, and they come back
+  the same.
+
+## Phase 3: the reel renders the drawings (the cinematic look)
+- A shot list that plays a take (`"play": "<topic>/<name>#right"`) brings its drawings
+  automatically. A beat can switch them off (`"drawings": false`) or keep only some.
+- The cinematic style of each kind, in the reel's accent colour:
+  - **space box:** a glowing zone; the edge draws itself in, then it breathes, with a label plate;
+  - **offside line:** a bright line across the pitch that moves with their last defender;
+  - **run arrow:** a curved arrow that draws on along the grass as the player runs, with a soft
+    trail;
+  - **pass line:** a dashed line;
+  - **spotlight and question mark:** the existing `spotlight` and `doubt` marks;
+  - **label:** a plate, like a zone label.
+- `check-cinematic` covers them: safe area and no overlap, in every language.
+- *Done when:* a test reel from one recorded play shows every kind. Frames are rendered for Ricco,
+  and he approves the look (the size of the boxes, the thickness of the arrows, the glow).
+
+## Phase 4: notes, camera tags and the vision box
+- **Timed notes** on the timeline: Ricco clicks a moment and types what happens and why, e.g. at
+  2.1 s "9 drops, 4 follows, space opens behind for 10".
+- **Camera tags** on a note (buttons, not typing): *slow-mo*, *freeze*, *close-up on #N*,
+  *follow #N*, *wide view*, *rewind to here*.
+- **Vision box** for the reel: topic (title), what kids should learn (one sentence), the hook
+  question, a famous player (optional), and which takes to use in which order (e.g. wrong, then
+  right).
+- Saved as `reels/<id>/director.json` (vision, take order, notes and tags; it references the
+  play file).
+- *Done when:* Ricco fills a director file for a reel in the Studio, and it validates.
+
+## Phase 5: "Make draft reel" (no AI) and preview in the Studio
+- A button in the Studio. A script turns the director file into a first `cinematic.json`, using one
+  default format:
+  - the live open (topic, hook question);
+  - one beat per note, timed from the notes;
+  - the camera from the tags (no tag: a sensible default per beat);
+  - the drawings at their times;
+  - the rule and question beats;
+  - the end card.
+- The note texts go in as the on-screen captions (placeholders for the words writer), and there
+  are no voices yet. It renders a **draft preview** (fast, low quality) that plays inside the
+  Studio.
+- Ricco can retime a beat or change a tag and press the button again.
+- *Done when:* Ricco goes from an empty pitch to a watchable draft reel in the Studio without any
+  agent. After that, the team only writes the words (en, ka, ru; Gemini for tr), records the voices
+  and renders the final version.
+
+---
+
+## Not in this spec
+The AI script assistant, puzzle generation, recording from video, and changes to the lesson app.
