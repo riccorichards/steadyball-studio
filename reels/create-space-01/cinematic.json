@@ -1,7 +1,6 @@
 {
   "kind": "cinematic",
-  "_madeBy": "draft-reel",
-  "id": "create-space-01-draft",
+  "id": "create-space-01",
   "series": "pitch-map",
   "page": "playbook/pitch-map.md",
   "copy": "copy.json",
@@ -9,7 +8,7 @@
   "beats": [
     {
       "id": "open",
-      "d": 2,
+      "d": 2.5,
       "brand": "live-open",
       "shot": {
         "type": "hold",
@@ -31,28 +30,49 @@
         "parts": [
           {
             "play": "create-space/drop-and-run#wrong",
-            "at": 0.2,
+            "at": 0.7,
             "rewind": {
-              "at": 6.7,
+              "at": 7.7,
               "for": 0.9
             }
           },
           {
             "play": "create-space/drop-and-run#right",
-            "at": 7.7,
-            "slowmo": {
-              "at": 8.6,
-              "for": 2.4,
-              "speed": 0.4
-            }
+            "at": 8.7,
+            "slowmo": [
+              {
+                "at": 9.0,
+                "for": 4.0,
+                "speed": 0.35
+              },
+              {
+                "at": 13.0,
+                "for": 5.0,
+                "speed": 0.24
+              },
+              {
+                "at": 18.0,
+                "for": 4.0,
+                "speed": 0.45
+              },
+              {
+                "at": 22.0,
+                "for": 3.75,
+                "speed": 0.4
+              }
+            ]
           }
         ],
-        "hide": 16.19
+        "hide": 26.35
+      },
+      "voice": {
+        "line": "open",
+        "mood": "curious"
       }
     },
     {
       "id": "wrong",
-      "d": 5.7,
+      "d": 6.2,
       "shot": {
         "type": "establish",
         "on": [
@@ -63,12 +83,16 @@
       "caption": {
         "key": "notes.n1",
         "at": 0.3,
-        "until": 5.5
+        "until": 6.0
+      },
+      "voice": {
+        "line": "notes.n1",
+        "mood": "disappointed"
       }
     },
     {
       "id": "right",
-      "d": 1.65,
+      "d": 4.3,
       "shot": {
         "type": "follow",
         "player": "9"
@@ -76,12 +100,16 @@
       "caption": {
         "key": "notes.n2",
         "at": 0.3,
-        "until": 1.45
+        "until": 4.1
+      },
+      "voice": {
+        "line": "notes.n2",
+        "mood": "excited"
       }
     },
     {
       "id": "right-n3",
-      "d": 2.19,
+      "d": 5,
       "shot": {
         "type": "push-in",
         "on": [
@@ -94,12 +122,16 @@
       "caption": {
         "key": "notes.n3",
         "at": 0.3,
-        "until": 1.99
+        "until": 4.8
+      },
+      "voice": {
+        "line": "notes.n3",
+        "mood": "dramatic"
       }
     },
     {
       "id": "right-n4",
-      "d": 2.4,
+      "d": 4,
       "shot": {
         "type": "follow",
         "player": "10"
@@ -107,12 +139,16 @@
       "caption": {
         "key": "notes.n4",
         "at": 0.3,
-        "until": 2.2
+        "until": 3.8
+      },
+      "voice": {
+        "line": "notes.n4",
+        "mood": "excited"
       }
     },
     {
       "id": "right-n5",
-      "d": 2.4,
+      "d": 4.5,
       "shot": {
         "type": "establish",
         "on": [
@@ -123,7 +159,11 @@
       "caption": {
         "key": "notes.n5",
         "at": 0.3,
-        "until": 2.2
+        "until": 4.3
+      },
+      "voice": {
+        "line": "notes.n5",
+        "mood": "excited"
       }
     },
     {
@@ -139,11 +179,15 @@
       "title": {
         "key": "rule",
         "style": "card"
+      },
+      "voice": {
+        "line": "rule",
+        "mood": "punchy"
       }
     },
     {
       "id": "ask",
-      "d": 4.2,
+      "d": 4.8,
       "shot": {
         "type": "pull-back",
         "on": "middle"
@@ -151,14 +195,22 @@
       "title": {
         "key": "ask",
         "style": "card",
-        "until": 4.2
+        "until": 4.8
+      },
+      "voice": {
+        "line": "ask",
+        "mood": "playful"
       }
     },
     {
       "id": "end",
       "d": 3.6,
       "brand": "endcard",
-      "title": "end"
+      "title": "end",
+      "voice": {
+        "line": "end",
+        "mood": "proud"
+      }
     }
   ]
 }

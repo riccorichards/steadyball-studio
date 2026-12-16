@@ -1,44 +1,72 @@
 {
-  "_madeBy": "draft-reel",
-  "_readme": "Draft words for create-space-01, made by pnpm draft-reel from director.json: the vision's topic, hook and learn line, and the notes as captions (notes.<note id>.screen). ka, ru and tr are the en words, marked _draft: the words writer replaces them all.",
+  "_readme": "Every word in create-space-01, 'How to create space'. Beats: open, n1 (wrong), n2 (9 drops), n3 (their 4 follows, slow-mo), n4 (10 runs in behind), n5 (through ball, goal), rule, ask, end. open.voice is the spoken hook. labels.space / labels.no-space are the painted plates. tr not written (PM adds it).",
+  "_decisions": [
+    "Hook drafts: (A, chosen) \"How does Kane free Son?\" 5 words, a question only, fits 2.2 s. (B) \"Why does Kane drop so deep?\" 6 words, asks about one move and hides Son. (C) \"Kane drops. Son runs. Why?\" 5 words, but it states a pattern as fact.",
+    "Kane and Son appear only in the open question and the ask-free text: no numbers, no matches, no claims. The screen sub keeps the longer director hook: \"How does Kane drop deep to free Son?\".",
+    "Moods: open curious; n1 disappointed; n2 lively; n3 dramatic (slow-mo); n4 excited; n5 excited, roar on GOAL; rule punchy; ask playful; end proud.",
+    "en voice words (of max): open 5/7, n1 9/13, n2 7/7, n3 7/10, n4 6/8, n5 4/9, rule 9/10, ask 7/9, end 5.",
+    "ka voice words: open 4, n1 9, n2 7, n3 6, n4 6, n5 4, rule 5, ask 8, end 5. ru voice words: open 4, n1 10, n2 7, n3 7, n4 8, n5 5, rule 5, ask 6, end 5.",
+    "Screen words: n1 3, n2 3, n3 4, n4 4, n5 3 (en); rule l1/l2 2 words each; ask l1 2 + l2 2 words and the emoji. Each screen line has exactly one *star* in every language.",
+    "Rule words (rule.l1 / rule.l2): en Drag one. / Free one.; ka წაიყოლე ერთი. / გახსენი ერთი.; ru Оттяни одного. / Освободи другого.",
+    "New terms added to the glossary: create space, drop deep, drag a defender, through ball, offside, Kane, Son, plates space / no space. Language reviewer to confirm.",
+    "Voice numbers are words (our nine, their four, our ten); screen numbers are digits. ka is not capitalised. ka n5 'გასავლელი ბურთი' and ru 'пас в разрез' are my choices for through ball.",
+    "PM 16 Dec: applied all fixes of reviews/language-1.md"
+  ],
   "en": {
     "open": {
+      "label": "Pitch Map",
       "l1": "How to",
       "l2": "create space",
-      "sub": "How does Kane drop deep to free Son?"
+      "sub": "How does Kane drop deep to free Son?",
+      "voice": "How does Kane free Son?"
     },
     "notes": {
       "n1": {
-        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+        "label": "Wrong way",
+        "screen": "No *space* behind",
+        "voice": "Everyone comes short. Their four stays. No space behind."
       },
       "n2": {
-        "screen": "Our 9 drops short."
+        "label": "Drop deep",
+        "screen": "Our 9 *drops*",
+        "voice": "Our nine drops deep. Watch their four."
       },
       "n3": {
-        "screen": "Their 4 follows him: space opens behind."
+        "label": "It opens",
+        "screen": "Their 4 *follows* him",
+        "voice": "Their four follows him. Space opens behind."
       },
       "n4": {
-        "screen": "Our 10 runs in behind, onside."
+        "label": "Run in",
+        "screen": "Our 10 runs *behind*",
+        "voice": "Our ten runs in behind. Onside."
       },
       "n5": {
-        "screen": "Through ball, shot."
+        "label": "Goal",
+        "screen": "Through ball. *GOAL*!",
+        "voice": "Through ball. Shot. GOAL!"
       }
     },
     "rule": {
-      "l1": "One player drags a defender away so",
-      "l2": "a teammate can run into the space."
+      "label": "The rule",
+      "l1": "Drag one.",
+      "l2": "Free one.",
+      "voice": "Drag a defender away. Free a teammate to run."
     },
     "ask": {
-      "l1": "How does Kane drop",
-      "l2": "deep to free Son?",
-      "sub": ""
+      "label": "Your call",
+      "l1": "Who drops",
+      "l2": "deep best? 👇",
+      "sub": "",
+      "voice": "Who drops deep best? Tell us below."
     },
     "end": {
       "l1": "How to",
       "l2": "create space",
-      "sub": "",
+      "sub": "Drag one. Free one.",
       "slogan": "Think one pass ahead.",
-      "cta": "Join this week's league in SteadyBall · link in bio"
+      "cta": "Join this week's league in SteadyBall · link in bio",
+      "voice": "SteadyBall. Think one pass ahead."
     },
     "labels": {
       "no-space": "no space",
@@ -46,138 +74,186 @@
     }
   },
   "ka": {
-    "_draft": true,
     "open": {
-      "l1": "How to",
-      "l2": "create space",
-      "sub": "How does Kane drop deep to free Son?"
+      "label": "მოედნის რუკა",
+      "l1": "როგორ შევქმნათ",
+      "l2": "სივრცე",
+      "sub": "როგორ ათავისუფლებს კეინი სონს უკან ჩამოსვლით?",
+      "voice": "როგორ ათავისუფლებს კეინი სონს?"
     },
     "notes": {
       "n1": {
-        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+        "label": "არასწორად",
+        "screen": "ზურგში *სივრცე* არაა",
+        "voice": "ყველა ბურთთან მოდის. მათი ოთხიანი ადგილზე რჩება. ზურგში სივრცე არაა."
       },
       "n2": {
-        "screen": "Our 9 drops short."
+        "label": "ჩამოდის",
+        "screen": "ჩვენი 9 *ჩამოდის*",
+        "voice": "ჩვენი ცხრიანი ჩამოდის უკან. შეხედე მათ ოთხიანს."
       },
       "n3": {
-        "screen": "Their 4 follows him: space opens behind."
+        "label": "იხსნება",
+        "screen": "მათი 4 *მიჰყვება*",
+        "voice": "მათი ოთხიანი მიჰყვება. ზურგში სივრცე იხსნება."
       },
       "n4": {
-        "screen": "Our 10 runs in behind, onside."
+        "label": "გარბის",
+        "screen": "ჩვენი 10 *ზურგში* გარბის",
+        "voice": "ჩვენი ათიანი ზურგში გარბის. ოფსაიდი არაა."
       },
       "n5": {
-        "screen": "Through ball, shot."
+        "label": "გოლი",
+        "screen": "გამჭოლი პასი. *გოლი*!",
+        "voice": "გამჭოლი პასი... დარტყმა... გოლი!"
       }
     },
     "rule": {
-      "l1": "One player drags a defender away so",
-      "l2": "a teammate can run into the space."
+      "label": "წესი",
+      "l1": "გაიყოლე ერთი.",
+      "l2": "გაათავისუფლე ერთი.",
+      "voice": "გაიყოლე მცველი. გაათავისუფლე თანაგუნდელი."
     },
     "ask": {
-      "l1": "How does Kane drop",
-      "l2": "deep to free Son?",
-      "sub": ""
+      "label": "შენი პასუხი",
+      "l1": "ვინ ჩამოდის უკან",
+      "l2": "ყველაზე კარგად? 👇",
+      "sub": "",
+      "voice": "ვინ ჩამოდის უკან ყველაზე კარგად? დაწერე კომენტარებში."
     },
     "end": {
-      "l1": "How to",
-      "l2": "create space",
-      "sub": "",
-      "slogan": "Think one pass ahead.",
-      "cta": "Join this week's league in SteadyBall · link in bio"
+      "l1": "როგორ შევქმნათ",
+      "l2": "სივრცე",
+      "sub": "გაიყოლე ერთი. გაათავისუფლე ერთი.",
+      "slogan": "იფიქრე ერთი პასით წინ.",
+      "cta": "შემოგვიერთდი ამ კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია",
+      "voice": "SteadyBall. იფიქრე ერთი პასით წინ."
     },
     "labels": {
-      "no-space": "no space",
-      "space": "space"
+      "no-space": "სივრცე არაა",
+      "space": "სივრცე"
     }
   },
   "ru": {
-    "_draft": true,
     "open": {
-      "l1": "How to",
-      "l2": "create space",
-      "sub": "How does Kane drop deep to free Son?"
+      "label": "Карта поля",
+      "l1": "Как создать",
+      "l2": "пространство",
+      "sub": "Как Кейн оттягивается назад, чтобы освободить Сона?",
+      "voice": "Как Кейн освобождает Сона?"
     },
     "notes": {
       "n1": {
-        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+        "label": "Так нельзя",
+        "screen": "За спиной *места* нет",
+        "voice": "Все идут под мяч. Их четвёрка стоит. За спиной места нет."
       },
       "n2": {
-        "screen": "Our 9 drops short."
+        "label": "Оттянулся",
+        "screen": "Наша 9 *оттягивается*",
+        "voice": "Наша девятка оттягивается. Смотри на их четвёрку."
       },
       "n3": {
-        "screen": "Their 4 follows him: space opens behind."
+        "label": "Открылось",
+        "screen": "Их 4 идёт *следом*",
+        "voice": "Их четвёрка идёт следом. Сзади открывается пространство."
       },
       "n4": {
-        "screen": "Our 10 runs in behind, onside."
+        "label": "Рывок",
+        "screen": "Наша 10 за *спину*",
+        "voice": "Наша десятка врывается за спину. Офсайда нет."
       },
       "n5": {
-        "screen": "Through ball, shot."
+        "label": "Гол",
+        "screen": "Пас в разрез. *ГОЛ*!",
+        "voice": "Пас в разрез... удар... ГОЛ!"
       }
     },
     "rule": {
-      "l1": "One player drags a defender away so",
-      "l2": "a teammate can run into the space."
+      "label": "Правило",
+      "l1": "Утащи одного.",
+      "l2": "Освободи другого.",
+      "voice": "Утащи защитника. Освободи партнёру место."
     },
     "ask": {
-      "l1": "How does Kane drop",
-      "l2": "deep to free Son?",
-      "sub": ""
+      "label": "Твой ответ",
+      "l1": "Кто лучше всех",
+      "l2": "оттягивается назад? 👇",
+      "sub": "",
+      "voice": "Кто лучше всех оттягивается назад? Пиши в комментариях."
     },
     "end": {
-      "l1": "How to",
-      "l2": "create space",
-      "sub": "",
-      "slogan": "Think one pass ahead.",
-      "cta": "Join this week's league in SteadyBall · link in bio"
+      "l1": "Как создать",
+      "l2": "пространство",
+      "sub": "Утащи одного. Освободи другого.",
+      "slogan": "Думай на пас вперёд.",
+      "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле",
+      "voice": "SteadyBall. Думай на пас вперёд."
     },
     "labels": {
-      "no-space": "no space",
-      "space": "space"
+      "no-space": "нет места",
+      "space": "место"
     }
   },
   "tr": {
-    "_draft": true,
     "open": {
-      "l1": "How to",
-      "l2": "create space",
-      "sub": "How does Kane drop deep to free Son?"
+      "label": "Saha Haritası",
+      "l1": "Nasıl",
+      "l2": "alan açılır",
+      "sub": "Kane derine gelip Son'u nasıl boşa çıkarır?",
+      "voice": "Kane, Son'u nasıl boşa çıkarır?"
     },
     "notes": {
       "n1": {
-        "screen": "Everyone comes short: their 4 stays, there is no space behind."
+        "label": "Yanlış yol",
+        "screen": "Arkada *alan* yok",
+        "voice": "Herkes topa geliyor. Dört numaraları bekliyor. Arkada alan yok."
       },
       "n2": {
-        "screen": "Our 9 drops short."
+        "label": "Derine gel",
+        "screen": "Bizim 9 *derine geliyor*",
+        "voice": "Dokuz numaramız derine geliyor. Dört numaraya bak."
       },
       "n3": {
-        "screen": "Their 4 follows him: space opens behind."
+        "label": "Alan açılıyor",
+        "screen": "4 numara onu *takip ediyor*",
+        "voice": "Dört numara peşine takılıyor. Arkada alan açılıyor."
       },
       "n4": {
-        "screen": "Our 10 runs in behind, onside."
+        "label": "Arkaya koş",
+        "screen": "Bizim 10 *arkaya* koşuyor",
+        "voice": "On numaramız arkaya koşuyor. Ofsayt yok."
       },
       "n5": {
-        "screen": "Through ball, shot."
+        "label": "Gol",
+        "screen": "Ara pası. *Gol*!",
+        "voice": "Ara pası. Şut. Gol!"
       }
     },
     "rule": {
-      "l1": "One player drags a defender away so",
-      "l2": "a teammate can run into the space."
+      "label": "Kural",
+      "l1": "Birini peşine tak.",
+      "l2": "Birini boşa çıkar.",
+      "voice": "Savunmacıyı peşine tak. Koşan arkadaşını boşa çıkar."
     },
     "ask": {
-      "l1": "How does Kane drop",
-      "l2": "deep to free Son?",
-      "sub": ""
+      "label": "Senin cevabın",
+      "l1": "Derine en iyi",
+      "l2": "kim geliyor? 👇",
+      "sub": "",
+      "voice": "Derine en iyi kim geliyor? Yorumlarda yaz."
     },
     "end": {
-      "l1": "How to",
-      "l2": "create space",
-      "sub": "",
-      "slogan": "Think one pass ahead.",
-      "cta": "Join this week's league in SteadyBall · link in bio"
+      "l1": "Nasıl",
+      "l2": "alan açılır",
+      "sub": "Birini peşine tak. Birini boşa çıkar.",
+      "slogan": "Bir pas sonrasını düşün.",
+      "cta": "SteadyBall'da bu haftanın ligine katıl · link bio'da",
+      "voice": "SteadyBall. Bir pas sonrasını düşün."
     },
     "labels": {
-      "no-space": "no space",
-      "space": "space"
+      "no-space": "alan yok",
+      "space": "alan"
     }
   }
 }

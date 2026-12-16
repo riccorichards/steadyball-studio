@@ -3,7 +3,7 @@
 The **tr** column is Gemini's draft (pnpm translate-copy, 2026-12-10): not yet settled by a Turkish speaker's review. Turkish is capitalised the Turkish way (i → İ, ı → I), automatically; in voice lines tr writes numbers as words (iki, on dört).
 
 The words writer and the Language reviewer read **only this file** for terms. Settled in the
-language reviews of reels 1–3 and Half-space part 1. Add a line when a review settles a new word.
+language reviews of reels 1–3, Half-space part 1 and create-space-01. Add a line when a review settles a new word.
 
 ## Zones
 | en | ka | ru | tr |
@@ -51,6 +51,15 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 | live in channels | დერეფანში ცხოვრობენ (never ბინადრობენ: written style) | живут в коридорах | |
 | Haaland | ჰოლანდი (never ჰაალანდი) | Холанд | |
 | centre-back | ცენტრალური მცველი | центральный защитник | |
+| create space | სივრცის შექმნა (title: როგორ შევქმნათ სივრცე) | создать пространство | |
+| drop deep | უკან ჩამოსვლა / (უკან) ჩამოდის | оттягиваться / оттягивается (add назад when there is no football context, e.g. hook, ask: bare оттягиваться is slang for "have fun") | |
+| drag a defender | მცველის გაყოლება / გაიყოლე მცველი (never წაიყოლე) | утащить защитника (за собой) / Утащи защитника (never оттяни: same root as drop deep) | |
+| through ball | გამჭოლი პასი (never გასავლელი ბურთი) | пас в разрез | |
+| offside / onside (voice) | ოფსაიდი / ოფსაიდი არაა | офсайд / Офсайда нет (never Не в офсайде) | |
+| Kane / Son | კეინი / სონი | Кейн / Сон | |
+| plates space / no space | სივრცე / სივრცე არაა | место / нет места | |
+| comes short (to the ball) | ბურთთან მოდის | идёт под мяч (never идёт ближе) | |
+| free a teammate | გაათავისუფლე თანაგუნდელი (never სივრცე დაუთმე: დაუთმე is LET) | освободи партнёру место | |
 
 ## Rule words (painted, one word each)
 | reel | en | ka | ru | tr |
@@ -62,6 +71,7 @@ language reviews of reels 1–3 and Half-space part 1. Add a line when a review 
 | Half-space 1 | FAR / OPEN / BUSY | შორს / ღია / სავსე | Далеко / Свободно / Тесно | uzak / açık / kalabalık |
 | box-to-box | WIN / RUN / ARRIVE | წაართვი / გაიქეცი / შეიჭერი | Отбери / Беги / Врывайся | |
 | channels | FIND / CURVE / BEHIND | იპოვე / რკალით / ზურგში | Найди / Дугой / Сзади | |
+| create-space | Drag one. / Free one. | გაიყოლე ერთი. / გაათავისუფლე ერთი. (never გახსენი ერთი) | Утащи одного. / Освободи другого. | |
 
 In the spoken rule line ru says "в центре тесно" (never "центр тесно").
 
