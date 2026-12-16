@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { parsePlayFile, type PlayDrawing, type PlayFile, type PlayStartPlayer, type PlayTake } from "@pss/schema";
+import { DIRECTOR_TAG_TYPES, parseDirectorFile, parsePlayFile, type DirectorFile, type DirectorTag, type PlayDrawing, type PlayFile, type PlayStartPlayer, type PlayTake } from "@pss/schema";
 import {
   SHAPES,
   applyShape,
@@ -34,24 +34,37 @@ import {
   PAGE,
   ZONES,
   addDrawing,
+  addNote,
+  addOrderTake,
   compilePlay,
   copyDrawing,
   deleteDrawing,
+  deleteNote,
   drawColour,
   drawLimit,
   drawingBars,
   drawingShape,
   moveDrawing,
+  moveNote,
+  moveOrderTake,
+  newDirector,
   newDrawingId,
   pinBox,
+  removeOrderTake,
   runArrowFromRecording,
   setDrawingTimes,
+  setNoteText,
+  setVision,
   shiftDrawingTimes,
+  tagLabel,
   takeKind,
+  takeNotes,
   takeToPlayDef,
   thinPath,
+  toggleTag,
   updateDrawing,
   zoneDef,
+  type DirectorFinding,
   type DrawShape,
   type PlayFinding,
 } from "../../../packages/cinema/src/index";
@@ -72,9 +85,16 @@ import {
  * label), each with an in/out bar on the timeline and a palette colour; select, move, delete, copy
  * to another take, undo. Saved as takes.<name>.drawings[]; shown flat here (the cinematic look is
  * phase 3). The geometry and edits are pure functions in packages/cinema/src/drawings.ts.
+ *
+ * Phase 4: a reel's director file, reels/<id>/director.json (typed or picked under Reel): the vision
+ * box, the takes in the reel's order, and timed notes on the timeline with camera tags. One undo
+ * history covers the play and the director file; Save writes both (check-play, check-director). The
+ * edits and the check are pure functions in packages/cinema/src/director.ts.
  */
 
 type Spot = [number, number];
+/** what one undo step restores: the play and the reel's director file */
+type Doc = { play: PlayFile; dir: DirectorFile | null };
 const C = { bg: "#0b1726", panel: "#12223a", line: "#1f3554", ink: "#eef3f8", muted: "#8ea3bd", cyan: "#45d6ff", gold: "#ffc81e", red: "#ff4d6d", green: "#4ade80" };
 const KIT: Record<string, string> = { home: "#2f8bff", away: "#ff4d6d", keeper: "#ffc81e" };
 const W = PAGE.pitch.w, L = PAGE.pitch.l;
@@ -106,7 +126,8 @@ type Drag =
   | { kind: "draw-rect"; from: Spot; to: Spot }
   | { kind: "draw-run"; points: Spot[] }
   | { kind: "move-draw"; id: string; last: Spot }
-  | { kind: "bar" };
+  | { kind: "bar" }
+  | { kind: "note" };
 
 type Tool = "box" | "shape" | "run" | "pass" | "spotlight" | "question" | "label";
 const TOOLS: { id: Tool; label: string; how: string }[] = [
@@ -150,6 +171,12 @@ function App() {
   const [names, setNames] = useState<string[]>([]);
   const [name, setName] = useState("half-space/new-play");
   const [file, setFile] = useState<PlayFile>(blank);
+  // phase 4: the reel id, the reels there are, its director file (null: no reel open), its check, the selected note
+  const [reelId, setReelId] = useState("");
+  const [reels, setReels] = useState<string[]>([]);
+  const [dir, setDir] = useState<DirectorFile | null>(null);
+  const [dirCheck, setDirCheck] = useState<{ ok: boolean; path?: string; findings: DirectorFinding[] } | null>(null);
+  const [selNote, setSelNote] = useState<string | null>(null);
   const [tab, setTab] = useState<string>("start");
   const [sel, setSel] = useState<string | null>(null);
   const [mode, setMode] = useState<"idle" | "rec" | "play">("idle");
@@ -167,8 +194,12 @@ function App() {
   const [head, setHead] = useState(0);
   const [selRun, setSelRun] = useState<{ player: string; run: number } | null>(null);
   const [selBall, setSelBall] = useState<number | null>(null);
-  const hist = useRef<History<PlayFile>>(emptyHistory());
-  const prev = useRef(file);
+  const hist = useRef<History<Doc>>(emptyHistory());
+  const prev = useRef<Doc>({ play: file, dir });
+  const fileRef = useRef(file);
+  fileRef.current = file;
+  const dirRef = useRef(dir);
+  dirRef.current = dir;
   const quiet = useRef(false);
   const lastPush = useRef(0);
   const [, setHistTick] = useState(0);
@@ -185,51 +216,53 @@ function App() {
   const lane = useRef<HTMLDivElement>(null);
 
   const loadList = () => fetch("/api/playbook/list").then((r) => r.json()).then(setNames).catch(() => setNames([]));
+  const loadReels = () => fetch("/api/playbook/reels").then((r) => r.json()).then(setReels).catch(() => setReels([]));
   useEffect(() => {
     loadList();
+    loadReels();
   }, []);
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
 
   // ------------------------------------------------------------ undo / redo
-  /** every change of the file is one undo step; a drag is one step; changes within 0.5 s (a slider) are one step */
-  const settle = (f: PlayFile) => {
-    if (prev.current === f) return;
+  /** every change of the play or the director file is one undo step; a drag is one step; changes within 0.5 s (a slider, typing) are one step */
+  const settle = () => {
+    const now: Doc = { play: fileRef.current, dir: dirRef.current };
+    if (prev.current.play === now.play && prev.current.dir === now.dir) return;
     const t = performance.now();
     if (t - lastPush.current > 500) hist.current = pushHistory(hist.current, prev.current);
     lastPush.current = t;
-    prev.current = f;
+    prev.current = now;
     setHistTick((n) => n + 1);
   };
   useEffect(() => {
     if (quiet.current) {
       quiet.current = false;
-      prev.current = file;
+      prev.current = { play: file, dir };
       return;
     }
-    if (!drag.current) settle(file);
-  }, [file]);
-  const replace = (f: PlayFile, history: History<PlayFile>) => {
+    if (!drag.current) settle();
+  }, [file, dir]);
+  const replace = (d: Doc, history: History<Doc>) => {
     quiet.current = true;
     hist.current = history;
     lastPush.current = 0;
-    setFile(f);
+    setFile(d.play);
+    setDir(d.dir);
     setSelRun(null);
     setSelBall(null);
     setHistTick((n) => n + 1);
   };
-  const fileRef = useRef(file);
-  fileRef.current = file;
   const modeRef = useRef(mode);
   modeRef.current = mode;
   /** Delete: the selected drawing; Escape: put the tool down */
   const keyDel = useRef<(() => void) | null>(null);
   const keyEsc = useRef<(() => void) | null>(null);
   const doUndo = () => {
-    const r = modeRef.current === "idle" && !drag.current ? undoHistory(hist.current, fileRef.current) : null;
+    const r = modeRef.current === "idle" && !drag.current ? undoHistory(hist.current, { play: fileRef.current, dir: dirRef.current }) : null;
     if (r) replace(r.value, r.history);
   };
   const doRedo = () => {
-    const r = modeRef.current === "idle" && !drag.current ? redoHistory(hist.current, fileRef.current) : null;
+    const r = modeRef.current === "idle" && !drag.current ? redoHistory(hist.current, { play: fileRef.current, dir: dirRef.current }) : null;
     if (r) replace(r.value, r.history);
   };
   useEffect(() => {
@@ -239,7 +272,7 @@ function App() {
       if (!typing && (e.key === "Delete" || e.key === "Backspace") && keyDel.current) return e.preventDefault(), keyDel.current();
       if (e.key === "Escape") return keyEsc.current?.();
       if (!(e.ctrlKey || e.metaKey)) return;
-      if (el && (el.tagName === "INPUT" && (el as HTMLInputElement).type === "text")) return; // the field's own undo
+      if (el && ((el.tagName === "INPUT" && (el as HTMLInputElement).type === "text") || el.tagName === "TEXTAREA")) return; // the field's own undo
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) (e.preventDefault(), doUndo());
       else if (k === "y" || (k === "z" && e.shiftKey)) (e.preventDefault(), doRedo());
@@ -417,7 +450,7 @@ function App() {
   const up = (e: RPointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     drag.current = null;
-    if (d && (d.kind === "start-player" || d.kind === "start-ball" || d.kind === "path-point" || d.kind === "move-draw")) settle(fileRef.current);
+    if (d && (d.kind === "start-player" || d.kind === "start-ball" || d.kind === "path-point" || d.kind === "move-draw")) settle();
     if (d?.kind === "draw-rect") {
       setSketch(null);
       const [x0, x1] = [Math.min(d.from[0], d.to[0]), Math.max(d.from[0], d.to[0])].map(r2) as [number, number];
@@ -555,21 +588,69 @@ function App() {
   };
 
   // ------------------------------------------------------------ files
-  const open = (n: string) =>
+  const fetchPlay = (n: string) =>
     fetch(`/api/playbook/file?name=${encodeURIComponent(n)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("not found"))))
       .then((j) => {
         const p = parsePlayFile(j);
         if (!p.ok) throw new Error(p.issues.map((i) => `${i.path}: ${i.message}`).join("; "));
-        replace(p.value, emptyHistory());
-        setOpened({ name: n, file: p.value });
-        setName(n);
-        setHead(0);
-        setTab("start");
-        setCheck(null);
-        setMsg(`Opened ${n}.`);
+        return p.value;
+      });
+  /** show a play (and a director file, or none); a fresh undo history */
+  const show = (n: string, play: PlayFile, d: DirectorFile | null) => {
+    replace({ play, dir: d }, emptyHistory());
+    setOpened({ name: n, file: play });
+    setName(n);
+    setHead(0);
+    setTab("start");
+    setCheck(null);
+    setSelNote(null);
+  };
+  /** open a play; the open reel stays open only when it is this play's */
+  const open = (n: string) =>
+    fetchPlay(n)
+      .then((play) => {
+        const keep = dir && dir.play === n ? dir : null;
+        show(n, play, keep);
+        if (!keep) setDirCheck(null);
+        setMsg(`Opened ${n}.${dir && !keep ? ` The reel ${reelId} is closed (it uses ${dir.play}).` : ""}`);
       })
       .catch((e: Error) => setMsg(`Couldn't open ${n}: ${e.message}`));
+  /** open a reel: its director file and its play; with no file yet, a new one for the play on the pitch */
+  const openReel = (id: string) => {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) return setMsg("A reel id is small letters, digits and dashes, e.g. half-space-01-sweet-spot.");
+    fetch(`/api/playbook/director?id=${encodeURIComponent(id)}`)
+      .then(async (r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(new Error(await r.text()))))
+      .then(async (j) => {
+        setDirCheck(null);
+        setReelId(id);
+        if (j === null) {
+          setDir(newDirector(name, file));
+          setSelNote(null);
+          return setMsg(`New director file for reel ${id}, on the play ${name}. Fill the vision, add notes on the timeline, then Save (reels/${id}/director.json).`);
+        }
+        const p = parseDirectorFile(j);
+        if (!p.ok) throw new Error(p.issues.map((i) => `${i.path}: ${i.message}`).join("; "));
+        show(p.value.play, await fetchPlay(p.value.play), p.value);
+        setMsg(`Opened reel ${id} (play ${p.value.play}).`);
+      })
+      .catch((e: Error) => setMsg(`Couldn't open reel ${id}: ${e.message}`));
+  };
+  const saveDirector = (said: string) => {
+    if (!dir) return;
+    const out = dir.play === name ? dir : { ...dir, play: name };
+    const p = parseDirectorFile(out);
+    if (!p.ok) return setMsg(`${said} Director file not saved: ${p.issues.map((i) => `${i.path}: ${i.message}`).join("; ")}`);
+    if (out !== dir) setDir(out);
+    fetch(`/api/playbook/director?id=${encodeURIComponent(reelId)}`, { method: "POST", body: JSON.stringify(out) })
+      .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error(await r.text()))))
+      .then((j) => {
+        setDirCheck(j);
+        setMsg(`${said} Saved ${j.path}.`);
+        loadReels();
+      })
+      .catch((e: Error) => setMsg(`${said} Director file not saved: ${e.message}`));
+  };
   const save = () => {
     // unedited: the file as it was opened (the server then leaves it alone); edited: today's date, empty run lists left out
     const out = playForSave(file, opened?.name === name ? opened.file : null, today());
@@ -581,8 +662,10 @@ function App() {
       .then((j) => {
         setCheck(j);
         setOpened({ name, file: out });
-        setMsg(`Saved ${j.path}. Use a take in a shot list as "play": "${name}#right".`);
+        const said = `Saved ${j.path}. Use a take in a shot list as "play": "${name}#right".`;
+        setMsg(said);
         loadList();
+        if (dir) saveDirector(said);
       })
       .catch((e: Error) => setMsg(`Not saved: ${e.message}`));
   };
@@ -704,12 +787,75 @@ function App() {
       el.removeEventListener("pointerup", end);
       el.removeEventListener("pointercancel", end);
       drag.current = null;
-      setTimeout(() => settle(fileRef.current));
+      setTimeout(() => settle());
     };
     el.addEventListener("pointermove", mv);
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
   };
+  // ------------------------------------------------------------ notes and camera tags (phase 4)
+  const notes = take ? takeNotes(dir, tab) : [];
+  const selN = notes.find((n) => n.id === selNote) ?? null;
+  const editDir = (fn: (d: DirectorFile) => DirectorFile) => {
+    try {
+      if (dirRef.current) setDir(fn(dirRef.current));
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+  const numberOf = (id: string) => String(file.start.players.find((p) => p.id === id)?.number ?? id);
+  /** a note on this take at a moment (play seconds), selected, the head there */
+  const noteAt = (m: number) => {
+    if (!take || mode !== "idle") return;
+    if (!dir) return setMsg("Open a reel first (Reel, in the panel): the notes are saved in its director file.");
+    const r = addNote(dir, tab, m * k, limitA);
+    setDir(r.dir);
+    setSelNote(r.id);
+    setSelDraw(null);
+    scrub(m);
+    setMsg(`Note ${r.id} at ${m.toFixed(1)} s: type what happens and why, then pick its camera tags.`);
+  };
+  const laneDown = (e: RPointerEvent<HTMLDivElement>) => {
+    if (mode !== "idle" || !take || !length) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    noteAt(Math.max(0, Math.min(length, ((e.clientX - r.left) / (r.width || 1)) * length)));
+  };
+  /** drag a note's marker to move it (one undo step); a click selects it and puts the head there */
+  const noteDown = (e: RPointerEvent<HTMLDivElement>, id: string, at: number) => {
+    if (mode !== "idle" || !dir || !take) return;
+    e.stopPropagation();
+    const el = e.currentTarget, w = el.parentElement!.getBoundingClientRect().width || 1;
+    const base = dir, x0 = e.clientX, perPx = length / w;
+    let moved = false;
+    drag.current = { kind: "note" };
+    setSelNote(id);
+    setSelDraw(null);
+    el.setPointerCapture(e.pointerId);
+    const mv = (ev: PointerEvent) => {
+      if (Math.abs(ev.clientX - x0) < 3 && !moved) return;
+      moved = true;
+      const d = moveNote(base, id, at + (ev.clientX - x0) * perPx * k, limitA);
+      setDir(d);
+      setHead(Math.max(0, Math.min(length, d.notes.find((n) => n.id === id)!.at / k)));
+    };
+    const end = () => {
+      el.removeEventListener("pointermove", mv);
+      el.removeEventListener("pointerup", end);
+      el.removeEventListener("pointercancel", end);
+      drag.current = null;
+      if (!moved) scrub(at / k);
+      setTimeout(() => settle());
+    };
+    el.addEventListener("pointermove", mv);
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+  };
+  const delNote = (id: string) => {
+    editDir((d) => deleteNote(d, id));
+    setSelNote(null);
+  };
+  if (!keyDel.current && mode === "idle" && selN) keyDel.current = () => delNote(selN.id);
+  const [tagPlayer, setTagPlayer] = useState<Record<string, string>>({});
   const shapeSvg = (key: string, sh: DrawShape, col: string, sel: boolean, faded: boolean) => {
     const op = faded ? 0.35 : 1, sw = sel ? 0.5 : 0.3;
     switch (sh.type) {
@@ -759,7 +905,7 @@ function App() {
       <div style={{ padding: 12, display: "flex", flexDirection: "column", minHeight: 0 }}>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
           {["start", ...takeNames].map((n) => (
-            <button key={n} style={tabBtn(n === tab)} disabled={mode !== "idle"} onClick={() => (setTab(n), setSel(null), setSelRun(null), setSelBall(null), setSelDraw(null), pickTool(null), setHead(0))}>
+            <button key={n} style={tabBtn(n === tab)} disabled={mode !== "idle"} onClick={() => (setTab(n), setSel(null), setSelRun(null), setSelBall(null), setSelDraw(null), setSelNote(null), pickTool(null), setHead(0))}>
               {n}
               {n !== "start" ? <span style={{ opacity: 0.65 }}> · {takeKind(n, file.takes[n]!)}</span> : null}
             </button>
@@ -867,6 +1013,29 @@ function App() {
                 <div style={{ width: 92 }} />
               </div>
             ) : null}
+            {length ? (
+              <div style={{ display: "flex", gap: 8, marginTop: 4, alignItems: "center" }}>
+                <div style={{ width: 84, fontSize: 12, color: C.muted, textAlign: "right" }}>Notes</div>
+                {/* the notes lane: click a moment to add a note; drag a marker to move it */}
+                <div
+                  title={dir ? "click a moment to add a note" : "open a reel to add notes"}
+                  onPointerDown={laneDown}
+                  style={{ position: "relative", flex: 1, height: 18, background: C.panel, border: `1px dashed ${C.line}`, borderRadius: 4, cursor: dir && mode === "idle" ? "copy" : "default", touchAction: "none" }}
+                >
+                  {notes.map((n, i) => (
+                    <div
+                      key={n.id}
+                      title={`${n.id} at ${(n.at / k).toFixed(1)} s: ${n.text || "(no words yet)"}${n.tags?.length ? ` [${n.tags.map((t) => tagLabel(t, numberOf)).join(", ")}]` : ""}`}
+                      onPointerDown={(e) => noteDown(e, n.id, n.at)}
+                      style={{ position: "absolute", top: 1, left: `calc(${(n.at / k / length) * 100}% - 8px)`, width: 16, height: 14, background: C.gold, color: C.bg, borderRadius: 3, fontSize: 10, fontWeight: 700, lineHeight: "14px", textAlign: "center", cursor: "grab", outline: n.id === selNote ? "2px solid #fff" : "none", touchAction: "none" }}
+                    >
+                      {i + 1}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ width: 92 }} />
+              </div>
+            ) : null}
             <div style={{ ...hint, display: "flex", gap: 10 }}>
               {Object.entries(TICK).map(([k, c]) => <span key={k}><span style={{ color: c }}>■</span> {k}</span>)}
               <span><span style={{ color: C.gold }}>- -</span> offside line</span>
@@ -889,7 +1058,7 @@ function App() {
             <option value="">Open a play…</option>
             {names.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
-          <button style={btn} onClick={() => (replace(blank(), emptyHistory()), setOpened(null), setHead(0), setTab("start"), setCheck(null), setMsg("New play."))}>New</button>
+          <button style={btn} onClick={() => (replace({ play: blank(), dir: null }, emptyHistory()), setOpened(null), setHead(0), setTab("start"), setCheck(null), setDirCheck(null), setSelNote(null), setMsg("New play."))}>New</button>
         </div>
         <div style={row}>
           <span style={{ color: C.muted }}>Zone</span>
@@ -898,6 +1067,46 @@ function App() {
             {ZONES.map((z) => <option key={z.id} value={z.id}>{z.id}</option>)}
           </select>
         </div>
+        <div style={row}>
+          <span style={{ color: C.muted }}>Reel</span>
+          <input style={{ ...field, flex: 1 }} list="reel-ids" value={reelId} placeholder="reel id, e.g. half-space-02-…" onChange={(e) => setReelId(e.target.value.toLowerCase())} onKeyDown={(e) => e.key === "Enter" && openReel(reelId)} />
+          <datalist id="reel-ids">{reels.map((r) => <option key={r} value={r} />)}</datalist>
+          <button style={btn} disabled={mode !== "idle" || !reelId} onClick={() => openReel(reelId)}>Open reel</button>
+        </div>
+        {dir ? (
+          <div style={{ border: `1px solid ${C.line}`, borderRadius: 6, padding: "4px 8px", margin: "8px 0" }}>
+            <h3 style={h3}>Vision · reels/{reelId}/director.json</h3>
+            {([
+              ["topic", "Topic (title)", "e.g. The sweet spot"],
+              ["learn", "Kids learn", "one sentence"],
+              ["hook", "Hook question", "e.g. Where would you run?"],
+              ["famous", "Famous player", "optional"],
+            ] as const).map(([key, label, ph]) => (
+              <div key={key} style={{ ...row, margin: "4px 0" }}>
+                <span style={{ width: 104, color: C.muted }}>{label}</span>
+                <input style={{ ...field, flex: 1 }} value={dir.vision[key] ?? ""} placeholder={ph} onChange={(e) => editDir((d) => setVision(d, { [key]: e.target.value }))} />
+              </div>
+            ))}
+            <div style={{ ...row, flexWrap: "wrap", margin: "4px 0" }}>
+              <span style={{ width: 104, color: C.muted }}>Takes, in order</span>
+              {dir.takes.map((t, i) => (
+                <span key={t} style={{ display: "inline-flex", gap: 2, alignItems: "center", border: `1px solid ${C.line}`, borderRadius: 6, padding: "0 2px 0 6px" }}>
+                  <span style={{ color: file.takes[t] ? KIND_COLOUR[takeKind(t, file.takes[t]!)] : C.red }}>{i + 1}. {t}</span>
+                  <button style={{ ...btn, padding: "0 4px" }} disabled={i === 0} onClick={() => editDir((d) => moveOrderTake(d, t, -1))} title="earlier">◀</button>
+                  <button style={{ ...btn, padding: "0 4px" }} disabled={i === dir.takes.length - 1} onClick={() => editDir((d) => moveOrderTake(d, t, 1))} title="later">▶</button>
+                  <button style={{ ...btn, padding: "0 4px" }} onClick={() => editDir((d) => removeOrderTake(d, t))} title="leave it out">✕</button>
+                </span>
+              ))}
+              {takeNames.some((t) => !dir.takes.includes(t)) ? (
+                <select style={field} value="" onChange={(e) => e.target.value && editDir((d) => addOrderTake(d, e.target.value))}>
+                  <option value="">+ take…</option>
+                  {takeNames.filter((t) => !dir.takes.includes(t)).map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              ) : null}
+            </div>
+            <p style={hint}>{dir.notes.length} note(s). Open a take and click a moment on the Notes lane under the timeline. Save writes the play and this file.</p>
+          </div>
+        ) : null}
         <hr style={{ borderColor: C.line }} />
 
         {tab === "start" ? (
@@ -1143,6 +1352,79 @@ function App() {
                 </div>
               </div>
             ) : null}
+            <h3 style={h3}>Notes{dir ? ` (${notes.length})` : ""}</h3>
+            {!dir ? (
+              <p style={hint}>Open a reel (above) to add notes: they are saved in its director file.</p>
+            ) : (
+              <>
+                <div style={row}>
+                  <button style={btn} disabled={mode !== "idle"} onClick={() => noteAt(head)}>+ Note at {head.toFixed(1)} s</button>
+                  <span style={hint}>or click a moment on the Notes lane</span>
+                </div>
+                {notes.map((n, i) => (
+                  <div key={n.id} onClick={() => (setSelNote(n.id), setSelDraw(null), scrub(n.at / k))} style={{ ...row, margin: "2px 0", cursor: "pointer", background: n.id === selNote ? C.line : "transparent", borderRadius: 4, padding: "0 4px" }}>
+                    <span style={{ color: C.gold, fontWeight: 700 }}>{i + 1}</span>
+                    <span style={{ color: C.muted, fontVariantNumeric: "tabular-nums" }}>{(n.at / k).toFixed(1)} s</span>
+                    <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.text || <i style={{ color: C.muted }}>no words yet</i>}</span>
+                    <span style={{ color: C.cyan, fontSize: 12 }}>{(n.tags ?? []).map((t) => tagLabel(t, numberOf)).join(" · ")}</span>
+                  </div>
+                ))}
+                {selN ? (
+                  <div style={{ border: `1px solid ${C.line}`, borderRadius: 6, padding: "4px 8px", margin: "8px 0" }}>
+                    <div style={row}>
+                      <b>{selN.id}</b>
+                      <span style={{ color: C.muted }}>at {(selN.at / k).toFixed(1)} s · drag its marker to move it</span>
+                    </div>
+                    <textarea
+                      style={{ ...field, width: "100%", boxSizing: "border-box", minHeight: 54, resize: "vertical", fontFamily: "inherit" }}
+                      value={selN.text}
+                      placeholder="What happens and why, e.g. 9 drops, 4 follows, space opens behind for 10"
+                      onChange={(e) => editDir((d) => setNoteText(d, selN.id, e.target.value))}
+                    />
+                    <div style={{ ...row, flexWrap: "wrap" }}>
+                      {DIRECTOR_TAG_TYPES.filter((t) => t !== "closeup" && t !== "follow").map((t) => {
+                        const on = !!selN.tags?.some((x) => x.type === t);
+                        return (
+                          <button key={t} style={tabBtn(on)} disabled={mode !== "idle"} onClick={() => editDir((d) => toggleTag(d, selN.id, { type: t } as DirectorTag))}>
+                            {tagLabel({ type: t } as DirectorTag)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {(["closeup", "follow"] as const).map((t) => {
+                      const cur = selN.tags?.find((x) => x.type === t);
+                      const who = cur && "player" in cur ? cur.player : tagPlayer[t] ?? "";
+                      return (
+                        <div key={t} style={{ ...row, margin: "4px 0" }}>
+                          <button style={tabBtn(!!cur)} disabled={mode !== "idle" || !who} onClick={() => editDir((d) => toggleTag(d, selN.id, { type: t, player: who }))}>
+                            {t === "closeup" ? "close-up on" : "follow"}
+                          </button>
+                          <select
+                            style={field}
+                            value={who}
+                            onChange={(e) => {
+                              const p = e.target.value;
+                              setTagPlayer((m) => ({ ...m, [t]: p }));
+                              if (p) editDir((d) => (cur && "player" in cur && cur.player === p ? d : toggleTag(d, selN.id, { type: t, player: p })));
+                            }}
+                          >
+                            <option value="">pick a player…</option>
+                            {file.start.players.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                #{p.number ?? p.id} {p.team === "home" ? "ours" : "theirs"} ({p.id})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      );
+                    })}
+                    <div style={row}>
+                      <button style={{ ...btn, color: C.red }} disabled={mode !== "idle"} onClick={() => delNote(selN.id)}>Delete note</button>
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
             <p style={hint}>
               Record restarts from the start. While recording, the other takes show as faint trails. Drag a player to run. Drag the ball onto a player to pass, onto their goal to shoot, onto grass to pass into space. Drag the player who has the ball to dribble. {Object.keys(take?.runs ?? {}).length} player(s) running, {take?.ball?.length ?? 0} ball event(s).
             </p>
@@ -1158,6 +1440,22 @@ function App() {
                   <li key={i} style={{ color: f.warning ? C.gold : C.red, marginBottom: 4 }}>
                     <b>[{f.rule}]</b> {f.take}
                     {f.at != null ? `, ${f.at.toFixed(2)} s` : ""}: {f.element}: <span style={{ color: C.ink }}>{f.message}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p style={{ color: C.green }}>No problems.</p>
+            )}
+          </div>
+        ) : null}
+        {dirCheck ? (
+          <div style={{ marginTop: 10 }}>
+            <h3 style={h3}>check-director: {dirCheck.ok ? <span style={{ color: C.green }}>passes</span> : <span style={{ color: C.red }}>fails</span>}</h3>
+            {dirCheck.findings.length ? (
+              <ul style={{ paddingLeft: 18, margin: 0 }}>
+                {dirCheck.findings.map((f, i) => (
+                  <li key={i} style={{ color: f.warning ? C.gold : C.red, marginBottom: 4 }}>
+                    <b>[{f.rule}]</b> {f.element}: <span style={{ color: C.ink }}>{f.message}</span>
                   </li>
                 ))}
               </ul>

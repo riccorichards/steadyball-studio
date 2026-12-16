@@ -89,7 +89,37 @@
 > 6. The label plate "THE CHANNEL" / "არხი" (4.0 s, 6.5 s).
 > 7. Then try it on a real reel: draw on a take in the Studio, play that take in a shot list, render a draft.
 
-Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **phase 1 accepted by Ricco 16 Dec 2026; phase 2 built (4441f1b); phase 3 built, waiting for his look at the frames.**
+> **How to use phase 4** (built 16 Dec 2026). `pnpm studio`, `/playbook.html`.
+> - **Reel**: type a reel id (or pick one of the `reels/` folders) and `Open reel` (or Enter). A reel
+>   with a `reels/<id>/director.json` opens it and its play; a reel without one starts a new one on
+>   the play on the pitch. Opening another play closes the reel (it belongs to one play).
+> - **Vision** box (under Reel): topic, kids learn (one sentence), hook question, famous player
+>   (optional), and **Takes, in order**: `+ take…` adds one, `◀ ▶` move it, `✕` leaves it out.
+> - **Notes**: open a take; click a moment on the **Notes** lane under the timeline (or `+ Note at …`
+>   in the panel), type what happens and why. Markers are numbered gold flags: drag one to move it,
+>   click it to select it and jump there; `Delete note` or the Delete key.
+> - **Camera tags** on the selected note (buttons): `slow-mo`, `freeze`, `rewind to here`, `wide view`;
+>   `close-up on` / `follow` with *pick a player*. Close-up and wide view replace each other; press a
+>   lit button to turn it off.
+> - Ctrl+Z / Ctrl+Y undo and redo the play and the reel together (in a text box they undo the typing).
+> - **Save** writes the play, then `reels/<id>/director.json`, and runs `pnpm check-director` on it
+>   (shown under check-play). An unchanged file stays byte for byte. From a terminal:
+>   `pnpm check-director reels/<id>/director.json`: the play and the takes exist, note times inside
+>   their take (to its end plus the tail), tagged players in the play, the vision filled. The edits
+>   and the check are pure functions in `packages/cinema/src/director.ts`; the schema is
+>   `DirectorFileSchema` in `@pss/schema`.
+>
+> **Check-list for Ricco (phase 4)**
+> 1. Open the play `half-space/sweet-spot`, type the reel id `half-space-01-sweet-spot`, `Open reel`: a new director file starts.
+> 2. Fill the vision: topic, one sentence kids learn, the hook question, a famous player.
+> 3. Set the takes to `wing`, then `half` (leave out `centre`; use `◀ ▶`).
+> 4. Open take `half`, click the Notes lane at about 2.1 s and type "9 drops, 4 follows, space opens behind for 10".
+> 5. Tag it `slow-mo` and `close-up on` #10; then press `wide view`: the close-up goes. Press `close-up on` again.
+> 6. Add two more notes (one on `wing`), drag one marker to a new time, delete one, then Ctrl+Z (back) and Ctrl+Y (gone).
+> 7. Save: check-director passes. Save again with no edit: `reels/half-space-01-sweet-spot/director.json` doesn't change.
+> 8. Open another play, then type the reel id and `Open reel`: the vision, the take order, the notes and their tags come back. *Done when* this is true.
+
+Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **phase 1 accepted by Ricco 16 Dec 2026; phase 2 built (4441f1b); phase 3 built, waiting for his look at the frames; phase 4 built (notes, camera tags, vision box, `check-director`).**
 Builds on `playbook-recorder.md` (stages 1-2 built: `apps/studio/src/playbook.tsx`,
 `playbook/plays/<topic>/<name>.json`, `pnpm check-play`). No AI in this spec. The script
 assistant comes later, in its own spec.

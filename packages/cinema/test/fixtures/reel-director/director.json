@@ -1,0 +1,16 @@
+{
+  "kind": "director",
+  "play": "half-space/sweet-spot",
+  "vision": {
+    "topic": "The sweet spot",
+    "learn": "The half-space between their full-back and centre-back is where a pass hurts them most.",
+    "hook": "Where would you run to get the ball?",
+    "famous": "Kevin De Bruyne"
+  },
+  "takes": ["wing", "half"],
+  "notes": [
+    { "id": "n1", "take": "wing", "at": 1.5, "text": "10 goes wide: the full-back just follows him.", "tags": [{ "type": "wide" }] },
+    { "id": "n2", "take": "half", "at": 2.1, "text": "10 stops between their 5 and their 4: nobody knows who takes him.", "tags": [{ "type": "slowmo" }, { "type": "closeup", "player": "10" }] },
+    { "id": "n3", "take": "half", "at": 3, "text": "The pass goes in behind.", "tags": [{ "type": "rewind" }, { "type": "follow", "player": "8" }] }
+  ]
+}
