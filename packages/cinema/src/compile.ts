@@ -4,7 +4,8 @@
  * brand blocks, slow-motion windows and sounds. The program has no DOM: stage.ts draws it with the
  * scene, the check measures it, the HyperFrames entry lays out its clips from it.
  */
-import type { CamPose, Cinematic, CinematicBeat, Focus, PlayDef, Shot, VoiceMood } from "@pss/schema";
+import type { CamPose, CineDrawing, Cinematic, CinematicBeat, Focus, PlayDef, Shot, VoiceMood } from "@pss/schema";
+import { alongPath, autoOffside, drawColour, passPoints, unpinPoints } from "./drawings";
 import { BRAND_BLOCKS, EDGES, PLAYS, spotOf, zoneRect } from "./library";
 import { NEAR, PLAYER_H, V, camera as cameraAt, ease as builtinEase, frame, scr, spline, toCam, type CamKey, type EaseResolver, type Pose } from "./maths";
 import { PAGE, accentOf, inkFor, inkOn, zoneDef, type Pt } from "./page";
@@ -27,7 +28,11 @@ export type ZoneOp =
   | { zone: string; op: "label"; t: number; text: string; raw: boolean; size?: number };
 /** A free plate at a spot, in a colour, with its own hide time. */
 export interface TagOp {
-  beat: string; text: string; raw: boolean; colour: string; ink: string; spot: Pt; size: number; t: number; d?: number; hide?: number;
+  beat: string; text: string; raw: boolean; colour: string; ink: string;
+  spot: Pt;
+  /** where it stands at reel time t, when it moves (a pinned space box's plate); spot is where it starts */
+  follow?: (t: number) => Pt;
+  size: number; t: number; d?: number; hide?: number;
   /** the strip across the pitch [mx from, mx to] the plate must stay inside (the rule frame: its lane); it shrinks to fit (fit.ts) */
   lane?: [number, number];
 }
@@ -41,7 +46,13 @@ export interface PlayerOp {
   action?: (t: number) => number;
 }
 /** The glowing ring under one player, following him; label: a copy key on a small tag above him. */
-export interface SpotlightOp { beat: string; player: string; pos: (t: number) => Pt; t: number; hide: number; r: number; label?: string }
+export interface SpotlightOp {
+  beat: string; player: string; pos: (t: number) => Pt; t: number; hide: number; r: number; label?: string;
+  /** the label is the words themselves (a drawing's number tag), not a copy key */
+  labelRaw?: boolean;
+  /** a colour other than the reel's accent (a drawing's palette colour) */
+  colour?: string;
+}
 /** The distance counter: metres (from + the player's path since t) and, with time, the play's seconds since t. */
 export interface CounterOp {
   beat: string; player: string; t: number; hide: number;
@@ -55,7 +66,29 @@ export interface CounterOp {
 /** The chip mark: a pill under the corner logo from t to hide (a new chip hides the one before it). */
 export interface ChipOp { beat: string; text: string; t: number; hide: number; replaced: boolean }
 /** The doubt mark: a "?" bubble over one player, following him. */
-export interface DoubtOp { beat: string; player: string; pos: (t: number) => Pt; t: number; hide: number }
+export interface DoubtOp { beat: string; player: string; pos: (t: number) => Pt; t: number; hide: number; colour?: string }
+/** A take's drawing drawn as a path on the grass (reel director phase 3): a run arrow, a pass line, the offside line. */
+export interface PathOp {
+  beat: string; id: string; kind: "run" | "pass" | "offside"; colour: string;
+  /** its points (page metres) at reel time t; none: nothing to draw now */
+  points: (t: number) => Pt[];
+  /** how much of it is drawn (0-1) at reel time t (a run arrow follows its runner); none: it draws on as it shows */
+  progress?: (t: number) => number;
+  t: number; hide: number;
+  /** the player it is about (a beat's focus) */
+  player?: string;
+}
+/** A take's space box (reel director phase 3): a glowing zone of its own, its shape at reel time t. */
+export interface AreaOp { beat: string; id: string; colour: string; shape: (t: number) => Pt[]; t: number; hide: number }
+/** How each drawing kind looks: px on the screen (the zone, line and arc styles of the scene). */
+export const DRAW_LOOK = {
+  /** lead: a recorded run's arrow runs this many action seconds ahead of its runner, so its head shows in front of him */
+  run: { width: 8, glow: 22, head: 36, drawFor: 0.7, drawMax: 1.5, lead: 0.5 },
+  pass: { width: 5, dash: "16 12", drawFor: 0.45 },
+  offside: { width: 5, glow: 16, drawFor: 0.5 },
+  box: { drawEdge: 0.6, halo: 1, fill: 0.8, depth: 0.35, label: 0.5 },
+  label: { size: 40 },
+} as const;
 export interface BallOp { beat: string; pos: (t: number) => Pt; h: (t: number) => number; show: number; hide: number }
 export interface TitleOp { beat: string; key: string; style: "card" | "zone"; start: number; end: number; first: boolean; bar?: string; ink: string }
 export interface CaptionOp { beat: string; key: string; start: number; end: number }
@@ -104,6 +137,9 @@ export interface Program {
   counters: CounterOp[];
   chips: ChipOp[];
   doubts: DoubtOp[];
+  /** the recorded takes' drawings (reel director phase 3): run arrows, pass lines, offside lines; and the space boxes */
+  paths: PathOp[];
+  areas: AreaOp[];
   /** the goal moments: the white flash, the camera's shake (in camera) and the crowd */
   goals: number[];
   sfx: SfxOp[];
@@ -245,7 +281,7 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     accent: accentOf(list.accent), accentInk: inkFor(accentOf(list.accent)),
     camera: () => DEFAULT_POSE,
     zoneOps: [], tags: [], lines: [], paints: [], players: [], balls: [], titles: [], captions: [], voices: [],
-    brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], spotlights: [], counters: [], chips: [], doubts: [], goals: [], sfx: [], mysteries: [],
+    brand: {}, slowmo: [], flashes: [], rewinds: [], marks: [], spotlights: [], counters: [], chips: [], doubts: [], paths: [], areas: [], goals: [], sfx: [], mysteries: [],
     focus: (id, t) => {
       const b = beats.find((x) => x.id === id);
       if (!b) return undefined;
@@ -348,13 +384,13 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
     // the play: one part, or several parts on one clock each (the same player ids are the same players)
     if (beat.play) {
       const ref = beat.play;
-      const parts = (ref.parts ?? [{ id: ref.id, def: ref.def, at: ref.at, slowmo: ref.slowmo, freeze: ref.freeze, rewind: ref.rewind }])
+      const parts = (ref.parts ?? [{ id: ref.id, def: ref.def, at: ref.at, slowmo: ref.slowmo, freeze: ref.freeze, rewind: ref.rewind, draw: ref.draw }])
         .map((pt) => ({ pt, def: pt.def ?? (pt.id ? PLAYS[pt.id] : undefined) }))
         .filter((x): x is { pt: typeof x.pt; def: PlayDef } => !!x.def)
         .map(({ pt, def }) => {
           const cp: CompiledPlay = compilePlay(def, E);
           const slow = listOf(pt.slowmo);
-          return { def, cp, slow, start: at(pt.at), clock: actionClock(at(pt.at), cp.length, T0, slow, listOf(pt.freeze), pt.rewind), rewind: pt.rewind };
+          return { def, cp, slow, start: at(pt.at), clock: actionClock(at(pt.at), cp.length, T0, slow, listOf(pt.freeze), pt.rewind), rewind: pt.rewind, draw: pt.draw ?? [] };
         });
       if (parts.length) {
         // the live open's players are on the pitch from frame 1 (their 0.3 s fade-in done by then)
@@ -395,6 +431,12 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
             prog.sfx.push({ src: "assets/sfx/rewind.mp3", start: T0 + p.rewind.at, d: 0.94, volume: 0.8 });
           }
         }
+        // the takes' drawings, on each part's own clock (reel director phase 3)
+        parts.forEach((p, i) => {
+          if (!p.draw.length) return;
+          const from = Math.max(show, i ? p.start : -Infinity), to = Math.min(hide, i + 1 < parts.length ? parts[i + 1]!.start : Infinity);
+          addDrawings(prog, beat.id, p, from, to, E);
+        });
         const withBall = parts.filter((p) => p.cp.ball);
         if (withBall.length) {
           const ballAt = (tt: number) => {
@@ -541,4 +583,107 @@ function counterPlace(prog: Program, c: CounterOp): "bottom" | "top" {
 /** A copy key's value in one language: "halfspace", "ground.thirds.0". */
 export function copyAt(copy: unknown, key: string): unknown {
   return key.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined), copy);
+}
+
+// ---------------------------------------------------------------- drawings (reel director phase 3)
+
+/** One part of a play, as compile builds it. */
+interface DrawPart { def: PlayDef; cp: CompiledPlay; clock: { at: (t: number) => number }; draw: CineDrawing[] }
+/** the step the drawings' windows are found at, reel seconds */
+const WIN_STEP = 1 / 60;
+
+/**
+ * When a drawing shows, in reel time: while its play's clock is inside [in, out] (action seconds),
+ * between `from` and `to` (the part on the pitch). A drawing that lasts to the play's end stays while
+ * the play holds there. Slow motion stretches a window, a freeze holds it, a rewind can open it again.
+ */
+export function drawWindows(clock: { at: (t: number) => number }, length: number, a0: number, a1: number, from: number, to: number): [number, number][] {
+  const out: [number, number][] = [];
+  if (!(to > from)) return out;
+  const toEnd = a1 >= length - 1e-6;
+  let open: number | null = null;
+  const n = Math.ceil((to - from) / WIN_STEP);
+  for (let i = 0; i <= n; i++) {
+    const t = Math.min(to, from + i * WIN_STEP), m = clock.at(t);
+    const on = m >= a0 - 1e-6 && (m < a1 - 1e-6 || (toEnd && m >= length - 1e-6));
+    if (on && open == null) open = t;
+    if (!on && open != null) out.push([open, t]), (open = null);
+  }
+  if (open != null) out.push([open, to]);
+  return out.filter(([a, b]) => b - a >= 0.05).map(([a, b]) => [+a.toFixed(3), +b.toFixed(3)]);
+}
+
+/** The centre of a shape (the mean of its points): where a space box's plate stands. */
+const centreOf = (pts: readonly Pt[]): Pt => (pts.length ? [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length] : [34, 52.5]);
+
+/** A part's drawings as the program's ops: paths, areas, plates, spotlights and "?" bubbles, in the reel's accent or the drawing's colour. */
+function addDrawings(prog: Program, beat: string, p: DrawPart, from: number, to: number, E: EaseResolver) {
+  const where = (id: string, t: number): Pt | undefined => p.cp.pos[id]?.(p.clock.at(t));
+  const who = (id: string) => prog.players.find((q) => q.beat === beat && q.id === id);
+  const kits = p.def.players.map((q) => ({ id: q.id, team: (q.kit === "home" ? "home" : "away") as "home" | "away", kit: q.kit }));
+  const inOut = E("power1.inOut");
+  for (const d of p.draw) {
+    const colour = drawColour(d.colour, prog.accent);
+    for (const [a, b] of drawWindows(p.clock, p.cp.length, d.in, d.out, from, to)) {
+      switch (d.type) {
+        case "box": {
+          const pts = d.points as Pt[];
+          const shape = (t: number): Pt[] => {
+            if (!d.pin) return pts;
+            const A = where(d.pin[0], t), B = where(d.pin[1], t);
+            return A && B ? unpinPoints(pts, A, B) : [];
+          };
+          prog.areas.push({ beat, id: d.id, colour, shape, t: a, hide: b });
+          if (d.label) prog.tags.push({ beat, text: d.label, raw: false, colour, ink: inkOn(colour), spot: centreOf(shape(a)), ...(d.pin ? { follow: (t: number) => centreOf(shape(t)) } : {}), size: DRAW_LOOK.label.size, t: a + DRAW_LOOK.box.label, hide: b });
+          break;
+        }
+        case "offside":
+          prog.paths.push({
+            beat, id: d.id, kind: "offside", colour, t: a, hide: b,
+            points: (t) => {
+              const my = d.my ?? autoOffside(kits, Object.fromEntries(p.def.players.map((q) => [q.id, where(q.id, t)!])));
+              return my == null ? [] : [[0, my], [PAGE.pitch.w, my]];
+            },
+          });
+          break;
+        case "run": {
+          const pts = d.points as Pt[], times = d.times;
+          const recorded = d.player && times && times.length === pts.length;
+          const span = Math.min(DRAW_LOOK.run.drawMax, Math.max(0.1, (d.out - d.in) * DRAW_LOOK.run.drawFor));
+          const progress = (t: number) => {
+            const m0 = p.clock.at(t);
+            if (!recorded) return inOut(Math.max(0, Math.min(1, (m0 - d.in) / span)));
+            if (m0 <= times[0]!) return 0;
+            const m = m0 + DRAW_LOOK.run.lead;
+            if (m >= times[times.length - 1]!) return 1;
+            let i = 0;
+            while (i < times.length - 2 && m >= times[i + 1]!) i++;
+            const f = p.cp.pos[d.player!];
+            return f ? alongPath(pts, i, f(m)) : 0;
+          };
+          prog.paths.push({ beat, id: d.id, kind: "run", colour, points: () => pts, progress, t: a, hide: b, ...(d.player ? { player: d.player } : {}) });
+          break;
+        }
+        case "pass":
+          prog.paths.push({ beat, id: d.id, kind: "pass", colour, t: a, hide: b, player: d.from, points: (t) => {
+            const A = where(d.from, t);
+            return A ? passPoints(A, d.to as Pt, d.curve) : [];
+          } });
+          break;
+        case "spotlight": {
+          const pl = who(d.player);
+          if (pl) prog.spotlights.push({ beat, player: d.player, pos: pl.pos, t: a, hide: b, r: 1.4, ...(d.tag ? { label: d.tag, labelRaw: true } : {}), ...(d.colour ? { colour } : {}) });
+          break;
+        }
+        case "question": {
+          const pl = who(d.player);
+          if (pl) prog.doubts.push({ beat, player: d.player, pos: pl.pos, t: a, hide: b, ...(d.colour ? { colour } : {}) });
+          break;
+        }
+        case "label":
+          prog.tags.push({ beat, text: d.text, raw: false, colour, ink: inkOn(colour), spot: d.at as Pt, size: DRAW_LOOK.label.size, t: a, hide: b });
+          break;
+      }
+    }
+  }
 }

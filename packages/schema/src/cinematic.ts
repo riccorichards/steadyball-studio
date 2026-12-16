@@ -204,6 +204,43 @@ const TimeControls = {
   freeze: z.union([FreezeSchema, z.array(FreezeSchema)]).optional(),
   rewind: RewindSchema.optional(),
 };
+/**
+ * A drawing on a play (docs/pm/specs/reel-director.md, phase 3): a recorded take's drawings, inlined
+ * by the shot list's loader (`draw`), or written here. Times are the play's action seconds (`in`,
+ * `out`), so slow motion, a freeze and a rewind move them with the play. Players are ids of the play;
+ * `colour` is a palette name ("accent" = the reel's, "red", "green" or a zone colour role).
+ */
+const DrawId = z.string().regex(/^[a-z0-9][\w-]{0,31}$/, "a short id such as box1");
+const CineDrawBase = { id: DrawId, in: z.number().nonnegative(), out: z.number().positive(), colour: z.string().regex(/^[a-z][a-z0-9-]*$/).optional() };
+export const CineDrawingSchema = z.discriminatedUnion("type", [
+  /** a glowing space box: page metres, or [u, v] between the two `pin` players (it moves with them); `label`: a copy key on its plate */
+  z.strictObject({ type: z.literal("box"), points: z.array(SpotSchema).min(3).max(24), pin: z.tuple([z.string().min(1), z.string().min(1)]).optional(), label: CopyKeySchema.optional(), ...CineDrawBase }),
+  /** the offside line across the pitch: at their last outfield player (kit away), or fixed at `my` */
+  z.strictObject({ type: z.literal("offside"), my: z.number().optional(), ...CineDrawBase }),
+  /** a run arrow along `points`: with `player` and `times` (the action second he reaches each point) it draws on as he runs; else over in-out */
+  z.strictObject({ type: z.literal("run"), points: z.array(SpotSchema).min(2).max(64), player: z.string().min(1).optional(), times: z.array(z.number()).optional(), ...CineDrawBase }),
+  /** a dashed pass line from a player to a spot; `curve`: metres it bends to the left */
+  z.strictObject({ type: z.literal("pass"), from: z.string().min(1), to: SpotSchema, curve: z.number().optional(), ...CineDrawBase }),
+  /** the spotlight mark on a player; `tag`: the words on its tag (his number) */
+  z.strictObject({ type: z.literal("spotlight"), player: z.string().min(1), tag: z.string().min(1).max(4).optional(), ...CineDrawBase }),
+  /** the doubt mark's "?" bubble over a player */
+  z.strictObject({ type: z.literal("question"), player: z.string().min(1), ...CineDrawBase }),
+  /** a plate at a spot; `text`: a copy key */
+  z.strictObject({ type: z.literal("label"), at: SpotSchema, text: CopyKeySchema, ...CineDrawBase }),
+]);
+/** Which of a take's drawings a beat (or a part) brings: false = none; a list of indexes (0 = the first) or ids = only those. Default: all. */
+export const DrawingPickSchema = z.union([z.literal(false), z.array(z.union([z.number().int().nonnegative(), DrawId])).min(1)]);
+/** A take's drawing id -> the copy key of its words: a label's, or a space box's plate (default for a label: "labels.<its text, dashed>"). */
+export const DrawingLabelsSchema = z.record(DrawId, CopyKeySchema);
+const DrawFields = {
+  /** which of the take's drawings to bring (default all; false = none) */
+  drawings: DrawingPickSchema.optional(),
+  /** drawing id -> copy key of its words */
+  labels: DrawingLabelsSchema.optional(),
+  /** the drawings themselves (the loader inlines a take's here) */
+  draw: z.array(CineDrawingSchema).optional(),
+};
+
 /** One part of a play in several parts (the wrong way, the rewind, then the right way): a play of
  *  its own with its own clock; a player id in several parts is the same player on the pitch. */
 /** A take of a recorded play file: "<topic>/<name>#<take>" = playbook/plays/<topic>/<name>.json, take <take>
@@ -221,6 +258,7 @@ export const PlayPartSchema = z
     ...TimeControls,
     /** what this part is about (default: the beat's focus) */
     focus: FocusSchema.optional(),
+    ...DrawFields,
   })
   .refine((p) => oneSource(p) === 1, "a part has one of: an id (from the library), a def (written here), or a play (a recorded take)");
 export const PlayRefSchema = z
@@ -243,6 +281,7 @@ export const PlayRefSchema = z
     /** the zone whose colour a "zone" pass line takes */
     zone: z.string().optional(),
     ...TimeControls,
+    ...DrawFields,
   })
   .refine((p) => [p.id, p.def, p.play, p.parts].filter((x) => x != null).length === 1, "a play has one of: an id (from the library), a def (written here), a play (a recorded take), or parts")
   .refine((p) => !p.parts || (p.slowmo == null && p.freeze == null && p.rewind == null), "a play in parts sets its clock on each part");
@@ -304,6 +343,10 @@ export const CinematicBeatSchema = z.strictObject({
   voice: VoiceSchema.optional(),
   /** what the beat is about: only it must stay inside the safe area (default: every drawing) */
   focus: FocusSchema.optional(),
+  /** the recorded take's drawings this beat brings (default all; false = none); a part or the play object may set its own */
+  drawings: DrawingPickSchema.optional(),
+  /** a take's drawing id -> the copy key of its words (labels, space-box plates) */
+  labels: DrawingLabelsSchema.optional(),
 });
 
 export const CinematicSchema = z.strictObject({
@@ -337,6 +380,8 @@ export type Freeze = z.infer<typeof FreezeSchema>;
 export type Rewind = z.infer<typeof RewindSchema>;
 export type Focus = z.infer<typeof FocusSchema>;
 export type PlayPart = z.infer<typeof PlayPartSchema>;
+export type CineDrawing = z.infer<typeof CineDrawingSchema>;
+export type DrawingPick = z.infer<typeof DrawingPickSchema>;
 export type RuleFrame = z.infer<typeof RuleFrameSchema>;
 export type Title = z.infer<typeof TitleSchema>;
 export type Caption = z.infer<typeof CaptionSchema>;

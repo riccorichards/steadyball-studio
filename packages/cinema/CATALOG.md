@@ -10,7 +10,7 @@ seconds from the beat's start. Every text is a copy.json key, never words. Check
 
 - file {kind: "cinematic", id, series (pitch-map, half-space, box-to-box, channels), page, copy?, excerpt?, cornerLogo?, accent?, beats}
 - `accent`: the reel's colour, a colour role (`buildup`, `middle`, `finishing`, `lanes`, `half`, `zone14`, `pocket`, `gap`, `golden`) or a hex; default `pocket` cyan; never red or green. It colours the live open's bar and flash, the chip, the spotlight and its tag, the counter's edge and the "?" bubble (ink by contrast); zones keep their colours.
-- beat {id: str, d: n, brand?: live-open|open|hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: pipe, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}}
+- beat {id: str, d: n, brand?: live-open|open|hook|endcard|next-part, shot?: {…}, zones?: {…}[], marks?: {…}[], play?: pipe, rule?: {…}, title?: str|{…}, caption?: str|{…}, voice?: {…}, focus?: {…}, drawings?: false|(n|str)[], labels?: record}
 
 ## Camera shots (`shot`)
 
@@ -43,8 +43,8 @@ Spots (a zone id is a spot too): `our-goal`, `their-goal`, `middle`, `our-box`, 
 
 ## Play events (`play`)
 
-- play {id?: str, def?: {…}, play?: str, parts?: {…}[], at?: n, show?: n, hide?: n, linesHide?: n, zone?: str, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}}: one of id, def or parts
-- part {id?: str, def?: {…}, play?: str, at?: n, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}, focus?: {…}}: one of id or def; the same player id is the same player in every part
+- play {id?: str, def?: {…}, play?: str, parts?: {…}[], at?: n, show?: n, hide?: n, linesHide?: n, zone?: str, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}, drawings?: false|(n|str)[], labels?: record, draw?: {…}[]}: one of id, def or parts
+- part {id?: str, def?: {…}, play?: str, at?: n, slowmo?: {…}|{…}[], freeze?: {…}|{…}[], rewind?: {…}, focus?: {…}, drawings?: false|(n|str)[], labels?: record, draw?: {…}[]}: one of id or def; the same player id is the same player in every part
 - def {players: {…}[], ball?: {…}[], ballDelay?: n}: a play written in the beat (the playbook's movement)
 - player {id: str, kit: home|away|keeper, at: [mx,my], runs?: {…}[], delay?: n, trail?: bool}; a run {to: [mx,my], at: n, d: n, ease?: str} (action seconds)
 - `ball pass` {from: str, to: [mx,my]|str, at: n, d: n, ease?: str, line?: dashed|zone|none, lineWidth?: n, foot?: [mx,my]}: a pass along the grass from a player to a spot or a player
@@ -62,6 +62,18 @@ Library plays (`play.id`):
 - `pitch-map/middle`: middle third: 5 to 6 half-turned, a touch, the pass between their 6 and 8 to the 10
 - `pitch-map/finishing`: finishing: our 9 takes on their 4 and shoots low across goal
 - `pitch-map/golden`: Zone 7: the 7's cut-back, the 9's one-touch finish
+
+## Drawings (a recorded take's, on `play`)
+
+A beat that plays a recorded take (`"play": "<topic>/<name>#<take>"`, also in parts) brings the take's drawings (drawn in the Studio), timed on its action seconds: slow motion, a freeze and a rewind move them with the play; in the reel's `accent` or the drawing's palette colour (`red` wrong, `green` right, a zone colour role). On the beat, the play object or a part: `drawings` false|(n|str)[] (`false` = none; indexes, 0 = the first, or ids = only those; default all); `labels` {drawing id: copy key}: a label's words (default `labels.<its text, dashed>`: "sweet spot" -> `labels.sweet-spot`) or a space box's plate (none by default), in copy.json for every language. The loader inlines them as `draw` (a `def` may carry its own). check-cinematic: their players in the play, their words in every language, a palette colour; each plate, tag and "?" in the safe area and over no other text; a run arrow's head and a pass line's end in the safe area (with a focus: when their player is in it).
+
+- `box` {points: [mx,my][], pin?: […], label?: str, id: str, in: n, out: n, colour?: str}: a glowing space box: its edge draws in, then it breathes, in the accent; pinned between two players it moves and stretches with them; a plate on it when the shot list's labels maps its id to a copy key
+- `offside` {my?: n, id: str, in: n, out: n, colour?: str}: the offside line: a bright line across the whole pitch at their last outfield player, sliding with him (or fixed at my)
+- `run` {points: [mx,my][], player?: str, times?: n[], id: str, in: n, out: n, colour?: str}: a curved run arrow on the grass with a soft trail and a head: a recorded run draws on just ahead of its runner (so slow motion, a freeze or a rewind move it), a free curve over the first 70 % of its time (at most 1.5 s)
+- `pass` {from: str, to: [mx,my], curve?: n, id: str, in: n, out: n, colour?: str}: a dashed pass line from a player to a spot (straight or curved), drawn on in 0.45 s
+- `spotlight` {player: str, tag?: str, id: str, in: n, out: n, colour?: str}: the spotlight mark on a player for its in-out time; tag: his number on the tag
+- `question` {player: str, id: str, in: n, out: n, colour?: str}: the doubt mark's "?" bubble over a player for its in-out time
+- `label` {at: [mx,my], text: str, id: str, in: n, out: n, colour?: str}: a plate at a spot, like a zone label; its words are a copy key (labels.<its text, dashed>, or the shot list's labels)
 
 ## Time effects (on `play`, or on each part)
 

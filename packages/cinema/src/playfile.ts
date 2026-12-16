@@ -7,7 +7,7 @@ import { PLAY_TAKE_REF, parseCinematic, parsePlayFile, type BallEvent, type Cine
 import { compilePlay, type CompiledPlay } from "./play";
 import { PAGE, zoneDef, type Pt } from "./page";
 import { checkCinematic, type CineCheckOptions } from "./check";
-import { checkDrawings } from "./drawings";
+import { checkDrawings, reelDrawings } from "./drawings";
 
 /** The kid-speed limits: a run over RUN_MAX m/s, a pass outside PASS_MIN-PASS_MAX m/s (warnings). */
 export const RUN_MAX = 5.5;
@@ -74,16 +74,22 @@ export function resolvePlayRefs<T>(raw: T, load: PlayLoader): { list: T; problem
     files.set(name, f);
     return f;
   };
-  const inline = (o: Record<string, unknown>): Record<string, unknown> => {
+  /** the take inlined as a def, with its drawings (reel director phase 3): the ref's own pick and labels, else the beat's */
+  const inline = (o: Record<string, unknown>, up: { drawings?: unknown; labels?: unknown }): Record<string, unknown> => {
     if (typeof o.play !== "string") return o;
     const ref = splitTakeRef(o.play);
     if (!ref) return o; // the schema names it
     const f = fileOf(ref.name);
     if (!f) return o;
     try {
-      const { play: _drop, ...rest } = o;
+      const { play: _drop, drawings: pick0, labels: labels0, ...rest } = o;
       const focus = f.takes[ref.take]?.focus;
-      return { def: takeToPlayDef(f, ref.take), ...(focus ? { focus } : {}), ...rest };
+      const def = takeToPlayDef(f, ref.take);
+      const pick = (pick0 ?? up.drawings) as false | (number | string)[] | undefined;
+      const labels = ((labels0 ?? up.labels) ?? {}) as Record<string, string>;
+      const { draw, problems: dp } = reelDrawings(f, ref.take, pick, labels);
+      for (const m of dp) problems.push(`${o.play}: ${m}`);
+      return { def, ...(focus ? { focus } : {}), ...rest, ...(draw.length ? { draw } : {}) };
     } catch (e) {
       problems.push(`${o.play}: ${(e as Error).message}`);
       return o;
@@ -95,8 +101,13 @@ export function resolvePlayRefs<T>(raw: T, load: PlayLoader): { list: T; problem
     let play = beat.play;
     if (typeof play === "string") play = { play };
     if (!play || typeof play !== "object") return b;
-    let p = inline(play as Record<string, unknown>);
-    if (Array.isArray(p.parts)) p = { ...p, parts: p.parts.map((pt) => (pt && typeof pt === "object" ? inline(pt as Record<string, unknown>) : pt)) };
+    const pl = play as Record<string, unknown>;
+    const up = { drawings: pl.drawings ?? beat.drawings, labels: pl.labels ?? beat.labels };
+    let p = inline(pl, up);
+    if (Array.isArray(p.parts)) {
+      const { drawings: _d, labels: _l, ...whole } = p;
+      p = { ...whole, parts: p.parts.map((pt) => (pt && typeof pt === "object" ? inline(pt as Record<string, unknown>, up) : pt)) };
+    }
     // a single play has no focus of its own: the take's becomes the beat's, unless the beat has one
     const { focus, ...ref } = p as Record<string, unknown> & { focus?: unknown };
     return { ...(focus && !beat.focus ? { focus } : {}), ...beat, play: ref };

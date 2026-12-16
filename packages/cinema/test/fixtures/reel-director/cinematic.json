@@ -1,0 +1,17 @@
+{
+  "kind": "cinematic",
+  "id": "reel-director-test",
+  "series": "channels",
+  "page": "playbook/channels.md",
+  "excerpt": true,
+  "accent": "gap",
+  "beats": [
+    {
+      "id": "drawings",
+      "d": 7.5,
+      "shot": { "type": "hold", "on": [39, 80], "elev": 50, "dist": 44 },
+      "play": { "play": "test/drawings#right", "at": 0.4, "slowmo": { "at": 3.2, "for": 1.2, "speed": 0.5 } },
+      "labels": { "box1": "labels.space" }
+    }
+  ]
+}

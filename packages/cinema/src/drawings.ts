@@ -6,7 +6,7 @@
  * The Studio shows them flat; phase 3 renders them from the same geometry.
  * Spots are page metres [mx, my]; drawing times are the take's action seconds (before its speed).
  */
-import type { PlayDrawing, PlayFile, PlayStartPlayer, PlayTake } from "@pss/schema";
+import type { CineDrawing, PlayDrawing, PlayFile, PlayStartPlayer, PlayTake } from "@pss/schema";
 import { PAGE, type Pt } from "./page";
 import type { CompiledPlay } from "./play";
 
@@ -65,8 +65,8 @@ export function autoOffside(players: readonly Pick<PlayStartPlayer, "id" | "team
   return best === null ? null : Math.max(PAGE.pitch.l / 2, best);
 }
 
-/** A player's recorded run (1 = his first): its path from where he stood when it started, and when it starts and ends (action seconds). */
-export function recordedRun(file: PlayFile, take: PlayTake, player: string, run: number): { path: Pt[]; at: number; end: number } | null {
+/** A player's recorded run (1 = his first): its path from where he stood when it started, when it starts and ends, and when he reaches each point of the path (action seconds). */
+export function recordedRun(file: PlayFile, take: PlayTake, player: string, run: number): { path: Pt[]; at: number; end: number; times: number[] } | null {
   const legs = take.runs?.[player];
   if (!legs?.length) return null;
   const groups: { first: number; last: number }[] = [];
@@ -78,8 +78,10 @@ export function recordedRun(file: PlayFile, take: PlayTake, player: string, run:
   const g = groups[run - 1];
   if (!g) return null;
   const start = g.first > 0 ? legs[g.first - 1]!.to : file.start.players.find((p) => p.id === player)?.at;
-  const path = legs.slice(g.first, g.last + 1).map((l) => [l.to[0], l.to[1]] as Pt);
-  return { path: start ? [[start[0], start[1]], ...path] : path, at: legs[g.first]!.at, end: legs[g.last]!.at + legs[g.last]!.d };
+  const mine = legs.slice(g.first, g.last + 1);
+  const path = mine.map((l) => [l.to[0], l.to[1]] as Pt);
+  const times = mine.map((l) => l.at + l.d);
+  return { path: start ? [[start[0], start[1]], ...path] : path, at: legs[g.first]!.at, end: legs[g.last]!.at + legs[g.last]!.d, times: start ? [legs[g.first]!.at, ...times] : times };
 }
 
 /** A pass line's points: straight (curve 0), or a bend of `curve` metres to the left at its middle. */
@@ -323,6 +325,97 @@ export function copyDrawing(file: PlayFile, from: string, id: string, to: string
   const a = Math.max(0, Math.min(d.in, limit - len));
   const copy = { ...d, id: nid, in: r3(a), out: r3(a + len) } as PlayDrawing;
   return { ...file, takes: { ...file.takes, [to]: addDrawing(dst, copy) } };
+}
+
+// ---------------------------------------------------------------- the reel (phase 3)
+
+/** A label's default copy key: "labels." and its words, lower case, dashed ("sweet spot" -> "labels.sweet-spot"). */
+export function labelKey(text: string, id = "label"): string {
+  const slug = text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return `labels.${/^[a-z]/.test(slug) ? slug : `${id}${slug ? `-${slug}` : ""}`}`;
+}
+
+/**
+ * A take's drawings as a shot list's `draw` (CineDrawing): times in the play's action seconds
+ * (divided by the take's speed, as takeToPlayDef's runs), a recorded run as its path and the time he
+ * reaches each point, a spotlight's tag as his number, a label's words as a copy key (`labels[id]`,
+ * else labelKey), a box's plate as `labels[id]` when given. `pick`: false = none; indexes or ids = only
+ * those (an index or id that isn't there is a problem).
+ */
+export function reelDrawings(
+  file: PlayFile,
+  takeName: string,
+  pick: false | readonly (number | string)[] | undefined,
+  labels: Record<string, string> = {},
+): { draw: CineDrawing[]; problems: string[] } {
+  const take = file.takes[takeName];
+  const all = take?.drawings ?? [];
+  const problems: string[] = [];
+  if (pick === false || !take) return { draw: [], problems };
+  let chosen: PlayDrawing[] = all;
+  if (pick) {
+    chosen = [];
+    for (const p of pick) {
+      const d = typeof p === "number" ? all[p] : all.find((x) => x.id === p);
+      if (!d) problems.push(`take "${takeName}" has no drawing ${typeof p === "number" ? `#${p} (it has ${all.length})` : `"${p}"`}`);
+      else if (!chosen.includes(d)) chosen.push(d);
+    }
+  }
+  for (const id of Object.keys(labels))
+    if (!chosen.some((d) => d.id === id && (d.type === "label" || d.type === "box"))) problems.push(`labels: "${id}" is no label or space box this beat brings`);
+  const k = take.speed ?? 1;
+  const T = (v: number) => r3(v / k);
+  const draw: CineDrawing[] = [];
+  for (const d of chosen) {
+    const base = { id: d.id, in: T(d.in), out: T(d.out), ...(d.colour ? { colour: d.colour } : {}) };
+    switch (d.type) {
+      case "box":
+        draw.push({ type: "box", points: d.points.map((p) => [p[0], p[1]] as Pt), ...(d.pin ? { pin: [d.pin[0], d.pin[1]] as [string, string] } : {}), ...(labels[d.id] ? { label: labels[d.id]! } : {}), ...base });
+        break;
+      case "offside":
+        draw.push({ type: "offside", ...(d.my != null ? { my: d.my } : {}), ...base });
+        break;
+      case "run": {
+        if (d.points) {
+          draw.push({ type: "run", points: d.points.map((p) => [p[0], p[1]] as Pt), ...base });
+          break;
+        }
+        const r = d.player ? recordedRun(file, take, d.player, d.run ?? 1) : null;
+        if (!r || r.path.length < 2) {
+          problems.push(`drawing ${d.id}: player ${d.player} has no run ${d.run ?? 1} in take "${takeName}"`);
+          break;
+        }
+        draw.push({ type: "run", points: r.path, player: d.player!, times: r.times.map(T), ...base });
+        break;
+      }
+      case "pass":
+        draw.push({ type: "pass", from: d.from, to: [d.to[0], d.to[1]], ...(d.curve ? { curve: d.curve } : {}), ...base });
+        break;
+      case "spotlight": {
+        const num = file.start.players.find((p) => p.id === d.player)?.number;
+        draw.push({ type: "spotlight", player: d.player, ...(d.tag ? { tag: String(num ?? d.player).slice(0, 4) } : {}), ...base });
+        break;
+      }
+      case "question":
+        draw.push({ type: "question", player: d.player, ...base });
+        break;
+      case "label":
+        draw.push({ type: "label", at: [d.at[0], d.at[1]], text: labels[d.id] ?? labelKey(d.text, d.id), ...base });
+        break;
+    }
+  }
+  return { draw, problems };
+}
+
+/** How much of a polyline is drawn (0-1 of its length) when its runner stands at `at`, between point i and i + 1. */
+export function alongPath(points: readonly Pt[], i: number, at: Pt): number {
+  const len = points.slice(1).map((q, j) => Math.hypot(q[0] - points[j]![0], q[1] - points[j]![1]));
+  const total = len.reduce((a, b) => a + b, 0);
+  if (total < 1e-6) return 1;
+  const j = Math.max(0, Math.min(len.length - 1, i));
+  const a = points[j]!, b = points[j + 1]!, L = len[j]!;
+  const k = L < 1e-6 ? 1 : Math.max(0, Math.min(1, ((at[0] - a[0]) * (b[0] - a[0]) + (at[1] - a[1]) * (b[1] - a[1])) / (L * L)));
+  return Math.min(1, (len.slice(0, j).reduce((x, y) => x + y, 0) + k * L) / total);
 }
 
 // ---------------------------------------------------------------- check-play

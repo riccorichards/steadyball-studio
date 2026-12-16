@@ -56,7 +56,40 @@
 > 7. Move the label, delete the "?", copy the label to `wing`; Ctrl+Z three times, then Ctrl+Y three times.
 > 8. Save: check-play passes (the drawings line ✓). Open another play, open this one again: all seven kinds come back the same. *Done when* this is true.
 
-Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **phase 1 accepted by Ricco 16 Dec 2026; phase 2 built (4441f1b), waiting for his try-out.**
+> **How to use phase 3** (built 16 Dec 2026). A beat that plays a take (`"play": "<topic>/<name>#<take>"`,
+> also in parts) now brings that take's drawings by itself, timed on the take's action seconds, so
+> slow motion, a freeze and a rewind move them with the play.
+> - **Keep only some:** on the beat (or the play object, or a part) `"drawings": false` (none), or
+>   `"drawings": ["run1", 0]` (ids, or indexes from 0).
+> - **Words:** a label's words are the copy key `labels.<its text, dashed>` ("sweet spot" ->
+>   `labels.sweet-spot`); the words writer adds it to copy.json in ka, en, ru (and tr). To use
+>   another key, or to put a plate on a space box: `"labels": {"label1": "halfspace", "box1": "space"}`.
+> - **Look** (in the reel's `accent`, or the drawing's colour): space box = a zone of its own (edge
+>   draws in 0.6 s, glow, breathes, moves with its two pinned players); offside line = bright line
+>   with a glow across the whole pitch at their last outfield player; run arrow = green/accent curve
+>   with a soft trail and a head, drawn just ahead of the runner (a free curve over 70% of its time,
+>   at most 1.5 s); pass line = dashed; spotlight and "?" = the `spotlight` and `doubt` marks;
+>   label = a plate like a zone label. Sizes are in one place: `DRAW_LOOK` in `packages/cinema/src/compile.ts`.
+> - `pnpm check-cinematic` checks them (players in the play, words in every language, palette
+>   colour, plates and "?" in the safe area and over no text, run-arrow heads and pass-line ends in
+>   the safe area). make-cinematic's pre-check is now the same function (`preCheck`), and the "?"
+>   bubble and a spotlight tag are checked against each other from when the frames show them.
+> - Test reel: `pnpm check-cinematic packages/cinema/test/fixtures/reel-director/cinematic.json`,
+>   `pnpm render-cinematic packages/cinema/test/fixtures/reel-director/cinematic.json en ka --draft`
+>   (a test shot list may carry its own plays in `plays/` next to it).
+>
+> **Check-list for Ricco (phase 3)**: look at the frames in
+> `cinematic/pitch-map/renders/cinematic/reel-director-test-frames/` (en and ka, at 1.2, 1.8, 2.8, 4.0, 6.5 s)
+> or the two MP4s next to them, and say yes or no to each:
+> 1. The space box: size, glow and the breathing (1.2 s, 1.8 s); its plate "SPACE".
+> 2. The offside line: brightness and thickness; it slides with their last defender.
+> 3. The run arrow (green): thickness, the trail, the head; it draws on as 10 runs, slower in the slow motion (2.8-6.5 s).
+> 4. The pass line: dashed, curved (4.0 s, 6.5 s).
+> 5. The spotlight with "10" and the "?" over their 6 (1.2 s).
+> 6. The label plate "THE CHANNEL" / "არხი" (4.0 s, 6.5 s).
+> 7. Then try it on a real reel: draw on a take in the Studio, play that take in a shot list, render a draft.
+
+Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **phase 1 accepted by Ricco 16 Dec 2026; phase 2 built (4441f1b); phase 3 built, waiting for his look at the frames.**
 Builds on `playbook-recorder.md` (stages 1-2 built: `apps/studio/src/playbook.tsx`,
 `playbook/plays/<topic>/<name>.json`, `pnpm check-play`). No AI in this spec. The script
 assistant comes later, in its own spec.

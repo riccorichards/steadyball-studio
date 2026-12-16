@@ -27,7 +27,11 @@
  * Every finding names the beat, the time and the element.
  */
 import { cineLangs, parseCinematic, type Cinematic } from "@pss/schema";
-import { compile, copyAt, shotPoses, type Program } from "./compile";
+import { DRAW_LOOK, compile, copyAt, shotPoses, type Program } from "./compile";
+import { DRAW_COLOURS } from "./drawings";
+import { cutAt } from "./scene";
+import { ease } from "./maths";
+import type { CineDrawing } from "@pss/schema";
 import { BRAND_BLOCKS, EDGES, PLAYS, isTarget, zoneRect } from "./library";
 import { NEAR, PLAYER_H, V, camera, scr, toCam } from "./maths";
 import { NO_THIRDS_UNDER, PAGE, SERIES, ZONES, accentColour, zoneCentre, zoneDef, type Pt } from "./page";
@@ -35,7 +39,7 @@ import { PLATE, estimateWidth, fitPlate } from "./fit";
 import { caps } from "./lang";
 import { cornerLayout, liveOpenLayout, liveOpenParts, openLayout, openParts, type FaceMeasure } from "./brand";
 import { compilePlay } from "./play";
-import { MARK_CHIP, SPOT_TAG, chipBox, counterBox, doubtBox, endLayout, titleLayout } from "./words";
+import { DOUBT, MARK_CHIP, SPOT_TAG, chipBox, counterBox, doubtBox, endLayout, titleLayout } from "./words";
 
 export type CineRule = "schema" | "library" | "voice" | "safe" | "overlap" | "page" | "length";
 export const CINE_RULES: Record<CineRule, string> = {
@@ -98,6 +102,25 @@ export function isGreen(hex: string): boolean {
 }
 
 const sec = (n: number) => `${n.toFixed(2)} s`;
+
+/** The step check-cinematic and make-cinematic's pre-check sample the reel at by default, ms (one constant: the two never differ). */
+export const CHECK_STEP_MS = 100;
+/** the fraction of an ease's time until it first reaches half */
+const half = (name: string) => {
+  const e = ease(name);
+  for (let p = 0; p <= 1; p += 0.001) if (e(p) >= 0.5) return p;
+  return 1;
+};
+const HALF = { tag: half("back.out(2.2)"), doubt: half("back.out(2.6)") };
+/**
+ * When the frames show a "?" bubble, and a spotlight tag to a "?" bubble: from half its size (scene.ts:
+ * the bubble pops in with back.out(2.6) over DOUBT.pop, a spotlight tag 0.15 s after its ring with
+ * back.out(2.2) over 0.4 s). Seconds after the mark's start. Other plates count once fully in, as before.
+ */
+export const SHOWN = { doubt: DOUBT.pop * HALF.doubt, spotTag: 0.15 + 0.4 * HALF.tag, spotTagFull: 0.55 };
+/** The players a drawing names. */
+const drawingIds = (d: CineDrawing): string[] =>
+  d.type === "box" ? [...(d.pin ?? [])] : d.type === "run" ? (d.player ? [d.player] : []) : d.type === "pass" ? [d.from] : d.type === "spotlight" || d.type === "question" ? [d.player] : [];
 const intersect = (a: Box, b: Box): Box | null => {
   const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
   const w = Math.min(a.x + a.w, b.x + b.w) - x, h = Math.min(a.y + a.h, b.y + b.h) - y;
@@ -195,6 +218,19 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
       const no = b.shot.player ? inPlay(b.shot.player) : "a follow shot names the player it follows (shot.player)";
       if (no) lib(i, "shot follow", no);
     }
+    // the takes' drawings (reel director phase 3): their players in the play, their words in copy.json, a palette colour
+    for (const part of b.play ? (b.play.parts ?? [b.play]) : [])
+      for (const d of part.draw ?? []) {
+        const el = `drawing ${d.id} (${d.type})`;
+        if (d.colour && !DRAW_COLOURS.includes(d.colour)) lib(i, el, `colour "${d.colour}" isn't in the palette (${DRAW_COLOURS.join(", ")})`);
+        for (const id of drawingIds(d)) {
+          const no = inPlay(id);
+          if (no) lib(i, el, no);
+        }
+        if (d.type === "run" && d.times && d.times.length !== d.points.length) lib(i, el, `times has ${d.times.length} entries for ${d.points.length} points`);
+        if (d.type === "label") copyNeeds(i, `${el} "${d.text}"`, d.text, []);
+        if (d.type === "box" && d.label) copyNeeds(i, `${el} plate`, d.label, []);
+      }
     for (const f of [b.focus, ...(b.play?.parts ?? []).map((p) => p.focus)])
       for (const id of f?.players ?? []) if (!ids.has(id)) lib(i, `focus player "${id}"`, `no player "${id}" in this beat's play${ids.size ? ` (${[...ids].join(", ")})` : ""}`);
     if (b.rule) {
@@ -301,7 +337,7 @@ function thirdsUnder(prog: Program) {
 /** Every text and key drawing, sampled, against every profile's covers. */
 function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs: string[], tw: (t: string, px: number) => number): CineFinding[] {
   const found = new Map<string, CineFinding>();
-  const step = (opts.stepMs ?? 100) / 1000;
+  const step = (opts.stepMs ?? CHECK_STEP_MS) / 1000;
   /** overlap findings: one per beat, pair of elements (or element and problem) */
   const clash = new Map<string, CineFinding>();
   const noteClash = (beatIdx: number, element: string, problem: string, message: string, t: number, lang: string) => {
@@ -427,14 +463,14 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
       };
       // the texts and plates on screen now, to check against each other; the parts of one fixed
       // layout (a title card, the end card) are laid out together, and the end card covers the stage
-      const shown: { beat: number; element: string; box: Box; plate: boolean; group: string }[] = [];
+      const shown: { beat: number; element: string; box: Box; plate: boolean; group: string; early?: boolean; doubt?: boolean }[] = [];
       for (const f of fixed) if (t >= f.from && t < f.to) shown.push({ beat: f.span ? beatAt(prog, t) : f.beat, element: f.element, box: f.box, plate: false, group: f.element.split(" ")[0]! });
       // the end card and the open card cover the pitch: its plates are not on screen
       const endCardUp = shown.some((x) => x.group === "end" || x.group === "open");
       for (const tg of prog.tags) {
         if (t < tg.t + (tg.d ?? 0.4) || (tg.hide != null && t >= tg.hide)) continue;
         const text = tg.raw ? tg.text : caps(str(tg.text), lang);
-        const p = plate(text, tg.size, tg.spot, tg.lane);
+        const p = plate(text, tg.size, tg.follow ? tg.follow(t) : tg.spot, tg.lane);
         if (!p) continue;
         const el = `plate "${text}"`, bi = beatOf(tg.beat);
         note(bi, el, tt, lang, p.box);
@@ -452,23 +488,25 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         if (!endCardUp) shown.push({ beat: bi, element: el, box: p.box, plate: true, group: "plate" });
       }
       for (const sp of prog.spotlights) {
-        if (!sp.label || t < sp.t + 0.55 || t >= sp.hide) continue;
-        const text = caps(str(sp.label), lang), at = sp.pos(t);
+        if (!sp.label || t < sp.t + SHOWN.spotTag || t >= sp.hide) continue;
+        const text = sp.labelRaw ? sp.label : caps(str(sp.label), lang), at = sp.pos(t);
         const P = proj([at[0], at[1], SPOT_TAG.lift]);
         if (!P) continue;
         const f = fitPlate(text, SPOT_TAG.size, undefined, measure(SPOT_TAG.size));
         const box = { x: P.s[0] - f.w / 2, y: P.s[1] - f.h / 2, w: f.w, h: f.h }, el = `spotlight tag "${text}"`, bi = beatOf(sp.beat);
-        note(bi, el, tt, lang, box);
-        if (!endCardUp) shown.push({ beat: bi, element: el, box, plate: true, group: "plate" });
+        // still popping in: the frames show it, but until it is fully in it is checked only against the "?" bubbles
+        const early = t < sp.t + SHOWN.spotTagFull;
+        if (!early) note(bi, el, tt, lang, box);
+        if (!endCardUp) shown.push({ beat: bi, element: el, box, plate: true, group: "plate", ...(early ? { early } : {}) });
       }
       // the "?" bubbles over their players (each its own group: two bubbles may not overlap either)
       for (const d of prog.doubts) {
-        if (t < d.t + 0.2 || t >= d.hide) continue;
+        if (t < d.t + SHOWN.doubt || t >= d.hide) continue;
         const at = d.pos(t), H = proj([at[0], at[1], PLAYER_H]);
         if (!H) continue;
         const box = doubtBox([H.s[0], H.s[1]]), el = `"?" over ${d.player}`, bi = beatOf(d.beat);
         note(bi, el, tt, lang, box);
-        shown.push({ beat: bi, element: el, box, plate: false, group: `doubt-${d.player}` });
+        shown.push({ beat: bi, element: el, box, plate: false, group: `doubt-${d.player}`, doubt: true });
       }
       // the counter never stands over the player it counts, nor over the beat's focus
       for (const c of prog.counters) {
@@ -484,6 +522,7 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         }
       }
       for (const s of shown) {
+        if (s.early) continue;
         const b = s.box;
         if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > 1080.5 || b.y + b.h > 1920.5)
           noteClash(s.beat, s.element, "frame", `cut by the frame's edge (x ${Math.round(b.x)}-${Math.round(b.x + b.w)}, y ${Math.round(b.y)}-${Math.round(b.y + b.h)})`, tt, lang);
@@ -492,6 +531,7 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         for (let c = a + 1; c < shown.length; c++) {
           const A = shown[a]!, C = shown[c]!;
           if (!A.plate && !C.plate && A.group === C.group) continue;
+          if ((A.early && !C.doubt) || (C.early && !A.doubt)) continue;
           // two plates share their skew: side by side they meet at their mid-height width, not their corners
           const sk = A.plate && C.plate ? PLATE.skew : 0;
           const o = intersect({ ...A.box, x: A.box.x + sk, w: A.box.w - 2 * sk }, { ...C.box, x: C.box.x + sk, w: C.box.w - 2 * sk });
@@ -504,6 +544,18 @@ function safeArea(list: Cinematic, prog: Program, opts: CineCheckOptions, langs:
         if (pts.some((q) => !q)) continue;
         const xs = pts.map((q) => q!.s[0]), ys = pts.map((q) => q!.s[1]);
         note(beatOf(m.beat), `${m.kind === "ring" ? "red ring" : "green tick"}`, +t.toFixed(2), lang, { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
+      }
+      // a run arrow's head and a pass line's end (the take's drawings) are key drawings, like the marks
+      for (const pa of prog.paths) {
+        if (pa.kind === "offside" || t < pa.t + 0.1 || t >= pa.hide) continue;
+        if (pa.player != null ? offFocus(pa.beat, t, { player: pa.player }) : offFocus(pa.beat, t, { mark: true })) continue;
+        const pts = pa.points(t);
+        if (pts.length < 2) continue;
+        const tip = pa.progress ? cutAt(pts, pa.progress(t)).pop()! : pts[pts.length - 1]!;
+        const P = proj(tip);
+        if (!P) continue;
+        const r = pa.kind === "run" ? DRAW_LOOK.run.head * 0.6 : DRAW_LOOK.pass.width * 2;
+        note(beatOf(pa.beat), `${pa.kind === "run" ? "run arrow" : "pass line"} ${pa.id}`, tt, lang, { x: P.s[0] - r, y: P.s[1] - r, w: 2 * r, h: 2 * r });
       }
       for (const p of prog.players) {
         if (t < p.show + 0.3 || t >= p.hide || offFocus(p.beat, t, { player: p.id })) continue;

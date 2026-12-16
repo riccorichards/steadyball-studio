@@ -604,6 +604,45 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     return add(it);
   }
 
+  /** A path on the grass (reel director drawings: a run arrow, a pass line, the offside line), page
+   *  points that may move; drawn on by `progress(t)` (0-1 of its length) or by draw(); smooth: a curve
+   *  through the points; glow: a soft blurred trail under it (px); head: an arrow head (px). */
+  function makePath(ptsF: (t: number) => Pt[], o: LineOptions & { glow?: number; head?: number; smooth?: boolean; progress?: (t: number) => number } = {}): Line {
+    const colour = o.color ?? "#FFFFFF";
+    const glow = o.glow ? el("path", { fill: "none", stroke: colour, "stroke-width": o.glow, "stroke-linecap": "round", "stroke-linejoin": "round" }, L.glows) : null;
+    const e = el("path", { fill: "none", stroke: colour, "stroke-width": o.width ?? 4, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": o.dash ?? "none" }, L.lines);
+    const head = o.head ? el("path", { fill: colour }, L.lines) : null;
+    const p = Track(0), op = Track(0);
+    const clear = () => { e.setAttribute("d", ""); glow?.setAttribute("d", ""); head?.setAttribute("d", ""); };
+    const it: Line = {
+      kind: "path",
+      draw: (t, d = 0.7, ez = "power3.inOut") => (op.to(t, o.peak ?? 1, 0.05), p.to(t, 1, d, ez), it),
+      fade: (t, to, d = 0.4) => (op.to(t, to, d), it),
+      hide: (t, d = 0.35) => (op.to(t, 0, d, "power2.in"), it),
+      render: () => {
+        const opv = op(T), pv = o.progress ? Math.min(p(T), o.progress(T)) : p(T);
+        const raw = opv > 0.001 && pv > 0.005 ? ptsF(T) : [];
+        if (raw.length < 2) return clear();
+        const pts = cutAt(o.smooth ? smoothPath(raw) : raw, pv);
+        const vs = pts.map((q) => V([q[0], q[1], 0.03]));
+        const cs = vs.map(toCam);
+        // one continuous path (its dashes run on), or cut segments where it goes behind the camera
+        const d = cs.every((c) => c[2] > NEAR) ? "M" + cs.map((c) => { const q = scr(c); return fx(q[0]) + " " + fx(q[1]); }).join("L") : polyLineD(vs);
+        e.setAttribute("d", d); e.setAttribute("opacity", opv.toFixed(3));
+        if (glow) { glow.setAttribute("d", d); glow.setAttribute("opacity", (opv * 0.55).toFixed(3)); }
+        if (head) {
+          const tip = cs[cs.length - 1]!, pb = pointBack(pts, 1.2), back = toCam(V([pb[0], pb[1], 0.03]));
+          if (tip[2] <= NEAR || back[2] <= NEAR) return head.setAttribute("d", "");
+          const q1 = scr(back), q2 = scr(tip);
+          const dx = q2[0] - q1[0], dy = q2[1] - q1[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, k = o.head! * 0.6;
+          head.setAttribute("d", `M${fx(q2[0] + ux * k)} ${fx(q2[1] + uy * k)}L${fx(q2[0] - ux * k + uy * k)} ${fx(q2[1] - uy * k - ux * k)}L${fx(q2[0] - ux * k - uy * k)} ${fx(q2[1] - uy * k + ux * k)}Z`);
+          head.setAttribute("opacity", opv.toFixed(3));
+        }
+      },
+    };
+    return add(it);
+  }
+
   // ---------- every zone of the page, ready to light ----------
   const zones: Record<string, Zone> = {};
   for (const z of ZONES) {
@@ -632,6 +671,10 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     /** the "?" bubble over a moving player: map.doubt(t => [mx, my], colour, ink, o).show(t).hide(t) */
     doubt: (pos: (t: number) => Pt, colour: string, ink: string, o: Parameters<typeof makeDoubt>[3]) => makeDoubt(pos, colour, ink, o),
     line: (a: At<Pt>, b: At<Pt>, o?: LineOptions) => makeLine(a, b, o),
+    /** a path on the grass through page points that may move (a run arrow, a pass line, the offside line): map.path(t => pts, o).draw(t).hide(t) */
+    path: (pts: (t: number) => Pt[], o?: Parameters<typeof makePath>[1]) => makePath(pts, o),
+    /** a zone of its own, its shape (page points) a function of the time (a space box): the zone's light, breathe, off */
+    area: (id: string, shape: (t: number) => Pt[], colour: string) => makeZone(id, () => shape(T).map(V), colour),
     /** the ball: map.ball(t => [mx, my], t => height).show(t) */
     ball: (pos: (t: number) => Pt, h?: (t: number) => number) => makeBall(pos, h),
     /** a turn arrow on the grass around a (moving) point */
@@ -663,4 +706,44 @@ export function createScene(svg: SVGSVGElement, opts: SceneOptions = {}) {
     },
   };
   return api;
+}
+
+/** A curve through the points (Catmull-Rom, `n` steps a segment): a run arrow along a recorded path. */
+export function smoothPath(pts: readonly Pt[], n = 8): Pt[] {
+  if (pts.length < 3) return pts.map((p) => [p[0], p[1]]);
+  const out: Pt[] = [[pts[0]![0], pts[0]![1]]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)]!, p1 = pts[i]!, p2 = pts[i + 1]!, p3 = pts[Math.min(pts.length - 1, i + 2)]!;
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  return out;
+}
+/** The first `k` (0-1) of a polyline's length. */
+export function cutAt(pts: readonly Pt[], k: number): Pt[] {
+  if (k >= 0.9999 || pts.length < 2) return pts.map((p) => [p[0], p[1]]);
+  const len = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i]![0], q[1] - pts[i]![1]));
+  let left = Math.max(0, k) * len.reduce((a, b) => a + b, 0);
+  const out: Pt[] = [[pts[0]![0], pts[0]![1]]];
+  for (let i = 0; i < len.length; i++) {
+    const a = pts[i]!, b = pts[i + 1]!;
+    if (left >= len[i]!) { out.push([b[0], b[1]]); left -= len[i]!; continue; }
+    const f = len[i]! ? left / len[i]! : 0;
+    out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+    break;
+  }
+  return out;
+}
+/** The point `m` metres back from a polyline's end (its first point when shorter). */
+function pointBack(pts: readonly Pt[], m: number): Pt {
+  let left = m;
+  for (let i = pts.length - 1; i > 0; i--) {
+    const a = pts[i - 1]!, b = pts[i]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l >= left && l > 0) return [b[0] + ((a[0] - b[0]) * left) / l, b[1] + ((a[1] - b[1]) * left) / l];
+    left -= l;
+  }
+  return pts[0]!;
 }

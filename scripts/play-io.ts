@@ -17,7 +17,16 @@ export function readPlayFile(name: string, dir = PLAYS_DIR): unknown | undefined
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined;
 }
 
-/** The shot list with its recorded takes inlined (unresolved references stay; the check names them). */
-export function resolveShotList<T>(raw: T, dir = PLAYS_DIR): { list: T; problems: string[] } {
-  return resolvePlayRefs(raw, (name) => readPlayFile(name, dir));
+/** The shot list with its recorded takes inlined (unresolved references stay; the check names them).
+ *  `dir`: where the plays are, or several places, the first that has the play wins (a test shot list
+ *  carries its own plays in plays/ next to it). */
+export function resolveShotList<T>(raw: T, dir: string | string[] = PLAYS_DIR): { list: T; problems: string[] } {
+  const dirs = Array.isArray(dir) ? dir : [dir];
+  return resolvePlayRefs(raw, (name) => {
+    for (const d of dirs) {
+      const json = readPlayFile(name, d);
+      if (json !== undefined) return json;
+    }
+    return undefined;
+  });
 }

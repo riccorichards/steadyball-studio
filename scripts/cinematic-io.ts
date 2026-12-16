@@ -4,11 +4,11 @@ import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SERIES } from "../packages/cinema/src/page";
-import { checkCinematic, type BrandFace, type FaceMeasure } from "../packages/cinema/src/index";
+import { CHECK_STEP_MS, checkCinematic, type BrandFace, type FaceMeasure } from "../packages/cinema/src/index";
 import { cineLangs, type CineLang } from "../packages/schema/src/index";
 import { profilesFor, textWidth, type PlatformsFile } from "../packages/reels/src/safe-area";
 import { readFont, type FontMetrics } from "./font-metrics";
-import { resolveShotList } from "./play-io";
+import { PLAYS_DIR, resolveShotList } from "./play-io";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -35,8 +35,9 @@ export const forgetLengths = () => lengths.clear();
 export function loadCinematic(file: string) {
   const path = resolve(file);
   // recorded takes ("play": "<topic>/<name>#<take>") inlined as defs: every step sees plain plays
-  const { list: raw, problems: playProblems } = resolveShotList(JSON.parse(readFileSync(path, "utf8")) as { id?: string; series?: string; copy?: string });
+  // (a test shot list's own plays first: plays/<topic>/<name>.json next to it)
   const dir = dirname(path);
+  const { list: raw, problems: playProblems } = resolveShotList(JSON.parse(readFileSync(path, "utf8")) as { id?: string; series?: string; copy?: string }, [join(dir, "plays"), PLAYS_DIR]);
   const copyPath = join(dir, raw.copy ?? "copy.json");
   const copy = existsSync(copyPath) ? (JSON.parse(readFileSync(copyPath, "utf8")) as Record<string, unknown>) : {};
   const project = projectOf(raw.series ?? "pitch-map");
@@ -88,6 +89,15 @@ export function checkLoaded(
   const plays = io.playProblems.map((message) => ({ rule: "library" as const, where: "file", element: "recorded play", message }));
   return [...plays, ...checkCinematic(io.raw, {
     copy: io.copy, voiceSeconds: o.voiceSeconds ?? io.voiceSeconds, profiles: profilesOf(o.target), textWidth: (t, px) => textWidth(t, px), plateWidth: plateWidthOf(io.project), brandWidth: brandWidthOf(io.project),
-    ...(o.langs ? { langs: o.langs } : {}), stepMs: o.stepMs ?? 100,
+    ...(o.langs ? { langs: o.langs } : {}), stepMs: o.stepMs ?? CHECK_STEP_MS,
   })];
+}
+
+/**
+ * make-cinematic's check before any paid call: check-cinematic's own check (the same languages, step
+ * and measures), with a missing voice file counted as 0 s and the voice rule left for after the takes.
+ * Anything else check-cinematic finds, this finds, and only that.
+ */
+export function preCheck(io: ReturnType<typeof loadCinematic>, target = "social") {
+  return checkLoaded(io, { target, voiceSeconds: (l, lang) => io.voiceSeconds(l, lang) ?? 0 }).filter((f) => f.rule !== "voice");
 }

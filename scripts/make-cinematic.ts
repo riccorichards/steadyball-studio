@@ -13,7 +13,7 @@ import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { formatCineFindings } from "../packages/cinema/src/index";
 import { parseCinematic } from "../packages/schema/src/index";
-import { checkLoaded, forgetLengths, loadCinematic, root } from "./cinematic-io";
+import { checkLoaded, forgetLengths, loadCinematic, preCheck, root } from "./cinematic-io";
 import { masterDirOf, planVoice, realDeps, recordVoice, voiceLines } from "./cinematic-voice";
 
 const args = process.argv.slice(2);
@@ -35,7 +35,7 @@ const io = loadCinematic(file);
 const LANGS: string[] = io.langs;
 
 // 1. check before any paid call: a missing voice file counts as 0 s, and the voice rule waits for the takes
-const first = checkLoaded(io, { target, voiceSeconds: (l, lang) => io.voiceSeconds(l, lang) ?? 0 }).filter((f) => f.rule !== "voice");
+const first = preCheck(io, target);
 if (first.length) stop(formatCineFindings(first));
 const parsed = parseCinematic(io.raw);
 if (!parsed.ok) stop(["✗ schema"]);

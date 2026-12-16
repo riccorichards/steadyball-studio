@@ -5,7 +5,7 @@
  * when a block of the schema or the library has no "use it for" line here.
  */
 import {
-  BRANDS, BallEventSchema, CamPoseSchema, CaptionSchema, CinePlayerSchema, CineRunSchema, CinematicBeatSchema, FocusSchema, FreezeSchema, MarkSchema,
+  BRANDS, BallEventSchema, CamPoseSchema, CineDrawingSchema, DrawingPickSchema, CaptionSchema, CinePlayerSchema, CineRunSchema, CinematicBeatSchema, FocusSchema, FreezeSchema, MarkSchema,
   PlayDefSchema, PlayPartSchema, PlayRefSchema, RewindSchema, RuleFrameSchema, SHOT_TYPES, ShotSchema, SlowmoSchema, TitleSchema,
   VOICE_MOODS, VoiceSchema, ZONE_ACTIONS, ZoneActionSchema,
 } from "@pss/schema";
@@ -43,6 +43,14 @@ export const USE: Record<string, string> = {
   "mark/goal": "the ball goes in (needs a shot in the play): a white flash, a short camera shake and the crowd (cheer.mp3); the net ripple is the shot's net",
   "mark/chip": "a pill in the reel's accent under the corner logo that pops in with a soft ding; one at a time, a new chip replaces the old (until: default the beat's end). E.g. `{\"mark\": \"chip\", \"text\": \"reason.1\", \"at\": 0.3}` (copy reason.1 = \"Reason 1/3\")",
   "mark/doubt": "a \"?\" bubble in the reel's accent over one player of the play, following him; pops in, wobbles once; two at once are fine (two defenders looking at each other). E.g. `{\"mark\": \"doubt\", \"player\": \"their-cb\", \"at\": 1.2, \"until\": 3}`",
+  // a recorded take's drawings (play.draw[].type; reel director phase 3)
+  "draw/box": "a glowing space box: its edge draws in, then it breathes, in the accent; pinned between two players it moves and stretches with them; a plate on it when the shot list's labels maps its id to a copy key",
+  "draw/offside": "the offside line: a bright line across the whole pitch at their last outfield player, sliding with him (or fixed at my)",
+  "draw/run": "a curved run arrow on the grass with a soft trail and a head: a recorded run draws on just ahead of its runner (so slow motion, a freeze or a rewind move it), a free curve over the first 70 % of its time (at most 1.5 s)",
+  "draw/pass": "a dashed pass line from a player to a spot (straight or curved), drawn on in 0.45 s",
+  "draw/spotlight": "the spotlight mark on a player for its in-out time; tag: his number on the tag",
+  "draw/question": "the doubt mark's \"?\" bubble over a player for its in-out time",
+  "draw/label": "a plate at a spot, like a zone label; its words are a copy key (labels.<its text, dashed>, or the shot list's labels)",
   // ball events (play.def.ball[].type)
   "ball/pass": "a pass along the grass from a player to a spot or a player",
   "ball/dribble": "the ball stays at a player's foot while he runs",
@@ -176,6 +184,16 @@ export function catalogMarkdown(): string {
   }
   L.push("", "Library plays (`play.id`):", "");
   for (const id of Object.keys(PLAYS)) row(id, "", use(`play/${id}`));
+
+  h("Drawings (a recorded take's, on `play`)");
+  L.push(
+    `A beat that plays a recorded take (\`"play": "<topic>/<name>#<take>"\`, also in parts) brings the take's drawings (drawn in the Studio), timed on its action seconds: slow motion, a freeze and a rewind move them with the play; in the reel's \`accent\` or the drawing's palette colour (\`red\` wrong, \`green\` right, a zone colour role). On the beat, the play object or a part: \`drawings\` ${typeOf(DrawingPickSchema)} (\`false\` = none; indexes, 0 = the first, or ids = only those; default all); \`labels\` {drawing id: copy key}: a label's words (default \`labels.<its text, dashed>\`: "sweet spot" -> \`labels.sweet-spot\`) or a space box's plate (none by default), in copy.json for every language. The loader inlines them as \`draw\` (a \`def\` may carry its own). check-cinematic: their players in the play, their words in every language, a palette colour; each plate, tag and "?" in the safe area and over no other text; a run arrow's head and a pass line's end in the safe area (with a focus: when their player is in it).`,
+    "",
+  );
+  for (const o of def(CineDrawingSchema).options as unknown[]) {
+    const type = (def(shapeOf(o).type).values as string[])[0]!;
+    row(type, fields(o, ["type"]), use(`draw/${type}`));
+  }
 
   h("Time effects (on `play`, or on each part)");
   row("slowmo", fields(SlowmoSchema), use("time/slowmo"));

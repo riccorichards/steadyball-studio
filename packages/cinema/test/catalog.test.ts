@@ -15,11 +15,13 @@ describe("the block catalog (packages/cinema/CATALOG.md)", () => {
       ...SHOT_TYPES.map((t) => `shot/${t}`), ...ZONE_ACTIONS.map((a) => `zone/${a}`), ...BRANDS.map((b) => `brand/${b}`),
       ...Object.keys(PLAYS).map((p) => `play/${p}`), ...["line", "?", "ring", "tick", "paint", "spotlight", "counter", "goal", "chip", "doubt"].map((m) => `mark/${m}`),
       ...["pass", "dribble", "touch", "shot"].map((b) => `ball/${b}`),
+      ...["box", "offside", "run", "pass", "spotlight", "question", "label"].map((d) => `draw/${d}`),
     ];
     expect(keys.filter((k) => !USE[k])).toEqual([]);
   });
   it("stays short, and its example beat is a valid beat", () => {
-    expect(catalogMarkdown().split("\n").length).toBeLessThan(160);
+    // 160 before the drawings (reel director phase 3) added their block family
+    expect(catalogMarkdown().split("\n").length).toBeLessThan(175);
     const r = parseCinematic({ kind: "cinematic", id: "x", series: "pitch-map", page: "p", beats: [CATALOG_EXAMPLE] });
     expect(r.ok).toBe(true);
   });
