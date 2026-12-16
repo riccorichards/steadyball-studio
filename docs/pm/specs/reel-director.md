@@ -56,7 +56,7 @@
 > 7. Move the label, delete the "?", copy the label to `wing`; Ctrl+Z three times, then Ctrl+Y three times.
 > 8. Save: check-play passes (the drawings line ✓). Open another play, open this one again: all seven kinds come back the same. *Done when* this is true.
 
-Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **waiting for Ricco's OK on phase 1.**
+Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **phase 1 accepted by Ricco 16 Dec 2026; phase 2 built (4441f1b), waiting for his try-out.**
 Builds on `playbook-recorder.md` (stages 1-2 built: `apps/studio/src/playbook.tsx`,
 `playbook/plays/<topic>/<name>.json`, `pnpm check-play`). No AI in this spec. The script
 assistant comes later, in its own spec.
