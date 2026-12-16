@@ -1,5 +1,43 @@
 # Spec: Studio Reel Director (record, draw, explain, preview), phase by phase
 
+> **How to use phase 5** (built 16 Dec 2026). `pnpm studio`, `/playbook.html`, open a reel.
+> - **Vision** box: two new choices, **Series** (default `pitch-map`; it sets the page and the length
+>   range) and **Accent** (default: the library's cyan).
+> - **Make draft reel** (in the Vision box): saves the play and the director file, then runs
+>   `pnpm draft-reel`, `pnpm check-cinematic` and a fast English render, showing each step in plain
+>   words (the scripts' output under *Output*). The MP4 then plays on the page. Change a note, a tag,
+>   the takes or their order and press it again. A check problem is shown in gold; the render still runs.
+> - From a terminal: `pnpm draft-reel reels/<id>/director.json`, then
+>   `pnpm check-cinematic reels/<id>/cinematic.json` and `pnpm render-cinematic reels/<id>/cinematic.json en --draft`.
+>   The MP4 is `cinematic/pitch-map/renders/cinematic/<id>-draft-en.mp4` (the draft's id is `<id>-draft`,
+>   so it never replaces a posted reel's render).
+> - **The default format** (`packages/cinema/src/draft.ts`, numbers in `DRAFT`): the live open (topic and
+>   hook question) with the first take already playing under it; the takes in the vision's order as one
+>   play, a wrong take followed by another ending with the rewind into it; one beat per take and one per
+>   note (at least 1.6 s; a note closer than that starts with the beat before), the note's words as the
+>   caption. Tags: follow #N = `follow`, close-up = `push-in` on his spot, wide view = `establish`,
+>   slow-mo = a slow motion from just before the note, freeze = a 1.2 s freeze, rewind to here = at the
+>   take's end, back to the note and again in slow motion. No tag: a take starts on the play's camera, a
+>   note keeps the camera. The takes' drawings come with them. Then the rule (what kids learn, as a card),
+>   the ask (the hook again) and the end card. No voices, no AI.
+> - **Words**: `copy.json` gets en from the vision and the notes (`notes.<note id>`); ka, ru and tr are the
+>   en words marked `"_draft": true`. The words writer replaces them.
+> - **Never over a hand-made file**: draft-reel marks what it writes `"_madeBy": "draft-reel"` and only
+>   overwrites files with that mark. A `cinematic.json` or `copy.json` without it stays; the draft goes to
+>   `cinematic.draft.json` / `copy.draft.json` next to it. To take a draft over by hand, delete `_madeBy`.
+> - **Length**: check-cinematic doesn't hold a shot list marked `_madeBy: "draft-reel"` to its series'
+>   length (the words and voices set it later); once `_madeBy` is deleted, the length counts again.
+> - Engine: a `follow` shot on a beat with no play of its own follows a player of the play still on the
+>   pitch from an earlier beat (compile and check).
+>
+> **Check-list for Ricco (phase 5)**
+> 1. Open the play `half-space/sweet-spot`, open your reel (or a new id such as `half-space-02-test`), fill the vision.
+> 2. Takes `wing`, then `half`. Add a note on `half` with `slow-mo` and `close-up on` #10, and one with `follow` #8.
+> 3. Press **Make draft reel**: the three steps show, then the draft plays on the page (about 1-2 minutes).
+> 4. Watch: the topic and the question over the first take, the rewind from `wing` into `half`, your notes as captions, the slow motion and the close-up on 10, the camera following 8, then the rule, the question and the end card.
+> 5. Move a note, swap a tag, press the button again: the new draft plays.
+> 6. On a reel that already has a hand-made `cinematic.json` (e.g. `half-space-01-sweet-spot`): the button leaves it as it was and writes `cinematic.draft.json`.
+
 > **How to use phase 1** (built 16 Dec 2026). `pnpm studio`, then open `/playbook.html`.
 > - **Quick start** (Start tab): `+ Their back four`, `+ Their back four + 2 midfielders`,
 >   `+ Our front three` add the shape (a player with the same id moves to the shape's spot);
@@ -119,7 +157,7 @@
 > 7. Save: check-director passes. Save again with no edit: `reels/half-space-01-sweet-spot/director.json` doesn't change.
 > 8. Open another play, then type the reel id and `Open reel`: the vision, the take order, the notes and their tags come back. *Done when* this is true.
 
-Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **phase 1 accepted by Ricco 16 Dec 2026; phase 2 built (4441f1b); phase 3 built, waiting for his look at the frames; phase 4 built (notes, camera tags, vision box, `check-director`).**
+Owner: Engineer. Written by the PM, 16 Dec 2026. Status: **all five phases built.** Phase 1 accepted by Ricco 16 Dec 2026; phase 2 built (4441f1b); phase 3 built, waiting for his look at the frames; phase 4 built (dfaacb5: notes, camera tags, vision box, `check-director`); phase 5 built 16 Dec 2026 (`pnpm draft-reel`, "Make draft reel" and the preview in the Studio).
 Builds on `playbook-recorder.md` (stages 1-2 built: `apps/studio/src/playbook.tsx`,
 `playbook/plays/<topic>/<name>.json`, `pnpm check-play`). No AI in this spec. The script
 assistant comes later, in its own spec.

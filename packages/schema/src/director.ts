@@ -56,6 +56,10 @@ export const DirectorVisionSchema = z.strictObject({
   hook: z.string(),
   /** a famous player (optional) */
   famous: z.string().optional(),
+  /** the series the reel belongs to (draft-reel, phase 5): it sets the page and the length range; default pitch-map */
+  series: z.enum(["pitch-map", "half-space", "box-to-box", "channels"]).optional(),
+  /** the reel's accent colour (draft-reel): a colour role of the page ("gap") or a hex; default the library's */
+  accent: z.string().regex(/^(#[0-9a-fA-F]{6}|[a-z][a-z0-9-]*)$/, "a colour role such as gap, or a hex such as #FF7AC6").optional(),
 });
 export type DirectorVision = z.infer<typeof DirectorVisionSchema>;
 

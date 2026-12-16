@@ -32,6 +32,7 @@ import {
 import {
   DRAW_COLOURS,
   PAGE,
+  SERIES,
   ZONES,
   addDrawing,
   addNote,
@@ -177,6 +178,8 @@ function App() {
   const [dir, setDir] = useState<DirectorFile | null>(null);
   const [dirCheck, setDirCheck] = useState<{ ok: boolean; path?: string; findings: DirectorFinding[] } | null>(null);
   const [selNote, setSelNote] = useState<string | null>(null);
+  // phase 5: "Make draft reel": its progress, the scripts' output, the result (the MP4 to play)
+  const [draft, setDraft] = useState<{ busy: boolean; step: string; log: string; error?: string; check?: boolean; video?: string; mp4?: string; cinematic?: string } | null>(null);
   const [tab, setTab] = useState<string>("start");
   const [sel, setSel] = useState<string | null>(null);
   const [mode, setMode] = useState<"idle" | "rec" | "play">("idle");
@@ -623,6 +626,7 @@ function App() {
       .then(async (r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(new Error(await r.text()))))
       .then(async (j) => {
         setDirCheck(null);
+        setDraft(null);
         setReelId(id);
         if (j === null) {
           setDir(newDirector(name, file));
@@ -636,28 +640,31 @@ function App() {
       })
       .catch((e: Error) => setMsg(`Couldn't open reel ${id}: ${e.message}`));
   };
-  const saveDirector = (said: string) => {
-    if (!dir) return;
+  /** save the director file; resolves true when it was written (and its check passes) */
+  const saveDirector = (said: string): Promise<boolean> => {
+    if (!dir) return Promise.resolve(false);
     const out = dir.play === name ? dir : { ...dir, play: name };
     const p = parseDirectorFile(out);
-    if (!p.ok) return setMsg(`${said} Director file not saved: ${p.issues.map((i) => `${i.path}: ${i.message}`).join("; ")}`);
+    if (!p.ok) return (setMsg(`${said} Director file not saved: ${p.issues.map((i) => `${i.path}: ${i.message}`).join("; ")}`), Promise.resolve(false));
     if (out !== dir) setDir(out);
-    fetch(`/api/playbook/director?id=${encodeURIComponent(reelId)}`, { method: "POST", body: JSON.stringify(out) })
+    return fetch(`/api/playbook/director?id=${encodeURIComponent(reelId)}`, { method: "POST", body: JSON.stringify(out) })
       .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error(await r.text()))))
       .then((j) => {
         setDirCheck(j);
         setMsg(`${said} Saved ${j.path}.`);
         loadReels();
+        return !!j.ok;
       })
-      .catch((e: Error) => setMsg(`${said} Director file not saved: ${e.message}`));
+      .catch((e: Error) => (setMsg(`${said} Director file not saved: ${e.message}`), false));
   };
-  const save = () => {
+  /** save the play (and the open reel's director file); resolves true when everything was written */
+  const save = (): Promise<boolean> => {
     // unedited: the file as it was opened (the server then leaves it alone); edited: today's date, empty run lists left out
     const out = playForSave(file, opened?.name === name ? opened.file : null, today());
     const p = parsePlayFile(out);
-    if (!p.ok) return setMsg(`Not saved: ${p.issues.map((i) => `${i.path}: ${i.message}`).join("; ")}`);
+    if (!p.ok) return (setMsg(`Not saved: ${p.issues.map((i) => `${i.path}: ${i.message}`).join("; ")}`), Promise.resolve(false));
     setMsg("Saving and checking…");
-    fetch(`/api/playbook/save?name=${encodeURIComponent(name)}`, { method: "POST", body: JSON.stringify(out) })
+    return fetch(`/api/playbook/save?name=${encodeURIComponent(name)}`, { method: "POST", body: JSON.stringify(out) })
       .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error(await r.text()))))
       .then((j) => {
         setCheck(j);
@@ -665,9 +672,36 @@ function App() {
         const said = `Saved ${j.path}. Use a take in a shot list as "play": "${name}#right".`;
         setMsg(said);
         loadList();
-        if (dir) saveDirector(said);
+        return dir ? saveDirector(said) : true;
       })
-      .catch((e: Error) => setMsg(`Not saved: ${e.message}`));
+      .catch((e: Error) => (setMsg(`Not saved: ${e.message}`), false));
+  };
+  /** phase 5: save, then draft-reel, check-cinematic and a fast English render on the server; the MP4 plays on the page */
+  const makeDraft = async () => {
+    if (!dir || !reelId) return;
+    setDraft({ busy: true, step: "Saving the play and the director file…", log: "" });
+    if (!(await save())) return setDraft({ busy: false, step: "", log: "", error: "Not saved, or check-director fails: fix what it says (below), then press Make draft reel again." });
+    setDraft({ busy: true, step: "Starting…", log: "" });
+    let log = "", step = "Starting…";
+    try {
+      const r = await fetch(`/api/playbook/draft?id=${encodeURIComponent(reelId)}`, { method: "POST" });
+      if (!r.ok || !r.body) throw new Error(await r.text());
+      const rd = r.body.getReader(), dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        log += dec.decode(value, { stream: true });
+        const steps = log.match(/^## .*$/gm);
+        if (steps) step = steps[steps.length - 1]!.slice(3);
+        setDraft({ busy: true, step, log });
+      }
+      const m = /^@@result (.*)$/m.exec(log);
+      if (!m) throw new Error("the server stopped before the end");
+      const res = JSON.parse(m[1]!) as { ok: boolean; check?: boolean; error?: string; video?: string; mp4?: string; cinematic?: string };
+      setDraft({ busy: false, step: res.ok ? "Done." : "Stopped.", log: log.replace(/^@@result .*$/m, "").trim(), ...res, ...(res.ok ? {} : { error: res.error ?? "Something went wrong (see the output)." }) });
+    } catch (e) {
+      setDraft({ busy: false, step: "Stopped.", log, error: `Couldn't make the draft: ${(e as Error).message}` });
+    }
   };
 
   // ------------------------------------------------------------ drawing
@@ -1049,7 +1083,7 @@ function App() {
         <h2 style={{ margin: "4px 0 10px", fontSize: 18 }}>Playbook</h2>
         <div style={row}>
           <input style={{ ...field, flex: 1 }} value={name} onChange={(e) => setName(e.target.value.toLowerCase())} placeholder="topic/name" />
-          <button style={btnHi} onClick={save} disabled={mode !== "idle"}>Save</button>
+          <button style={btnHi} onClick={() => void save()} disabled={mode !== "idle"}>Save</button>
           <button style={btn} disabled={mode !== "idle" || !hist.current.past.length} onClick={doUndo} title="Ctrl+Z">↶ Undo</button>
           <button style={btn} disabled={mode !== "idle" || !hist.current.future.length} onClick={doRedo} title="Ctrl+Y">↷ Redo</button>
         </div>
@@ -1104,7 +1138,42 @@ function App() {
                 </select>
               ) : null}
             </div>
+            <div style={{ ...row, margin: "4px 0" }}>
+              <span style={{ width: 104, color: C.muted }}>Series</span>
+              <select style={{ ...field, flex: 1 }} value={dir.vision.series ?? ""} onChange={(e) => editDir((d) => setVision(d, { series: (e.target.value || undefined) as DirectorFile["vision"]["series"] }))}>
+                <option value="">pitch-map (default)</option>
+                {Object.keys(SERIES).filter((k) => k !== "pitch-map").map((k) => <option key={k} value={k}>{k}</option>)}
+              </select>
+              <span style={{ color: C.muted }}>Accent</span>
+              <select style={field} value={dir.vision.accent ?? ""} onChange={(e) => editDir((d) => setVision(d, { accent: e.target.value || undefined }))}>
+                <option value="">default</option>
+                {Object.keys(PAGE.colour).filter((k) => k !== "red" && k !== "green").map((k) => <option key={k} value={k}>{k}</option>)}
+              </select>
+            </div>
             <p style={hint}>{dir.notes.length} note(s). Open a take and click a moment on the Notes lane under the timeline. Save writes the play and this file.</p>
+            <div style={row}>
+              <button style={btnHi} disabled={mode !== "idle" || !!draft?.busy} onClick={() => void makeDraft()}>{draft?.busy ? "Making the draft…" : "Make draft reel"}</button>
+              <span style={hint}>Saves, then draft-reel, check-cinematic and a fast English render (no voices, no AI).</span>
+            </div>
+            {draft ? (
+              <div>
+                {draft.step ? <p style={{ color: draft.error ? C.red : C.cyan, margin: "4px 0" }}>{draft.step}</p> : null}
+                {draft.error ? <p style={{ color: C.red, margin: "4px 0" }}>{draft.error}</p> : null}
+                {draft.check === false ? <p style={{ color: C.gold, margin: "4px 0" }}>check-cinematic found problems in the draft (see the output): the render shows it anyway.</p> : null}
+                {draft.video ? (
+                  <>
+                    <video key={draft.video} src={draft.video} controls autoPlay style={{ width: "100%", maxHeight: 640, background: "#000", borderRadius: 6 }} />
+                    <p style={hint}>{draft.mp4} · from {draft.cinematic}. Change a note, a tag or the takes, then press Make draft reel again.</p>
+                  </>
+                ) : null}
+                {draft.log ? (
+                  <details open={!!draft.error}>
+                    <summary style={hint}>Output</summary>
+                    <pre style={{ whiteSpace: "pre-wrap", fontSize: 11, maxHeight: 220, overflow: "auto", background: C.bg, padding: 6, margin: 0 }}>{draft.log.split("\n").slice(-60).join("\n")}</pre>
+                  </details>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
         <hr style={{ borderColor: C.line }} />

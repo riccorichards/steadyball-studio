@@ -12,12 +12,19 @@
  *   GET  /api/playbook/director?id=…   reels/<id>/director.json (404 when there is none yet)
  *   POST /api/playbook/director?id=…   writes it (not when equal to the file on disk), then runs
  *                                      pnpm check-director on it: { path, ok, findings }
+ * Reel director phase 5:
+ *   POST /api/playbook/draft?id=…      "Make draft reel": pnpm draft-reel reels/<id>/director.json, then
+ *                                      check-cinematic on the draft, then render-cinematic … en --draft.
+ *                                      Streams plain text: "## <step>" lines, the scripts' output, and a
+ *                                      last "@@result <json>" line { ok, check, cinematic, video, error }.
+ *   GET  /api/playbook/video?id=…      a draft's MP4 (<id>-draft-en.mp4 under the series' renders/cinematic/)
  */
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { samePlay } from "../../packages/studio/src/playEdit";
+import { SERIES } from "../../packages/cinema/src/page";
 
 const NAME = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
 const REEL = /^[a-z0-9][a-z0-9-]*$/;
@@ -44,8 +51,26 @@ function writeIfChanged(file: string, value: unknown) {
   writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+/** Run a repo script (tsx) and stream its output into `write`; resolves with its exit code and its stdout. */
+function runScript(base: string, script: string, args: string[], write: (s: string) => void, jobs: Set<ReturnType<typeof spawn>>): Promise<{ code: number; out: string }> {
+  return new Promise((ok) => {
+    const p = spawn(process.execPath, ["--import", "tsx", "--conditions=source", join(base, script), ...args], { cwd: base, stdio: ["ignore", "pipe", "pipe"] });
+    jobs.add(p);
+    let out = "";
+    // progress bars redraw with \r: keep each state as a line
+    const pass = (c: Buffer) => write(c.toString("utf8").replace(/\r(?!\n)/g, "\n"));
+    p.stdout.on("data", (c: Buffer) => ((out += c.toString("utf8")), pass(c)));
+    p.stderr.on("data", pass);
+    p.on("close", (code) => (jobs.delete(p), ok({ code: code ?? 1, out })));
+    p.on("error", (e) => (jobs.delete(p), write(`${e.message}\n`), ok({ code: 1, out })));
+  });
+}
+/** The MP4 a draft render writes: cinematic/<project>/renders/cinematic/<draft id>-en.mp4. */
+const draftVideo = (base: string, draftId: string, series = "pitch-map") => join(base, "cinematic", SERIES[series]?.project ?? "pitch-map", "renders", "cinematic", `${draftId}-en.mp4`);
+
 export function playbookApi(root: string): Plugin {
   const base = resolve(root);
+  const jobs = new Set<ReturnType<typeof spawn>>();
   const dir = join(base, "playbook", "plays");
   const fileOf = (name: string) => join(dir, `${name}.json`);
   return {
@@ -86,6 +111,60 @@ export function playbookApi(root: string): Plugin {
                 send(400, String((e as Error).message));
               }
             });
+            return;
+          }
+          if (url.pathname === "/draft" && req.method === "POST") {
+            const id = url.searchParams.get("id") ?? "";
+            if (!REEL.test(id)) return send(400, "a reel id is small letters, digits and dashes");
+            if (jobs.size) return send(409, "a draft reel is being made already: wait for it");
+            res.statusCode = 200;
+            res.setHeader("content-type", "text/plain; charset=utf-8");
+            res.setHeader("cache-control", "no-store");
+            const write = (t: string) => void res.write(t);
+            const done = (r: object) => res.end(`\n@@result ${JSON.stringify(r)}\n`);
+            res.on("close", () => {
+              if (!res.writableEnded) for (const p of jobs) p.kill();
+            });
+            void (async () => {
+              write("## 1/3 Making the draft shot list and words from the director file\n");
+              const made = await runScript(base, "scripts/draft-reel.ts", [`reels/${id}/director.json`, "--json"], write, jobs);
+              let info: { cinematic: string; copy: string; id: string } | undefined;
+              try {
+                info = JSON.parse(made.out.trim().split("\n").pop() ?? "");
+              } catch {
+                info = undefined;
+              }
+              if (made.code || !info) return done({ ok: false, error: "draft-reel failed: fix the director file (see above), Save, and try again." });
+              write(`Wrote ${info.cinematic} and ${info.copy}.\n## 2/3 Checking the draft (check-cinematic)\n`);
+              const check = await runScript(base, "scripts/check-cinematic.ts", [info.cinematic], write, jobs);
+              write("## 3/3 Rendering a fast draft in English (a minute or two)\n");
+              const series = (JSON.parse(readFileSync(join(base, info.cinematic), "utf8")) as { series?: string }).series;
+              const render = await runScript(base, "scripts/render-cinematic.ts", [info.cinematic, "en", "--draft"], write, jobs);
+              const mp4 = draftVideo(base, info.id, series);
+              if (render.code || !existsSync(mp4)) return done({ ok: false, check: !check.code, cinematic: info.cinematic, error: "The render failed (see above)." });
+              done({ ok: true, check: !check.code, cinematic: info.cinematic, mp4: mp4.slice(base.length + 1).replace(/\\/g, "/"), video: `/api/playbook/video?id=${info.id}&series=${series ?? ""}&t=${Date.now()}` });
+            })().catch((e: unknown) => done({ ok: false, error: e instanceof Error ? e.message : String(e) }));
+            return;
+          }
+          if (url.pathname === "/video") {
+            const id = url.searchParams.get("id") ?? "";
+            if (!REEL.test(id)) return send(400, "a draft id");
+            const file = draftVideo(base, id, url.searchParams.get("series") || undefined);
+            if (!existsSync(file)) return send(404, "no draft render yet");
+            const size = statSync(file).size, range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? "");
+            res.setHeader("content-type", "video/mp4");
+            res.setHeader("accept-ranges", "bytes");
+            res.setHeader("cache-control", "no-store");
+            if (range) {
+              const a = range[1] ? Number(range[1]) : 0, b = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+              res.statusCode = 206;
+              res.setHeader("content-range", `bytes ${a}-${b}/${size}`);
+              res.setHeader("content-length", String(b - a + 1));
+              createReadStream(file, { start: a, end: b }).pipe(res);
+            } else {
+              res.setHeader("content-length", String(size));
+              createReadStream(file).pipe(res);
+            }
             return;
           }
           const name = url.searchParams.get("name") ?? "";

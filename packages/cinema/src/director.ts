@@ -108,10 +108,12 @@ export function tagLabel(tag: DirectorTag, number?: (id: string) => string): str
 
 // ---------------------------------------------------------------- the vision and the take order
 
-/** Change the vision; an empty famous player is left out. */
+/** Change the vision; an empty famous player, series or accent is left out (the defaults). */
 export function setVision(dir: DirectorFile, patch: Partial<DirectorVision>): DirectorFile {
   const v = { ...dir.vision, ...patch };
   if (!v.famous) delete v.famous;
+  if (!v.series) delete v.series;
+  if (!v.accent) delete v.accent;
   return { ...dir, vision: v };
 }
 /** Add a take at the end of the reel's order (once). */

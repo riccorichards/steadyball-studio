@@ -127,6 +127,28 @@ const intersect = (a: Box, b: Box): Box | null => {
   return w > 0.5 && h > 0.5 ? { x, y, w, h } : null;
 };
 
+/** The `_madeBy` of a shot list draft-reel wrote (docs/pm/specs/reel-director.md, phase 5). */
+export const DRAFT_MADE_BY = "draft-reel";
+
+/**
+ * The players of the play still on the pitch when beat `i` starts, from the latest earlier beat whose
+ * play shows past that moment (its `hide`, default the beat's end less 0.15 s): what a follow shot on
+ * a beat with no play of its own may follow (compile.ts finds the same player).
+ */
+export function carriedPlayers(list: Cinematic, i: number): Set<string> | undefined {
+  const starts: number[] = [];
+  let t = 0;
+  for (const b of list.beats) (starts.push(t), (t += b.d));
+  for (let k = i - 1; k >= 0; k--) {
+    const b = list.beats[k]!;
+    if (!b.play) continue;
+    if (starts[k]! + (b.play.hide ?? b.d - 0.15) <= starts[i]! + 1e-6) return undefined;
+    const defs = (b.play.parts ?? [b.play]).map((p) => p.def ?? (p.id ? PLAYS[p.id] : undefined));
+    return new Set(defs.flatMap((d) => d?.players.map((q) => q.id) ?? []));
+  }
+  return undefined;
+}
+
 export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFinding[] {
   const out: CineFinding[] = [];
   const parsed = parseCinematic(raw);
@@ -215,7 +237,9 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
       if (m.mark === "goal" && !defs.some((d) => d?.ball?.some((e) => e.type === "shot"))) lib(i, "goal", "a goal needs a shot in this beat's play");
     }
     if (b.shot?.type === "follow") {
-      const no = b.shot.player ? inPlay(b.shot.player) : "a follow shot names the player it follows (shot.player)";
+      // a beat with no play of its own may follow a player of the play still on the pitch from an earlier beat
+      const carried = b.play ? undefined : carriedPlayers(list, i);
+      const no = !b.shot.player ? "a follow shot names the player it follows (shot.player)" : carried?.has(b.shot.player) ? "" : inPlay(b.shot.player);
       if (no) lib(i, "shot follow", no);
     }
     // the takes' drawings (reel director phase 3): their players in the play, their words in copy.json, a palette colour
@@ -260,7 +284,8 @@ export function checkCinematic(raw: unknown, opts: CineCheckOptions): CineFindin
 
   // ---------- length ----------
   const series = SERIES[list.series]!;
-  if (!list.excerpt && (prog.total < series.minSeconds || prog.total > series.maxSeconds))
+  // a draft from draft-reel (`_madeBy`) has no words or voices yet: its length is set later (reel director phase 5)
+  if (!list.excerpt && list._madeBy !== DRAFT_MADE_BY && (prog.total < series.minSeconds || prog.total > series.maxSeconds))
     out.push({ rule: "length", where: "file", element: "reel", from: 0, to: prog.total, message: `${prog.total.toFixed(2)} s; the ${list.series} series allows ${series.minSeconds}-${series.maxSeconds} s` });
 
   const open = prog.brand.open, OB = BRAND_BLOCKS.open!;

@@ -518,7 +518,8 @@ export function compile(list: Cinematic, opts: CompileOptions = {}): Program {
   // the camera, now the players are known (a follow shot stays on one), with each goal's shake
   const cam = buildCamera(beats, (b) => {
     const id = b.beat.shot?.type === "follow" ? b.beat.shot.player : undefined;
-    const p = id != null ? prog.players.find((q) => q.beat === b.id && q.id === id) : undefined;
+    // this beat's player, else (a beat with no play of its own) the one still on the pitch from an earlier beat's play
+    const p = id == null ? undefined : (prog.players.find((q) => q.beat === b.id && q.id === id) ?? (b.beat.play ? undefined : [...prog.players].reverse().find((q) => q.id === id && q.show <= b.start + 1e-6 && q.hide > b.start + 1e-6)));
     return p ? (s: number) => p.pos(b.start + s) : undefined;
   });
   prog.camera = prog.goals.length ? shaken(cam, prog.goals) : cam;

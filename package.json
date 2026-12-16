@@ -32,7 +32,8 @@
     "voice-cinematic": "tsx --conditions=source scripts/voice-cinematic.ts",
     "make-cinematic": "tsx --conditions=source scripts/make-cinematic.ts",
     "check-play": "tsx --conditions=source scripts/check-play.ts",
-    "check-director": "tsx --conditions=source scripts/check-director.ts"
+    "check-director": "tsx --conditions=source scripts/check-director.ts",
+    "draft-reel": "tsx --conditions=source scripts/draft-reel.ts"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

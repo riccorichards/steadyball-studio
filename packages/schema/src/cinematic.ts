@@ -351,6 +351,10 @@ export const CinematicBeatSchema = z.strictObject({
 
 export const CinematicSchema = z.strictObject({
   kind: z.literal("cinematic"),
+  /** "draft-reel": a first draft made from the director file (docs/pm/specs/reel-director.md, phase 5). draft-reel may
+   *  overwrite it, and its length is not checked against the series (the words and voices set it); delete this field when
+   *  the shot list is taken over by hand: then draft-reel never overwrites it and the length counts */
+  _madeBy: z.string().optional(),
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
   /** pitch-map, half-space, box-to-box or channels: check-cinematic checks it against the cinema library's SERIES (packages/cinema/src/page.ts) */
   series: z.enum(["pitch-map", "half-space", "box-to-box", "channels"]),
