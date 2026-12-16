@@ -53,5 +53,24 @@ createRoot(document.getElementById("root")!).render(
     >
       Reels · Create MP4
     </a>
+    {/* the Team page: the reel team's points and KPIs per role */}
+    <a
+      href="/team.html"
+      style={{
+        position: "fixed",
+        right: 196,
+        bottom: 16,
+        zIndex: 50,
+        padding: "9px 16px",
+        borderRadius: 999,
+        background: "#45d6ff",
+        color: "#1b1446",
+        font: "800 14px/1 system-ui, sans-serif",
+        textDecoration: "none",
+        boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
+      }}
+    >
+      Team
+    </a>
   </StrictMode>,
 );

@@ -1,0 +1,127 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black_Italic.ttf"); font-weight: 900; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_600SemiBold.ttf"); font-weight: 600; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian SC"; src: url("assets/fonts/NotoSansGeorgianSemiCondensed-Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_600SemiBold.ttf"); font-weight: 600; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Exo 2", sans-serif; }
+    #end-sheet { position: absolute; left: -40px; top: 0; width: 1160px; height: 2200px; }
+    #end-sheet svg { position: absolute; inset: 0; width: 1160px; height: 2200px; }
+    /* Every line is a box of the library's layout (packages/cinema/src/words.ts endLayout), centred on
+       x 510 inside the social safe band; the box is its plate (the captions' navy), the cyan bar, the
+       chip or the pill. The check measures the same boxes. */
+    .ln { position: absolute; white-space: nowrap; text-align: center; }
+    .ln .bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 50%; }
+    .ln .txt { position: relative; }
+    .ln.plate .bg { background: #120c33; }
+    .ln.bar .bg { background: #45d6ff; top: 6%; height: 92%; }
+    .ln.chip .bg { background: #45d6ff; }
+    .ln.pill .bg { background: #45d6ff; border-radius: 40px; }
+    .ln.display { font-weight: 900; font-style: italic; color: #ffffff; }
+    .ln.bar.display { color: #1b1446; }
+    .ln.body { font-weight: 700; color: #ffffff; }
+    .ln.pill.body { color: #1b1446; }
+    .ln.chip { font-weight: 800; font-style: italic; color: #1b1446; letter-spacing: 0.08em; }
+    #end-mark { position: absolute; }
+    #end-word { position: absolute; text-align: center; font-weight: 900; font-size: 100px; line-height: 1; letter-spacing: -0.01em; color: #ffffff; white-space: nowrap; }
+    #end-word .ch { display: inline-block; }
+    #end-word .b { color: #45d6ff; }
+    /* Georgian: upright, no capitals, no wide tracking (as in the app) */
+    #root.ka .ln.display { font-family: "Noto Sans Georgian SC", sans-serif; font-style: normal; }
+    #root.ka .ln.body { font-family: "Noto Sans Georgian", sans-serif; }
+    #root.ka .ln.chip { font-family: "Noto Sans Georgian", sans-serif; font-style: normal; letter-spacing: 0.02em; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1080" data-height="1920">
+    <div id="end-card" class="clip" data-start="0" data-duration="5.5" data-layout-allow-overflow>
+      <div id="end-sheet">
+        <svg viewBox="0 0 1160 2200" xmlns="http://www.w3.org/2000/svg">
+          <path id="end-rim" fill="#45D6FF" />
+          <path id="end-body" fill="#1B1446" />
+        </svg>
+      </div>
+      <!-- the reel's payoff (the copy key named by window.SB_REEL.endTitle: label, l1, l2, sub), the slogan and the call to action: built from Cinema.endLayout -->
+      <div id="end-lines"></div>
+      <!-- The SteadyBall mark (apps/mobile/assets/brand/mark.svg), drawn on as in the old reels' end card. -->
+      <svg id="end-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(50 50) scale(1) translate(-50 -47.5)">
+          <path id="m-trail" d="M42 60 L80 22" fill="none" stroke="#45D6FF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3.5 3.5" opacity="0" />
+          <path id="m-line" d="M8 60 H92" pathLength="100" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="100 200" stroke-dashoffset="100" opacity="0" />
+          <path id="m-circle" d="M42 39 A21 21 0 1 1 42 81 A21 21 0 1 1 42 39 A21 21 0 0 1 49 40.2" pathLength="104" stroke="#FFFFFF" stroke-width="9" fill="none" stroke-dasharray="104 200" stroke-dashoffset="104" opacity="0" />
+          <circle id="m-spot" cx="42" cy="60" r="6" fill="#FFFFFF" />
+          <circle id="m-ball" cx="42" cy="60" r="6" fill="#45D6FF" opacity="0" />
+        </g>
+      </svg>
+      <div id="end-word"><span class="ch">S</span><span class="ch">t</span><span class="ch">e</span><span class="ch">a</span><span class="ch">d</span><span class="ch">y</span><span class="ch b">B</span><span class="ch b">a</span><span class="ch b">l</span><span class="ch b">l</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const SB = window.SB, copy = SB.copy(), lang = SB.lang(), end = copy.end;
+      // the reel's payoff card: a copy key, or a dotted path ("ask.next"); a missing label shows no pill
+      const key = (window.SB_REEL && window.SB_REEL.endTitle) || "t4";
+      const T = key.split(".").reduce((o, k) => (o ? o[k] : undefined), copy) || { label: "", l1: "", l2: "", sub: "" };
+      document.getElementById("root").classList.add(lang);
+      let s = 11;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      const top = [];
+      for (let i = 0; i <= 40; i++) top.push([(1160 * i) / 40, 60 + (rnd() - 0.5) * 40 + (i % 2 ? 14 : -14)]);
+      const d = (grow) => "M" + top.map(([x, y]) => `${x.toFixed(1)} ${(y - grow).toFixed(1)}`).join("L") + "L1160 2200L0 2200Z";
+      document.getElementById("end-rim").setAttribute("d", d(18));
+      document.getElementById("end-body").setAttribute("d", d(0));
+
+      const ctx = document.createElement("canvas").getContext("2d");
+      const measure = (face, text, px) => ((ctx.font = Cinema.faceFont(face, px, lang)), ctx.measureText(text).width);
+      const build = () => {
+        const L = Cinema.endLayout({ label: T.label, l1: T.l1, l2: T.l2, sub: T.sub, slogan: end.slogan, cta: end.cta }, lang, measure);
+        const box = (el, b) => Object.assign(el.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" });
+        const host = document.getElementById("end-lines");
+        const els = L.lines.map((ln) => {
+          const d = document.createElement("div");
+          d.className = `ln ${ln.on} ${ln.face}`;
+          box(d, ln.box);
+          Object.assign(d.style, { lineHeight: ln.box.h + "px", fontSize: ln.size + "px" });
+          d.innerHTML = '<span class="bg"></span><span class="txt"></span>';
+          d.querySelector(".txt").textContent = ln.text;
+          host.appendChild(d);
+          return { d, ln };
+        });
+        box(document.getElementById("end-mark"), L.mark);
+        box(document.getElementById("end-word"), { ...L.word, x: L.word.x - 40, w: L.word.w + 80 });
+        // the payoff (lines above the mark), then the slogan and the call to action (below the word)
+        const above = els.filter((e) => e.ln.box.y < L.mark.y), below = els.filter((e) => e.ln.box.y > L.word.y);
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#end-sheet", { y: 1980 }, { y: -120, duration: 0.5, ease: "power3.inOut" }, 0);
+        // the payoff first
+        above.forEach(({ d, ln }, k) => {
+          const at = 0.42 + 0.1 * k;
+          if (ln.on === "bar") tl.fromTo(d.querySelector(".bg"), { scaleX: 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.38, ease: "expo.out" }, at + 0.1);
+          tl.fromTo(d, { opacity: 0, y: 20, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "expo.out" }, at);
+        });
+        // the mark draws itself: halfway line, centre circle, kick-off spot; the ball lands one pass ahead
+        tl.fromTo("#m-line", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.2);
+        tl.fromTo("#m-line", { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.4, ease: "power2.inOut" }, 1.2);
+        tl.fromTo("#m-circle", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.36);
+        tl.fromTo("#m-circle", { attr: { "stroke-dashoffset": 104 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power2.inOut" }, 1.36);
+        tl.fromTo("#m-spot", { attr: { r: 0 } }, { attr: { r: 6 }, duration: 0.3, ease: "back.out(3)" }, 1.76);
+        tl.fromTo("#m-ball", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.96);
+        tl.fromTo("#m-ball", { attr: { cx: 42, cy: 60, r: 6 } }, { attr: { cx: 80, cy: 22, r: 10 }, duration: 0.45, ease: "power3.out" }, 1.98);
+        tl.fromTo("#m-trail", { opacity: 0 }, { opacity: 0.9, duration: 0.12, ease: "none" }, 2.0);
+        tl.to("#m-trail", { opacity: 0, duration: 0.4, ease: "power2.in" }, 2.5);
+        tl.fromTo("#end-word .ch", { opacity: 0, filter: "blur(10px)", y: 24 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.22, stagger: 0.045, ease: "expo.out" }, 2.2);
+        below.forEach(({ d, ln }, k) => {
+          const at = 2.7 + 0.3 * k;
+          if (ln.on === "pill") tl.fromTo(d, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, at);
+          else tl.fromTo(d, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, at);
+        });
+        window.__timelines["endcard"] = tl;
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+      else build();
+    })();
+  </script>
+</template>

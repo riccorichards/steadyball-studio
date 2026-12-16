@@ -1,0 +1,101 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black_Italic.ttf"); font-weight: 900; font-style: italic; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #cine-svg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    /* slow motion: the edges darken while the action slows */
+    #cine-slow {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background: radial-gradient(ellipse 75% 60% at 50% 58%, rgba(18, 12, 51, 0) 55%, rgba(18, 12, 51, 0.85) 100%);
+    }
+    /* a loss (the ring): a red flash (red = wrong, never a zone colour) */
+    #cine-red {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background: radial-gradient(ellipse 80% 70% at 50% 60%, rgba(255, 77, 109, 0.15) 30%, rgba(255, 77, 109, 0.75) 100%);
+    }
+    /* a goal (marks[] goal): a white flash over the picture */
+    #cine-white { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 55%, rgba(255, 255, 255, 0.95) 20%, rgba(255, 255, 255, 0.6) 100%); }
+    /* the rewind: tape lines, a violet wash and the rewind sign while the picture runs backwards */
+    #cine-rew { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    #cine-rew .wash { position: absolute; inset: 0; background: rgba(27, 20, 70, 0.35); }
+    #cine-rew .lines {
+      position: absolute; left: 0; top: -40px; width: 1080px; height: 2000px;
+      background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0 3px, rgba(255, 255, 255, 0) 3px 14px);
+    }
+    #cine-rew .band { position: absolute; left: 0; width: 1080px; height: 46px; background: rgba(255, 255, 255, 0.16); }
+    #cine-rew .sign { position: absolute; left: 0; width: 1080px; top: 640px; text-align: center; font: italic 900 150px "Exo 2", sans-serif; color: #ffffff; letter-spacing: -0.06em; text-shadow: 0 6px 0 #1b1446; }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <!-- The library's pitch (packages/cinema, bundled to assets/cinema.js), drawn every frame from the
+         reel's shot list (window.SB_SHOTS = reels/<id>/cinematic.json). No reel writes code here. -->
+    <svg id="cine-svg" class="clip" data-start="0" data-duration="3600" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+      <defs>
+        <linearGradient id="cine-fade-g" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="800">
+          <stop offset="0" stop-color="#000" />
+          <stop offset="1" stop-color="#fff" />
+        </linearGradient>
+        <mask id="cine-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+          <rect x="0" y="0" width="1080" height="1920" fill="url(#cine-fade-g)" />
+        </mask>
+      </defs>
+    </svg>
+    <div id="cine-slow" class="clip" data-start="0" data-duration="3600" data-layout-ignore></div>
+    <div id="cine-red" class="clip" data-start="0" data-duration="3600" data-layout-ignore></div>
+    <div id="cine-white" class="clip" data-start="0" data-duration="3600" data-layout-ignore></div>
+    <div id="cine-rew" class="clip" data-start="0" data-duration="3600" data-layout-ignore>
+      <div class="wash"></div><div class="lines"></div><div class="band" id="cine-band1"></div><div class="band" id="cine-band2"></div>
+      <div class="sign">◀◀</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const go = () => {
+        const SB = window.SB, copy = SB.copy();
+        const ease = (n) => (n === "linear" ? (p) => p : gsap.parseEase(n));
+        const prog = Cinema.compile(window.SB_SHOTS, { ease, copy });
+        // the counter's plate is measured in the brand faces, as the check measures it
+        const ctx = document.createElement("canvas").getContext("2d");
+        const measure = (face, text, px) => ((ctx.font = Cinema.faceFont(face, px, SB.lang())), ctx.measureText(text).width);
+        const map = Cinema.buildStage(document.getElementById("cine-svg"), prog, copy, { lang: SB.lang(), mask: "cine-fade", ease, measure });
+        const DUR = prog.stageEnd;
+        const tl = gsap.timeline({ paused: true });
+        // slow motion: the edges darken while the action slows
+        prog.slowmo.forEach(([a, b]) => {
+          tl.fromTo("#cine-slow", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, a - 0.1);
+          tl.to("#cine-slow", { opacity: 0, duration: 0.35, ease: "power2.in" }, b);
+        });
+        // a loss: the red flash
+        prog.flashes.forEach((a) => {
+          tl.fromTo("#cine-red", { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, a);
+          tl.to("#cine-red", { opacity: 0.35, duration: 0.25, ease: "power2.out" }, a + 0.1);
+          tl.to("#cine-red", { opacity: 0, duration: 0.3, ease: "power2.in" }, a + 0.45);
+        });
+        // a goal: the white flash (the camera's shake is in prog.camera, the crowd in the sounds)
+        prog.goals.forEach((a) => {
+          tl.fromTo("#cine-white", { opacity: 0 }, { opacity: 0.9, duration: 0.05, ease: "none" }, a);
+          tl.to("#cine-white", { opacity: 0, duration: 0.45, ease: "power2.out" }, a + 0.07);
+        });
+        // the rewind: tape lines run up for the rewind's length, two bands sweep, the sign pops in
+        prog.rewinds.forEach(([a, b]) => {
+          tl.fromTo("#cine-rew", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, a);
+          tl.fromTo("#cine-rew .lines", { y: 0 }, { y: -560 * (b - a), duration: b - a, ease: "none" }, a);
+          tl.fromTo("#cine-band1", { y: 1900 }, { y: 200, duration: 0.55, ease: "none" }, a);
+          tl.fromTo("#cine-band2", { y: 1700 }, { y: 0, duration: 0.6, ease: "none" }, a + 0.4);
+          tl.fromTo("#cine-rew .sign", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "back.out(2)" }, a + 0.02);
+          tl.to("#cine-rew", { opacity: 0, duration: 0.25, ease: "power2.in" }, b + 0.05);
+        });
+        const clock = { t: 0 };
+        tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => map.render(clock.t) }, 0);
+        map.render(0);
+        window.__timelines["stage"] = tl;
+      };
+      Promise.all([
+        document.fonts.load('italic 800 27px "Exo 2"'),
+        document.fonts.load('italic 900 27px "Exo 2"'),
+        document.fonts.load('800 27px "Noto Sans Georgian"', "ა"),
+      ]).then(go, go);
+    })();
+  </script>
+</template>

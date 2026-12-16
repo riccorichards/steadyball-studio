@@ -1,0 +1,20 @@
+{
+  "kind": "director",
+  "play": "create-space/drop-and-run",
+  "vision": {
+    "topic": "How to create space",
+    "learn": "One player drags a defender away so a teammate can run into the space.",
+    "hook": "How does Kane drop deep to free Son?",
+    "famous": "Harry Kane",
+    "series": "pitch-map",
+    "accent": "gap"
+  },
+  "takes": ["wrong", "right"],
+  "notes": [
+    { "id": "n1", "take": "wrong", "at": 1.6, "text": "Everyone comes short: their 4 stays, there is no space behind.", "tags": [{ "type": "wide" }] },
+    { "id": "n2", "take": "right", "at": 0.4, "text": "Our 9 drops short.", "tags": [{ "type": "follow", "player": "9" }] },
+    { "id": "n3", "take": "right", "at": 1.2, "text": "Their 4 follows him: space opens behind.", "tags": [{ "type": "slowmo" }, { "type": "closeup", "player": "t4" }] },
+    { "id": "n4", "take": "right", "at": 2.4, "text": "Our 10 runs in behind, onside.", "tags": [{ "type": "follow", "player": "10" }] },
+    { "id": "n5", "take": "right", "at": 4.8, "text": "Through ball, shot.", "tags": [{ "type": "wide" }] }
+  ]
+}

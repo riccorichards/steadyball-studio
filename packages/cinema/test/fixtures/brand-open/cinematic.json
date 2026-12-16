@@ -1,0 +1,240 @@
+{
+  "kind": "cinematic",
+  "id": "brand-open-test",
+  "series": "half-space",
+  "page": "playbook/pitch-map.md",
+  "copy": "copy.json",
+  "excerpt": true,
+  "beats": [
+    {
+      "id": "open",
+      "d": 1.5,
+      "brand": "open",
+      "voice": {
+        "line": "open",
+        "at": 0.15
+      }
+    },
+    {
+      "id": "where",
+      "d": 6,
+      "shot": {
+        "type": "push-in",
+        "on": "lane-right-half"
+      },
+      "zones": [
+        {
+          "id": "lane-left-half",
+          "do": "light",
+          "at": 0.1,
+          "for": 0.5,
+          "grow": 0.6,
+          "fill": 0.5
+        },
+        {
+          "id": "lane-right-half",
+          "do": "light",
+          "at": 0.3,
+          "for": 0.5,
+          "grow": 0.6,
+          "fill": 0.5
+        },
+        {
+          "id": "lane-right-half",
+          "do": "halo",
+          "at": 0.5,
+          "halo": 0.8
+        }
+      ],
+      "title": {
+        "key": "where",
+        "style": "zone",
+        "zone": "lane-right-half"
+      },
+      "caption": {
+        "key": "where",
+        "at": 0.8,
+        "until": 5.9
+      },
+      "voice": {
+        "line": "where",
+        "at": 2
+      }
+    },
+    {
+      "id": "wing",
+      "d": 7,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              48,
+              72
+            ],
+            "yaw": 0,
+            "elev": 45,
+            "dist": 90,
+            "hold": true
+          },
+          {
+            "at": 3.2,
+            "on": [
+              48,
+              72
+            ],
+            "yaw": 0,
+            "elev": 45,
+            "dist": 90,
+            "hold": true
+          },
+          {
+            "at": 4.8,
+            "on": [
+              40,
+              86
+            ],
+            "yaw": 0,
+            "elev": 45,
+            "dist": 40
+          },
+          {
+            "at": 6.9,
+            "on": [
+              40,
+              86
+            ],
+            "yaw": 0,
+            "elev": 45,
+            "dist": 40,
+            "hold": true
+          },
+          {
+            "at": 7,
+            "on": [
+              48,
+              72
+            ],
+            "yaw": 0,
+            "elev": 45,
+            "dist": 90,
+            "hold": true
+          }
+        ]
+      },
+      "zones": [
+        {
+          "id": "lane-right-wing",
+          "do": "outline",
+          "at": 0.2
+        },
+        {
+          "id": "lane-right-wing",
+          "do": "off",
+          "at": 6.7,
+          "for": 0.3
+        }
+      ],
+      "play": {
+        "parts": [
+          {
+            "play": "half-space/sweet-spot#wing",
+            "at": 0.2,
+            "rewind": {
+              "at": 6.9,
+              "for": 0.9
+            },
+            "focus": {
+              "players": [
+                "t4",
+                "9"
+              ],
+              "ball": false,
+              "marks": true
+            }
+          },
+          {
+            "play": "half-space/sweet-spot#centre",
+            "at": 7.9,
+            "slowmo": {
+              "at": 8.8,
+              "for": 2,
+              "speed": 0.4
+            },
+            "rewind": {
+              "at": 12.6,
+              "for": 0.9
+            },
+            "focus": {
+              "ball": true,
+              "marks": true
+            }
+          },
+          {
+            "play": "half-space/sweet-spot#half",
+            "at": 13.7,
+            "slowmo": {
+              "at": 18.5,
+              "for": 2.4,
+              "speed": 0.4
+            },
+            "focus": {
+              "players": [
+                "10"
+              ],
+              "ball": true,
+              "marks": true
+            }
+          }
+        ],
+        "show": 0.1,
+        "hide": 22.6,
+        "linesHide": 22.4
+      },
+      "marks": [
+        {
+          "mark": "ring",
+          "spot": [
+            40,
+            90
+          ],
+          "at": 6.1,
+          "until": 6.9
+        }
+      ],
+      "title": {
+        "key": "wing",
+        "style": "zone",
+        "zone": "lane-right-wing"
+      },
+      "caption": {
+        "key": "wing",
+        "at": 3,
+        "until": 6.9
+      },
+      "voice": {
+        "line": "wing",
+        "at": 0.15
+      },
+      "focus": {
+        "players": [
+          "t4",
+          "9"
+        ],
+        "ball": true,
+        "marks": true
+      }
+    },
+    {
+      "id": "end",
+      "d": 3.6,
+      "brand": "next-part",
+      "title": "ask.next",
+      "voice": {
+        "line": "end",
+        "at": 0.6
+      }
+    }
+  ]
+}

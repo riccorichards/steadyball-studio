@@ -1,0 +1,7 @@
+{
+  "_note": "Test copy for the reel director phase 3 fixture: a label's words (labels.<its text, dashed>) and a space box's plate (mapped in the shot list's labels).",
+  "en": { "labels": { "the-channel": "The channel", "space": "Space" } },
+  "ka": { "labels": { "the-channel": "არხი", "space": "სივრცე" } },
+  "ru": { "labels": { "the-channel": "Канал", "space": "Место" } },
+  "tr": { "labels": { "the-channel": "Kanal", "space": "Boşluk" } }
+}

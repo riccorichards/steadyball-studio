@@ -1,0 +1,304 @@
+{
+  "kind": "cinematic",
+  "id": "reel-energy-test",
+  "series": "box-to-box",
+  "page": "playbook/box-to-box.md",
+  "copy": "copy.json",
+  "excerpt": true,
+  "beats": [
+    {
+      "id": "open",
+      "d": 1.5,
+      "brand": "open"
+    },
+    {
+      "id": "run",
+      "d": 6,
+      "shot": {
+        "type": "follow",
+        "player": "8"
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                34,
+                18
+              ],
+              "runs": [
+                {
+                  "to": [
+                    37,
+                    62
+                  ],
+                  "at": 0,
+                  "d": 5.2,
+                  "ease": "power1.inOut"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "kit": "home",
+              "at": [
+                40,
+                30
+              ]
+            },
+            {
+              "id": "t8",
+              "kit": "away",
+              "at": [
+                30,
+                40
+              ],
+              "runs": [
+                {
+                  "to": [
+                    34,
+                    52
+                  ],
+                  "at": 1.0,
+                  "d": 3.5,
+                  "ease": "power1.inOut"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "8",
+              "at": 0,
+              "d": 5.2
+            }
+          ]
+        },
+        "at": 0.3,
+        "show": 0.1,
+        "hide": 5.9
+      },
+      "marks": [
+        {
+          "mark": "spotlight",
+          "player": "8",
+          "at": 0.2,
+          "until": 5.8,
+          "label": "tag.eight"
+        },
+        {
+          "mark": "counter",
+          "player": "8",
+          "at": 0.3,
+          "until": 5.8,
+          "time": true
+        }
+      ],
+      "caption": {
+        "key": "what",
+        "at": 0.5,
+        "until": 5.8
+      },
+      "focus": {
+        "players": [
+          "8"
+        ],
+        "ball": true
+      }
+    },
+    {
+      "id": "rule",
+      "d": 5,
+      "shot": {
+        "type": "top-down",
+        "on": [
+          34,
+          52.5
+        ],
+        "yaw": 0,
+        "elev": 82,
+        "dist": 130
+      },
+      "marks": [
+        {
+          "mark": "paint",
+          "text": "ground.rule.0",
+          "spot": [
+            34,
+            28
+          ],
+          "at": 0.4,
+          "h": 8,
+          "until": 4.8
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.1",
+          "spot": [
+            34.5,
+            56
+          ],
+          "at": 0.9,
+          "h": 8,
+          "until": 4.8
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.2",
+          "spot": [
+            35,
+            80
+          ],
+          "at": 1.4,
+          "h": 8,
+          "until": 4.8
+        }
+      ],
+      "title": "rule",
+      "caption": {
+        "key": "rule",
+        "at": 1.8,
+        "until": 4.9
+      }
+    },
+    {
+      "id": "goal",
+      "d": 5,
+      "shot": {
+        "type": "push-in",
+        "on": [
+          34,
+          93
+        ],
+        "yaw": 0,
+        "elev": 38,
+        "dist": 34
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "7",
+              "kit": "home",
+              "at": [
+                46,
+                91
+              ]
+            },
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                36,
+                78
+              ],
+              "runs": [
+                {
+                  "to": [
+                    36.3,
+                    92.3
+                  ],
+                  "at": 0,
+                  "d": 1.5,
+                  "ease": "power1.in"
+                }
+              ]
+            },
+            {
+              "id": "keeper",
+              "kit": "keeper",
+              "at": [
+                34,
+                104
+              ],
+              "runs": [
+                {
+                  "to": [
+                    32.8,
+                    104
+                  ],
+                  "at": 1.6,
+                  "d": 0.4,
+                  "ease": "power2.out"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "pass",
+              "from": "7",
+              "to": [
+                36.5,
+                93
+              ],
+              "at": 0.2,
+              "d": 1.3,
+              "ease": "power1.out",
+              "line": "dashed"
+            },
+            {
+              "type": "shot",
+              "from": "8",
+              "to": [
+                31.5,
+                105
+              ],
+              "at": 1.5,
+              "d": 0.6,
+              "ease": "linear",
+              "lift": 0.2,
+              "net": 1,
+              "netFor": 0.5
+            }
+          ]
+        },
+        "at": 0.3,
+        "show": 0.1,
+        "hide": 4.9
+      },
+      "marks": [
+        {
+          "mark": "goal",
+          "at": 2.4
+        }
+      ],
+      "caption": {
+        "key": "arrive",
+        "at": 2.8,
+        "until": 4.9
+      },
+      "focus": {
+        "players": [
+          "8"
+        ],
+        "ball": true
+      }
+    },
+    {
+      "id": "ask",
+      "d": 4,
+      "shot": {
+        "type": "hold",
+        "on": "middle",
+        "yaw": 0,
+        "elev": 54,
+        "dist": 140
+      },
+      "title": {
+        "key": "ask",
+        "style": "card",
+        "until": 4
+      }
+    },
+    {
+      "id": "end",
+      "d": 3.6,
+      "brand": "endcard",
+      "title": "end"
+    }
+  ]
+}

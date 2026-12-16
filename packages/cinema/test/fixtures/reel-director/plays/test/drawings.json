@@ -1,0 +1,39 @@
+{
+  "kind": "play",
+  "meta": { "by": "engineer", "date": "2026-12-16", "note": "Reel director phase 3 test: one take with all seven drawing kinds" },
+  "camera": { "on": [39, 80], "elev": 50, "dist": 44 },
+  "start": {
+    "players": [
+      { "id": "8", "team": "home", "number": 8, "at": [33, 62] },
+      { "id": "10", "team": "home", "number": 10, "at": [45, 71] },
+      { "id": "9", "team": "home", "number": 9, "at": [27.5, 76] },
+      { "id": "t5", "team": "away", "number": 5, "at": [30.5, 79] },
+      { "id": "t4", "team": "away", "number": 4, "at": [39.5, 79] },
+      { "id": "t3", "team": "away", "number": 3, "at": [52.5, 78] },
+      { "id": "t6", "team": "away", "number": 6, "at": [36.5, 69] }
+    ]
+  },
+  "takes": {
+    "right": {
+      "kind": "right",
+      "runs": {
+        "10": [
+          { "to": [45, 78], "at": 1, "d": 1.6, "ease": "linear" },
+          { "to": [40.5, 87], "at": 2.6, "d": 2, "ease": "linear" }
+        ],
+        "t4": [{ "to": [38.5, 82], "at": 2.2, "d": 1.6 }],
+        "t5": [{ "to": [31.5, 80.5], "at": 2.2, "d": 1.4 }]
+      },
+      "ball": [{ "type": "pass", "from": "8", "to": [40.5, 87], "at": 2.4, "d": 2.2 }],
+      "drawings": [
+        { "type": "box", "id": "box1", "pin": ["t5", "t4"], "points": [[0.12, 1], [0.88, 1], [0.88, 10], [0.12, 10]], "in": 0.3, "out": 2.4 },
+        { "type": "offside", "id": "offside1", "in": 0.3, "out": 4.8 },
+        { "type": "run", "id": "run1", "player": "10", "run": 1, "in": 1, "out": 4.8, "colour": "green" },
+        { "type": "pass", "id": "pass1", "from": "8", "to": [40.5, 87], "curve": 2, "in": 2.4, "out": 4.8 },
+        { "type": "spotlight", "id": "spot1", "player": "10", "tag": true, "in": 0.2, "out": 1.6 },
+        { "type": "question", "id": "q1", "player": "t6", "in": 0.4, "out": 1.8 },
+        { "type": "label", "id": "label1", "at": [34, 92], "text": "the channel", "in": 2.6, "out": 5.2 }
+      ]
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "_readme": "Every word in Pitch Map part 3, the 5 lanes, attacking (pitch-map-03-lanes-attack). The shot list (cinematic.json) reads this file by key; edit words here, never in the shot list. Seven beats, in order: hook, lanes, widths, wrong, right, rule, ask (the comment ask, then the end card). Each beat has label (the label plate: the lane's name, or the chapter), voice (the line the voice says; voice runs through the whole reel, one take per language) and screen (at most one short on-screen line; *stars* mark the one highlighted word). Hook and ask are big title cards: l1/l2 = the big words, sub = the line under them (empty = show nothing); ask also holds next (the end card's 'Part 4' card). rule also holds tease, the half-spaces' 'part 5' line. ground holds the words painted on the map, left to right as our team sees it attacking up: lanes = the five names, widths = each lane's width (rounded metres, they add up to 68), rule = the word painted on each lane in the rule beat ('?' on the half-spaces). end is the locked end card: slogan and call to action (same as reels 1 and 2). Headlines, labels and painted words are capitalised automatically for en and ru, never for ka. Source: brief.md, hooks.md (hook 1), playbook/pitch-map.md (zone 2; zone 3 for the half-space colour only). Never the word 'lane' in the hook; half-spaces only named and teased (part 5); nothing about defending but the next-part card.",
+  "_decisions": [
+    "Hook voice, two voices (hooks.md): 'Stay wide!' read fast as a shout from the touchline, then the calm narrator: 'But the goal is in the middle. So why?' If it runs past 3 s, cut 'So' (hooks.md fallback). Card: Stay wide! / But why?",
+    "Keys: reel 2's thirds/buildup/middle/finishing become lanes/widths/wrong/right, because reel 3's beats are the lanes, the widths, then the wrong way and the right way as two beats (reel 2 had both inside buildup). Every other key is reel 2's.",
+    "Labels: the wrong beat is labelled 'Centre' and the right beat 'Wing', the lane each beat is about, as reel 2 labelled each beat with its third. Red stays the shot list's job.",
+    "Widths: the voice gives no metres (a 4 s beat). The metres are painted on the strips instead (ground.widths: 14 / 11 / 18 / 11 / 14 m, rounded from 13.84 / 11.0 / 18.32, still adding up to 68) so the still high camera shows the proof. The shot list may leave them out.",
+    "Wrong: the voice names what the beat shows (our wingers come inside, the pass is cut out) and says the brief's line: the centre is the shortest way, but the busiest. 'Cut out.' lands on the interception.",
+    "Right: 'Rewind.' is said on the rewind sound, as in reel 2. 'By the line' is the touchline, the word kids hear. 'Their full-back has to come out' is what the beat shows; 'Make the pitch big' is the playbook's kid words.",
+    "Rule words: WIDE on both wings, BUSY on the centre, '?' on the half-spaces (they keep violet). One short word each, easy in ka and ru. BUSY carries the warning; the voice adds 'shortest' so the centre is not taught as a lane to avoid. The half-space tease is rule.tease, not the voice, so the voice fits 4 s; screen asks for the save as in reel 2.",
+    "Left and right: no line names a side, so nothing can be read from the camera's or the opponent's side. ground lists left to right as our team sees it attacking up.",
+    "Voice timing at ~2.3 words a second: hook ~3 s with the shout read fast (10 words), lanes 4.8 s of ~5, widths 3.5 s of ~4, wrong 7.4 s of ~8, right 7.4 s of ~8, rule 3.0 s of ~4, ask 4.8 s of ~5. About 34 s of voice in a 37 s reel.",
+    "ig-human: no stock words, dashes, curly quotes or hidden characters. Score 55.1 REVIEW; the low checks are burstiness and specificity, which come from every line being short by design (kids 9-13), as in reel 2. Contractions added in the wrong beat ('centre's', 'it's').",
+    "ka/ru (Localizer, 10 Dec 2026), terms: ka ფლანგი / ნახევარსივრცე / ცენტრი and 'ზოლი' for lane (playbook kid words, reels 1 and 2); winger 'ფლანგის შემტევი' and full-back 'განაპირა მცველი' (the app's pos.W / pos.FB). ru Фланг / Полуфланг / Центр: 'Полуфланг', not 'Полупространство', because reel 1's Language review 2 settled it (what Russian coaches and kids say; полупространство is analysts' jargon). ru winger 'вингер' (the app's pos.W), not 'крайний', because the right beat says 'крайний защитник' and the two would blur.",
+    "ka/ru hook: hooks.md's drafts kept. Voice without quotes, as the English. Card l2 'But why?' = ka 'მაგრამ რატომ?', ru 'Но зачем?'. ka is ~16 syllables with the shout read fast; fallback if it runs past 3 s: drop 'მაგრამ' ('იდექი ფართოდ! კარი ხომ შუაშია. რატომ?'); ru fallback: drop 'же'.",
+    "ka/ru rule words: WIDE = ka 'ფართოდ' (the hook shout's own word, so the rule answers the hook), ru 'Широко' (pairs with the shout 'Держи ширину'). BUSY = ka 'სავსე' (full, crowded: a state, not a ban), ru 'Тесно' (crowded, tight: the word coaches use for a packed centre; an opposite of 'Широко'). Neither reads as 'stay out'; the voice keeps 'shortest' (ka 'ყველაზე მოკლე', ru 'ближе всего') beside it. The same words run through the wrong-beat voice and screen and the rule voice.",
+    "ka 'widest' is 'განიერი', not 'ფართო', so 'ფართოდ' stays the wing's word only. 'Cut out' = ka 'ჩაჭრეს', ru 'Перехват'. 'By the line' = ka 'ხაზთან' (playbook line), ru 'у бровки'. 'Make the pitch big' = ka playbook 'მოედანი დიდი გახადე', ru 'Растяни поле' (the coaches' phrase; the star is on 'Растяни', the word that carries 'big').",
+    "ka/ru voice numbers as words (ხუთ, ხუთი; пять), digits on screen and cards (მე-3, მე-4, მე-5; Часть 4). End card next: ka 'მე-4 ნაწილი:' / '5 ზოლი დაცვაში', ru 'Часть 4:' / '5 полос в обороне': two short lines, no longer than the English. Slogan and cta exactly as reels 1 and 2.",
+    "ka/ru timing (ka ~4.5-5 syllables/s, ru ~5): hook ka 16 / ru 13; lanes ka 28 / ru 21 (ka is the tightest line: the five lane names alone are 16 syllables and can't be cut without losing the meaning); widths ka 25 / ru 21; wrong ka 34 / ru 27; right ka 32 / ru 30; rule ka 20 / ru 20; ask ka 18 / ru 17."
+  ],
+  "en": {
+    "hook": {
+      "label": "Pitch Map · Part 3",
+      "l1": "Stay wide!",
+      "l2": "But why?",
+      "sub": "",
+      "voice": "Stay wide! But the goal is in the middle. So why?"
+    },
+    "lanes": {
+      "label": "5 lanes",
+      "voice": "The box lines show you 5 lanes. Wing, half-space, centre, half-space, wing.",
+      "screen": "Box lines run *goal* to goal"
+    },
+    "widths": {
+      "label": "Not the same",
+      "voice": "Not the same width. Centre widest, half-spaces narrowest.",
+      "screen": "Not the *same* width"
+    },
+    "wrong": {
+      "label": "Centre",
+      "voice": "Our wingers come inside. The centre's the shortest way to goal, but it's the busiest. Cut out.",
+      "screen": "Shortest, but *busiest*"
+    },
+    "right": {
+      "label": "Wing",
+      "voice": "Rewind. Stay wide by the line, and their full-back has to come out. Make the pitch big.",
+      "screen": "Make the pitch *big*"
+    },
+    "rule": {
+      "label": "The rule",
+      "voice": "Wings: stay wide. Centre: shortest, but busiest.",
+      "screen": "Save it for your next *match*",
+      "tease": "Half-spaces? Part 5"
+    },
+    "ask": {
+      "label": "Your call",
+      "l1": "Which lane",
+      "l2": "do you play in? 👇",
+      "sub": "",
+      "voice": "Which lane do you play in? Next up: the 5 lanes, defending.",
+      "next": {
+        "l1": "Part 4:",
+        "l2": "the 5 lanes, defending",
+        "sub": "Follow for the whole map"
+      }
+    },
+    "ground": {
+      "lanes": [
+        "Wing",
+        "Half-space",
+        "Centre",
+        "Half-space",
+        "Wing"
+      ],
+      "widths": [
+        "14 m",
+        "11 m",
+        "18 m",
+        "11 m",
+        "14 m"
+      ],
+      "rule": [
+        "WIDE",
+        "?",
+        "BUSY",
+        "?",
+        "WIDE"
+      ]
+    },
+    "end": {
+      "slogan": "Think one pass ahead.",
+      "cta": "Join this week's league in SteadyBall · link in bio"
+    }
+  },
+  "ka": {
+    "hook": {
+      "label": "მოედნის რუკა · მე-3 ნაწილი",
+      "l1": "იდექი ფართოდ!",
+      "l2": "მაგრამ რატომ?",
+      "sub": "",
+      "voice": "იდექი ფართოდ! მაგრამ კარი ხომ შუაშია. რატომ?"
+    },
+    "lanes": {
+      "label": "5 ზოლი",
+      "voice": "საჯარიმოს ხაზები ხუთ ზოლს გაჩვენებს. ფლანგი, ნახევარსივრცე, ცენტრი, ნახევარსივრცე, ფლანგი.",
+      "screen": "საჯარიმოს ხაზები *კარიდან* კარამდე"
+    },
+    "widths": {
+      "label": "ერთნაირი არაა",
+      "voice": "ცენტრი ყველაზე განიერია, ნახევარსივრცე ყველაზე ვიწრო.",
+      "screen": "სიგანე *სხვადასხვაა*"
+    },
+    "wrong": {
+      "label": "ცენტრი",
+      "voice": "ჩვენი ფლანგის შემტევები ცენტრში შემოდიან. ცენტრი კარამდე ყველაზე მოკლე გზაა, მაგრამ ყველაზე სავსეც. ჩაჭრეს.",
+      "screen": "ყველაზე მოკლე, მაგრამ *სავსე*"
+    },
+    "right": {
+      "label": "ფლანგი",
+      "voice": "თავიდან. იდექი ფართოდ, ხაზთან, და მათ განაპირა მცველს გამოსვლა მოუწევს. მოედანი დიდი გახადე.",
+      "screen": "მოედანი *დიდი* გახადე"
+    },
+    "rule": {
+      "label": "წესი",
+      "voice": "ფლანგებზე იდექი ფართოდ. ცენტრი: ყველაზე მოკლე, მაგრამ სავსე.",
+      "screen": "შეინახე შემდეგი *მატჩისთვის*",
+      "tease": "ნახევარსივრცე? მე-5 ნაწილი"
+    },
+    "ask": {
+      "label": "შენი პასუხი",
+      "l1": "რომელ ზოლში",
+      "l2": "თამაშობ? 👇",
+      "sub": "",
+      "voice": "რომელ ზოლში თამაშობ? შემდეგი: ხუთი ზოლი დაცვაში.",
+      "next": {
+        "l1": "მე-4 ნაწილი:",
+        "l2": "5 ზოლი დაცვაში",
+        "sub": "გამოგვყევი, მთელ რუკას ნახავ"
+      }
+    },
+    "ground": {
+      "lanes": [
+        "ფლანგი",
+        "ნახევარსივრცე",
+        "ცენტრი",
+        "ნახევარსივრცე",
+        "ფლანგი"
+      ],
+      "widths": [
+        "14 მ",
+        "11 მ",
+        "18 მ",
+        "11 მ",
+        "14 მ"
+      ],
+      "rule": [
+        "ფართოდ",
+        "?",
+        "სავსე",
+        "?",
+        "ფართოდ"
+      ]
+    },
+    "end": {
+      "slogan": "იფიქრე ერთი პასით წინ.",
+      "cta": "შემოგვიერთდი კვირის ლიგაში SteadyBall-ზე · ბმული პროფილშია"
+    }
+  },
+  "ru": {
+    "hook": {
+      "label": "Карта поля · Часть 3",
+      "l1": "Держи ширину!",
+      "l2": "Но зачем?",
+      "sub": "",
+      "voice": "Держи ширину! Но ворота же в центре. Зачем?"
+    },
+    "lanes": {
+      "label": "5 полос",
+      "voice": "Линии штрафной показывают пять полос. Фланг, полуфланг, центр, полуфланг, фланг.",
+      "screen": "Линии штрафной: от *ворот* до ворот"
+    },
+    "widths": {
+      "label": "Не одинаковые",
+      "voice": "Ширина разная. Центр самый широкий, полуфланги самые узкие.",
+      "screen": "Ширина *разная*"
+    },
+    "wrong": {
+      "label": "Центр",
+      "voice": "Наши вингеры уходят в центр. Через центр до ворот ближе всего, но там теснее всего. Перехват.",
+      "screen": "Ближе всего, но *теснее* всего"
+    },
+    "right": {
+      "label": "Фланг",
+      "voice": "Перемотаем. Держи ширину у бровки, и их крайнему защитнику придётся выйти. Растяни поле.",
+      "screen": "*Растяни* поле"
+    },
+    "rule": {
+      "label": "Правило",
+      "voice": "На флангах держи ширину. Через центр ближе всего, но теснее всего.",
+      "screen": "Сохрани до следующего *матча*",
+      "tease": "Полуфланги? Часть 5"
+    },
+    "ask": {
+      "label": "Твой ответ",
+      "l1": "В какой полосе",
+      "l2": "ты играешь? 👇",
+      "sub": "",
+      "voice": "В какой полосе ты играешь? Дальше: пять полос в обороне.",
+      "next": {
+        "l1": "Часть 4:",
+        "l2": "5 полос в обороне",
+        "sub": "Подпишись и увидишь всю карту"
+      }
+    },
+    "ground": {
+      "lanes": [
+        "Фланг",
+        "Полуфланг",
+        "Центр",
+        "Полуфланг",
+        "Фланг"
+      ],
+      "widths": [
+        "14 м",
+        "11 м",
+        "18 м",
+        "11 м",
+        "14 м"
+      ],
+      "rule": [
+        "Широко",
+        "?",
+        "Тесно",
+        "?",
+        "Широко"
+      ]
+    },
+    "end": {
+      "slogan": "Думай на пас вперёд.",
+      "cta": "Вступай в лигу этой недели в SteadyBall · ссылка в профиле"
+    }
+  }
+}

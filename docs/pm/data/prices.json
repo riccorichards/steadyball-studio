@@ -1,0 +1,9 @@
+{
+  "about": "Claude API list prices in US dollars per million tokens, used by pnpm team-stats for the cost of each run. Add a model when the team uses a new one; a run whose model is missing shows no cost.",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "checked": "2026-12-08",
+  "models": {
+    "claude-opus-5-5": { "input": 4, "cacheWrite5m": 5, "cacheWrite1h": 8, "cacheRead": 0.2, "output": 20 },
+    "claude-opus-5": { "input": 5, "cacheWrite5m": 6.25, "cacheWrite1h": 10, "cacheRead": 0.5, "output": 25 }
+  }
+}

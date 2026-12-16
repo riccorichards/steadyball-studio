@@ -24,6 +24,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCaption } from "../vendor/steadyball/packages/content/src/caption.ts";
 import { spokenKa } from "./spoken-ka.ts";
+import { STYLE, TTS_MODEL, TTS_VOICE, speak, wavMs } from "./gemini-tts.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -50,12 +51,8 @@ if (!KEY) {
 }
 
 const langs = (opt("lang", "ka,en,ru") ?? "ka").split(",");
-const voiceName = opt("voice", "Achird")!;
-const model = opt("model", "gemini-3.8-flash-tts")!;
-/** How the coach sounds: the same direction in every language, for the whole script. */
-const STYLE =
-  "one warm, encouraging youth football coach explaining a move to 9 to 13 year olds: clear, friendly, calm and steady, a little slow, the same voice and energy from the first line to the last, a short pause between lines";
-
+const voiceName = opt("voice", TTS_VOICE)!;
+const model = opt("model", TTS_MODEL)!;
 type Json = Record<string, unknown>;
 type VoiceSet = Record<string, unknown>;
 const lesson = JSON.parse(readFileSync(resolve(file), "utf8")) as Json & {
@@ -90,63 +87,6 @@ const manifestPath = join(dir, "manifest.json");
 const manifest = (
   existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : {}
 ) as Record<string, LangTake | undefined>;
-
-/** A WAV's length from its header (the data chunk's size over the byte rate). */
-function wavMs(buf: Buffer): number {
-  const byteRate = buf.readUInt32LE(28);
-  let p = 12;
-  while (p + 8 <= buf.length) {
-    const id = buf.toString("ascii", p, p + 4);
-    const size = buf.readUInt32LE(p + 4);
-    if (id === "data")
-      return Math.round((Math.min(size, buf.length - p - 8) / byteRate) * 1000);
-    p += 8 + size + (size % 2);
-  }
-  throw new Error("not a WAV file (no data chunk)");
-}
-
-async function speak(text: string): Promise<Buffer> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": KEY! },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [{ text, speech_metadata: { style: STYLE } }],
-          },
-        ],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: { voiceConfig: { voice: voiceName } },
-        },
-      }),
-    });
-    const body = (await res.json().catch(() => ({}))) as {
-      candidates?: {
-        content?: { parts?: { inlineData?: { data?: string } }[] };
-      }[];
-      error?: { message?: string; status?: string };
-    };
-    if (res.ok) {
-      const part = body.candidates?.[0]?.content?.parts?.find(
-        (p) => p.inlineData?.data,
-      );
-      if (!part?.inlineData?.data) throw new Error("the answer has no audio");
-      return Buffer.from(part.inlineData.data, "base64");
-    }
-    // Busy or rate-limited: wait and try again (a few times).
-    if ((res.status === 429 || res.status >= 500) && attempt < 5) {
-      await new Promise((r) => setTimeout(r, 2000 * attempt));
-      continue;
-    }
-    throw new Error(
-      `Gemini ${String(res.status)} ${body.error?.status ?? ""}: ${body.error?.message ?? "no details"}`,
-    );
-  }
-}
 
 interface Line {
   beat: number;
@@ -196,7 +136,7 @@ for (const lang of ["ka", "en", "ru"]) {
     process.stdout.write(
       `recording the ${lang} script (${String(lines.length)} lines) … `,
     );
-    const wav = await speak(script);
+    const wav = await speak(script, { key: KEY, model, voice: voiceName });
     writeFileSync(master, wav);
     console.log(`${String(wavMs(wav))} ms`);
     const req = join(dir, `.align.${lang}.json`);

@@ -9,3 +9,6 @@ export * from "./migrate";
 export * from "./validate";
 export * from "./json-schema";
 export * from "./adapters";
+export * from "./cinematic";
+export * from "./playfile";
+export * from "./director";

@@ -1,0 +1,1672 @@
+{
+  "kind": "cinematic",
+  "id": "channels-01",
+  "series": "channels",
+  "page": "playbook/channels.md",
+  "copy": "copy.json",
+  "accent": "gap",
+  "beats": [
+    {
+      "id": "open",
+      "d": 2.4,
+      "brand": "live-open",
+      "shot": {
+        "type": "follow",
+        "player": "9",
+        "dist": 34,
+        "elev": 48
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "10",
+              "kit": "home",
+              "at": [
+                29,
+                59.04
+              ],
+              "runs": [
+                {
+                  "to": [
+                    29,
+                    60
+                  ],
+                  "at": 0,
+                  "d": 0.6,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                20.235,
+                75.074
+              ],
+              "runs": [
+                {
+                  "to": [
+                    19.4,
+                    75.7
+                  ],
+                  "at": 0,
+                  "d": 0.6,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    18,
+                    77.1
+                  ],
+                  "at": 0.6,
+                  "d": 0.5,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    17.73,
+                    77.7
+                  ],
+                  "at": 1.1,
+                  "d": 0.14,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    17,
+                    79.3
+                  ],
+                  "at": 1.24,
+                  "d": 0.36,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    16.54,
+                    81.36
+                  ],
+                  "at": 1.6,
+                  "d": 0.4,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    16.4,
+                    82
+                  ],
+                  "at": 2,
+                  "d": 0.12,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    16.348,
+                    83.556
+                  ],
+                  "at": 2.12,
+                  "d": 0.28,
+                  "ease": "linear"
+                }
+              ],
+              "trail": true
+            },
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                32,
+                58
+              ],
+              "runs": [
+                {
+                  "to": [
+                    31.601,
+                    64.987
+                  ],
+                  "at": 0.4,
+                  "d": 2,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kit": "away",
+              "at": [
+                14.96,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    15.003,
+                    77.903
+                  ],
+                  "at": 2.3,
+                  "d": 0.1,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                27.2,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    26.67,
+                    80.407
+                  ],
+                  "at": 1.35,
+                  "d": 1.05,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40.8,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    40.576,
+                    81.368
+                  ],
+                  "at": 1.35,
+                  "d": 1.05,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                34,
+                95
+              ],
+              "runs": [
+                {
+                  "to": [
+                    33.062,
+                    97.75
+                  ],
+                  "at": 1.4,
+                  "d": 1,
+                  "ease": "linear"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "10",
+              "at": 0,
+              "d": 1.1,
+              "ease": "linear"
+            },
+            {
+              "type": "pass",
+              "from": "10",
+              "to": [
+                16.3,
+                90
+              ],
+              "at": 1.1,
+              "d": 2.36,
+              "ease": "linear",
+              "line": "dashed"
+            }
+          ]
+        },
+        "at": 0,
+        "show": 0,
+        "hide": 2.4
+      },
+      "voice": {
+        "line": "open",
+        "at": 0.1,
+        "mood": "curious"
+      },
+      "focus": {
+        "players": [
+          "9"
+        ]
+      }
+    },
+    {
+      "id": "what",
+      "d": 5,
+      "shot": {
+        "type": "push-in",
+        "on": "gap"
+      },
+      "zones": [
+        {
+          "id": "gap",
+          "do": "light",
+          "drawEdge": 0.7
+        },
+        {
+          "id": "gap",
+          "do": "label",
+          "text": "what.label",
+          "at": 0.9
+        }
+      ],
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                27.2,
+                77.7
+              ]
+            },
+            {
+              "id": "t2",
+              "kit": "away",
+              "at": [
+                14.96,
+                77.7
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40.8,
+                77.7
+              ]
+            }
+          ]
+        },
+        "at": 0,
+        "show": 0,
+        "hide": 5
+      },
+      "caption": {
+        "key": "what",
+        "at": 1.8,
+        "until": 4.9
+      },
+      "voice": {
+        "line": "what",
+        "at": 0.5,
+        "style": "lively"
+      },
+      "focus": {
+        "players": [
+          "t5",
+          "t2"
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "d": 5.7,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              26,
+              72
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 58
+          },
+          {
+            "at": 4.8,
+            "on": [
+              28,
+              73
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 52
+          }
+        ]
+      },
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "10",
+              "kit": "home",
+              "at": [
+                29,
+                57.6
+              ],
+              "runs": [
+                {
+                  "to": [
+                    29,
+                    60
+                  ],
+                  "at": 0.5,
+                  "d": 1.5,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                34,
+                76.5
+              ]
+            },
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                32,
+                58
+              ],
+              "runs": [
+                {
+                  "to": [
+                    31.95,
+                    59.7
+                  ],
+                  "at": 1.8,
+                  "d": 1,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    31.7,
+                    63.7
+                  ],
+                  "at": 2.8,
+                  "d": 0.95,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kit": "away",
+              "at": [
+                14.96,
+                77.7
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                27.2,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    32,
+                    76.8
+                  ],
+                  "at": 0,
+                  "d": 2.3,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    33.5,
+                    74.83
+                  ],
+                  "at": 2.5,
+                  "d": 1.25,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40.8,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    37,
+                    78.5
+                  ],
+                  "at": 0,
+                  "d": 2.3,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                34,
+                95
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "10",
+              "at": 0,
+              "d": 2.5,
+              "ease": "linear"
+            },
+            {
+              "type": "pass",
+              "from": "10",
+              "to": [
+                33.5,
+                74.83
+              ],
+              "at": 2.5,
+              "d": 1.25,
+              "ease": "linear",
+              "line": "dashed"
+            }
+          ]
+        },
+        "at": 0,
+        "show": 0,
+        "hide": 4.8,
+        "slowmo": {
+          "at": 3.2,
+          "for": 1,
+          "speed": 0.5
+        }
+      },
+      "marks": [
+        {
+          "mark": "ring",
+          "spot": [
+            33.5,
+            74.83
+          ],
+          "at": 4.25,
+          "until": 4.6499999999999995,
+          "flash": true
+        }
+      ],
+      "title": {
+        "key": "wrong",
+        "at": 0.2,
+        "until": 1.6
+      },
+      "caption": {
+        "key": "wrong",
+        "at": 1.6,
+        "until": 4.7
+      },
+      "voice": {
+        "line": "wrong",
+        "at": 0,
+        "mood": "disappointed"
+      },
+      "focus": {
+        "players": [
+          "9",
+          "t5"
+        ],
+        "marks": true
+      }
+    },
+    {
+      "id": "r1",
+      "d": 5,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              25,
+              73
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 58
+          },
+          {
+            "at": 5,
+            "on": [
+              24,
+              75
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 52
+          }
+        ]
+      },
+      "zones": [
+        {
+          "id": "gap",
+          "do": "off"
+        },
+        {
+          "id": "gap",
+          "do": "outline",
+          "at": 0.05
+        }
+      ],
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "10",
+              "kit": "home",
+              "at": [
+                29,
+                57.6
+              ],
+              "runs": [
+                {
+                  "to": [
+                    29,
+                    60
+                  ],
+                  "at": 0.5,
+                  "d": 1.5,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                21,
+                74.5
+              ],
+              "runs": [
+                {
+                  "to": [
+                    19.4,
+                    75.7
+                  ],
+                  "at": 0.85,
+                  "d": 1.15,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    18,
+                    77.1
+                  ],
+                  "at": 2,
+                  "d": 0.5,
+                  "ease": "linear"
+                }
+              ],
+              "trail": true
+            },
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                32,
+                58
+              ],
+              "runs": [
+                {
+                  "to": [
+                    31.86,
+                    60.445
+                  ],
+                  "at": 1.8,
+                  "d": 0.7,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kit": "away",
+              "at": [
+                14.96,
+                77.7
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                27.2,
+                77.7
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40.8,
+                77.7
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                34,
+                95
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "10",
+              "at": 0,
+              "d": 2.5,
+              "ease": "linear"
+            }
+          ]
+        },
+        "at": 0,
+        "show": 0,
+        "hide": 5,
+        "slowmo": {
+          "at": 0.85,
+          "for": 3.6999999999999997,
+          "speed": 0.45
+        }
+      },
+      "marks": [
+        {
+          "mark": "chip",
+          "text": "chip.r1",
+          "at": 0.3
+        },
+        {
+          "mark": "spotlight",
+          "player": "9",
+          "at": 0,
+          "until": 4.9,
+          "label": "spot.tag"
+        },
+        {
+          "mark": "doubt",
+          "player": "t5",
+          "at": 1,
+          "until": 4.8
+        },
+        {
+          "mark": "doubt",
+          "player": "t2",
+          "at": 1.4,
+          "until": 3.9
+        }
+      ],
+      "caption": {
+        "key": "r1",
+        "at": 0.9,
+        "until": 4.9
+      },
+      "voice": {
+        "line": "r1",
+        "at": 0.4,
+        "mood": "curious"
+      },
+      "focus": {
+        "players": [
+          "9",
+          "t5",
+          "t2"
+        ]
+      }
+    },
+    {
+      "id": "r2",
+      "d": 5.3,
+      "shot": {
+        "type": "follow",
+        "player": "9",
+        "dist": 30,
+        "elev": 45
+      },
+      "zones": [
+        {
+          "id": "gap",
+          "do": "outline"
+        }
+      ],
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "10",
+              "kit": "home",
+              "at": [
+                29,
+                60
+              ],
+              "runs": [
+                {
+                  "to": [
+                    29,
+                    60.74
+                  ],
+                  "at": 1.5,
+                  "d": 0.86,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                18,
+                77.1
+              ],
+              "runs": [
+                {
+                  "to": [
+                    17.73,
+                    77.7
+                  ],
+                  "at": 0,
+                  "d": 0.14,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    17,
+                    79.3
+                  ],
+                  "at": 0.14,
+                  "d": 0.36,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    16.54,
+                    81.36
+                  ],
+                  "at": 0.5,
+                  "d": 0.4,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    16.4,
+                    82
+                  ],
+                  "at": 0.9,
+                  "d": 0.12,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    16.3,
+                    85
+                  ],
+                  "at": 1.02,
+                  "d": 0.54,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    16.3,
+                    90
+                  ],
+                  "at": 1.56,
+                  "d": 0.8,
+                  "ease": "linear"
+                }
+              ],
+              "trail": true
+            },
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                31.86,
+                60.445
+              ],
+              "runs": [
+                {
+                  "to": [
+                    31.535,
+                    66.14
+                  ],
+                  "at": 0,
+                  "d": 1.63,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    31.244,
+                    71.224
+                  ],
+                  "at": 1.63,
+                  "d": 0.73,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kit": "away",
+              "at": [
+                14.96,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    15.46,
+                    80.05
+                  ],
+                  "at": 1.2,
+                  "d": 1.16,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                27.2,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    26.443,
+                    81.567
+                  ],
+                  "at": 0.25,
+                  "d": 1.5,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    25.678,
+                    85.47
+                  ],
+                  "at": 1.75,
+                  "d": 0.61,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40.8,
+                77.7
+              ],
+              "runs": [
+                {
+                  "to": [
+                    40.374,
+                    84.687
+                  ],
+                  "at": 0.25,
+                  "d": 2,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    40.326,
+                    85.459
+                  ],
+                  "at": 2.25,
+                  "d": 0.11,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                34,
+                95
+              ],
+              "runs": [
+                {
+                  "to": [
+                    32.069,
+                    100.665
+                  ],
+                  "at": 0.3,
+                  "d": 2.06,
+                  "ease": "linear"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "pass",
+              "from": "10",
+              "to": [
+                16.3,
+                90
+              ],
+              "at": 0,
+              "d": 2.36,
+              "ease": "linear",
+              "line": "dashed"
+            }
+          ]
+        },
+        "at": 0,
+        "show": 0,
+        "hide": 5.3,
+        "slowmo": {
+          "at": 0,
+          "for": 1.8,
+          "speed": 0.5
+        },
+        "freeze": {
+          "at": 1.8,
+          "for": 1.6
+        }
+      },
+      "marks": [
+        {
+          "mark": "chip",
+          "text": "chip.r2",
+          "at": 0.3
+        },
+        {
+          "mark": "spotlight",
+          "player": "9",
+          "at": 0,
+          "until": 5.2,
+          "label": "spot.tag"
+        },
+        {
+          "mark": "paint",
+          "text": "ground.blind",
+          "spot": [
+            14.6,
+            86
+          ],
+          "at": 1.9,
+          "until": 5.1499999999999995,
+          "h": 6
+        }
+      ],
+      "caption": {
+        "key": "r2",
+        "at": 2,
+        "until": 5.2
+      },
+      "voice": {
+        "line": "r2",
+        "at": 0.2,
+        "mood": "dramatic"
+      },
+      "focus": {
+        "players": [
+          "9",
+          "t2"
+        ]
+      }
+    },
+    {
+      "id": "r3",
+      "d": 7.2,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              26,
+              90
+            ],
+            "yaw": 0,
+            "elev": 50,
+            "dist": 50
+          },
+          {
+            "at": 7.2,
+            "on": [
+              29,
+              95
+            ],
+            "yaw": 0,
+            "elev": 48,
+            "dist": 44
+          }
+        ]
+      },
+      "zones": [
+        {
+          "id": "gap",
+          "do": "outline"
+        }
+      ],
+      "play": {
+        "def": {
+          "players": [
+            {
+              "id": "10",
+              "kit": "home",
+              "at": [
+                29,
+                60.74
+              ],
+              "runs": [
+                {
+                  "to": [
+                    29,
+                    64
+                  ],
+                  "at": 0,
+                  "d": 3.79,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "kit": "home",
+              "at": [
+                16.3,
+                90
+              ],
+              "runs": [
+                {
+                  "to": [
+                    19.5,
+                    99.5
+                  ],
+                  "at": 0,
+                  "d": 2.14,
+                  "ease": "linear"
+                }
+              ],
+              "trail": true
+            },
+            {
+              "id": "8",
+              "kit": "home",
+              "at": [
+                31.244,
+                71.224
+              ],
+              "runs": [
+                {
+                  "to": [
+                    30.874,
+                    77.7
+                  ],
+                  "at": 0,
+                  "d": 0.93,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    30.389,
+                    86.19
+                  ],
+                  "at": 0.93,
+                  "d": 1.21,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    30,
+                    93
+                  ],
+                  "at": 2.14,
+                  "d": 1.03,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "kit": "away",
+              "at": [
+                15.46,
+                80.05
+              ],
+              "runs": [
+                {
+                  "to": [
+                    18.46,
+                    94.01
+                  ],
+                  "at": 0,
+                  "d": 2.14,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    19.3,
+                    97.9
+                  ],
+                  "at": 2.14,
+                  "d": 1.15,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "kit": "away",
+              "at": [
+                25.678,
+                85.47
+              ],
+              "runs": [
+                {
+                  "to": [
+                    25.528,
+                    86.238
+                  ],
+                  "at": 0,
+                  "d": 0.12,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    23.182,
+                    98.21
+                  ],
+                  "at": 0.12,
+                  "d": 1.56,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    22.62,
+                    101.08
+                  ],
+                  "at": 1.68,
+                  "d": 0.46,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    22.2,
+                    103.15
+                  ],
+                  "at": 2.14,
+                  "d": 0.85,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "kit": "away",
+              "at": [
+                40.326,
+                85.459
+              ],
+              "runs": [
+                {
+                  "to": [
+                    39.74,
+                    95.068
+                  ],
+                  "at": 0,
+                  "d": 1.37,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    39.53,
+                    98.56
+                  ],
+                  "at": 1.37,
+                  "d": 0.77,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    39.5,
+                    99
+                  ],
+                  "at": 2.14,
+                  "d": 0.4,
+                  "ease": "linear"
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "kit": "away",
+              "at": [
+                32.069,
+                100.665
+              ],
+              "runs": [
+                {
+                  "to": [
+                    31,
+                    103.8
+                  ],
+                  "at": 0,
+                  "d": 1.14,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    31.8,
+                    103.6
+                  ],
+                  "at": 2.14,
+                  "d": 1.03,
+                  "ease": "linear"
+                },
+                {
+                  "to": [
+                    35.2,
+                    104.3
+                  ],
+                  "at": 3.17,
+                  "d": 0.62,
+                  "ease": "linear"
+                }
+              ]
+            }
+          ],
+          "ball": [
+            {
+              "type": "dribble",
+              "by": "9",
+              "at": 0,
+              "d": 2.14,
+              "ease": "linear"
+            },
+            {
+              "type": "pass",
+              "from": "9",
+              "to": [
+                30,
+                93
+              ],
+              "at": 2.14,
+              "d": 1.03,
+              "ease": "linear",
+              "line": "dashed"
+            },
+            {
+              "type": "shot",
+              "from": "8",
+              "to": [
+                36.46,
+                105
+              ],
+              "at": 3.169999999999999,
+              "d": 0.62,
+              "ease": "linear",
+              "lift": 0.15,
+              "net": 1,
+              "netFor": 0.5
+            }
+          ]
+        },
+        "at": 0,
+        "show": 0,
+        "hide": 7.2,
+        "slowmo": {
+          "at": 1.64,
+          "for": 3.2,
+          "speed": 0.45
+        }
+      },
+      "marks": [
+        {
+          "mark": "chip",
+          "text": "chip.r3",
+          "at": 0.3
+        },
+        {
+          "mark": "spotlight",
+          "player": "9",
+          "at": 0,
+          "until": 2.4,
+          "label": "spot.tag"
+        },
+        {
+          "mark": "goal",
+          "at": 5.55
+        }
+      ],
+      "caption": {
+        "key": "r3",
+        "at": 0.6,
+        "until": 7.1000000000000005
+      },
+      "voice": {
+        "line": "r3",
+        "at": 0.3,
+        "mood": "excited"
+      },
+      "focus": {
+        "players": [
+          "9",
+          "8"
+        ],
+        "ball": true
+      }
+    },
+    {
+      "id": "answer",
+      "d": 3.5,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              22,
+              88
+            ],
+            "yaw": 0,
+            "elev": 82,
+            "dist": 95
+          },
+          {
+            "at": 3.5,
+            "on": [
+              22,
+              88
+            ],
+            "yaw": 0,
+            "elev": 82,
+            "dist": 85
+          }
+        ]
+      },
+      "zones": [
+        {
+          "id": "gap",
+          "do": "light",
+          "drawEdge": 0.5
+        },
+        {
+          "id": "gap",
+          "do": "breathe",
+          "until": 3.4
+        }
+      ],
+      "marks": [
+        {
+          "mark": "line",
+          "from": [
+            21,
+            74.5
+          ],
+          "to": [
+            18,
+            77.1
+          ],
+          "at": 0.3,
+          "for": 0.4,
+          "colour": "#FF7AC6",
+          "width": 10
+        },
+        {
+          "mark": "line",
+          "from": [
+            18,
+            77.1
+          ],
+          "to": [
+            16.54,
+            81.36
+          ],
+          "at": 0.6,
+          "for": 0.4,
+          "colour": "#FF7AC6",
+          "width": 10
+        },
+        {
+          "mark": "line",
+          "from": [
+            16.54,
+            81.36
+          ],
+          "to": [
+            16.3,
+            90
+          ],
+          "at": 0.9,
+          "for": 0.4,
+          "colour": "#FF7AC6",
+          "width": 10
+        },
+        {
+          "mark": "line",
+          "from": [
+            16.3,
+            90
+          ],
+          "to": [
+            19.5,
+            99.5
+          ],
+          "at": 1.2,
+          "for": 0.4,
+          "colour": "#FF7AC6",
+          "width": 10
+        }
+      ],
+      "caption": {
+        "key": "answer",
+        "at": 0.4,
+        "until": 3.4
+      },
+      "voice": {
+        "line": "answer",
+        "at": 0,
+        "mood": "proud"
+      }
+    },
+    {
+      "id": "rule",
+      "d": 3.4,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": [
+              22,
+              86
+            ],
+            "yaw": 0,
+            "elev": 82,
+            "dist": 90
+          },
+          {
+            "at": 3.4,
+            "on": [
+              22,
+              86
+            ],
+            "yaw": 0,
+            "elev": 82,
+            "dist": 82
+          }
+        ]
+      },
+      "zones": [
+        {
+          "id": "gap",
+          "do": "outline"
+        }
+      ],
+      "marks": [
+        {
+          "mark": "line",
+          "from": [
+            21,
+            74.5
+          ],
+          "to": [
+            18,
+            77.1
+          ],
+          "at": 0,
+          "for": 0.6,
+          "colour": "#FF7AC6",
+          "width": 10
+        },
+        {
+          "mark": "line",
+          "from": [
+            18,
+            77.1
+          ],
+          "to": [
+            16.54,
+            81.36
+          ],
+          "at": 0,
+          "for": 0.6,
+          "colour": "#FF7AC6",
+          "width": 10
+        },
+        {
+          "mark": "line",
+          "from": [
+            16.54,
+            81.36
+          ],
+          "to": [
+            16.3,
+            90
+          ],
+          "at": 0,
+          "for": 0.6,
+          "colour": "#FF7AC6",
+          "width": 10
+        },
+        {
+          "mark": "line",
+          "from": [
+            16.3,
+            90
+          ],
+          "to": [
+            19.5,
+            99.5
+          ],
+          "at": 0,
+          "for": 0.6,
+          "colour": "#FF7AC6",
+          "width": 10
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.0",
+          "spot": [
+            22,
+            72
+          ],
+          "at": 0.3,
+          "h": 7
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.1",
+          "spot": [
+            19,
+            82
+          ],
+          "at": 0.9,
+          "h": 7
+        },
+        {
+          "mark": "paint",
+          "text": "ground.rule.2",
+          "spot": [
+            22,
+            95
+          ],
+          "at": 1.5,
+          "h": 7
+        }
+      ],
+      "title": "rule",
+      "caption": {
+        "key": "rule",
+        "at": 2.1,
+        "until": 3.3
+      },
+      "voice": {
+        "line": "rule",
+        "at": 0,
+        "mood": "punchy"
+      }
+    },
+    {
+      "id": "ask",
+      "d": 4,
+      "shot": {
+        "type": "hold",
+        "poses": [
+          {
+            "at": 0,
+            "on": "middle",
+            "yaw": 0,
+            "elev": 60,
+            "dist": 130
+          },
+          {
+            "at": 4,
+            "on": "middle",
+            "yaw": 0,
+            "elev": 50,
+            "dist": 150
+          }
+        ]
+      },
+      "title": {
+        "key": "ask",
+        "style": "card",
+        "until": 4
+      },
+      "voice": {
+        "line": "ask",
+        "at": 0,
+        "mood": "playful"
+      }
+    },
+    {
+      "id": "end",
+      "d": 3.1,
+      "brand": "endcard",
+      "title": "end",
+      "voice": {
+        "line": "end",
+        "mood": "proud"
+      }
+    }
+  ]
+}

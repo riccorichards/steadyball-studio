@@ -1,0 +1,101 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black_Italic.ttf"); font-weight: 900; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian SC"; src: url("assets/fonts/NotoSansGeorgianSemiCondensed-Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    #root { position: absolute; inset: 0; font-family: "Exo 2", sans-serif; }
+    #cine-titles { position: absolute; inset: 0; }
+    .chapter { position: absolute; inset: 0; visibility: hidden; }
+    /* every line is a box of the library's layout (packages/cinema/src/words.ts titleLayout): the
+       box is its plate, its bar or its chip; the check measures the same boxes */
+    .ln { position: absolute; white-space: nowrap; }
+    .ln .bg { position: absolute; left: 0; top: 6%; width: 100%; height: 92%; transform-origin: 0 50%; }
+    .ln .txt { position: relative; display: block; }
+    .ln.plate .bg { background: #120c33; top: 0; height: 100%; }
+    .ln.bar .bg { background: #45d6ff; }
+    .ln.chip .bg { background: #45d6ff; top: 0; height: 100%; }
+    .ln.display { font-weight: 900; font-style: italic; letter-spacing: 0; }
+    .ln.display .txt { padding-left: 12px; }
+    .ln.plate.display .txt { color: #ffffff; }
+    .ln.body { font-weight: 700; color: #ffffff; text-align: center; }
+    .ln.chip { font-weight: 800; font-style: italic; color: #1b1446; letter-spacing: 0.08em; text-align: center; }
+    .w { display: inline-block; }
+    #root.ka .ln.display { font-family: "Noto Sans Georgian SC", sans-serif; font-style: normal; }
+    #root.ka .ln.body { font-family: "Noto Sans Georgian", sans-serif; }
+    #root.ka .ln.chip { font-family: "Noto Sans Georgian", sans-serif; font-style: normal; letter-spacing: 0.02em; }
+  </style>
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- One chapter per beat title of the shot list (window.SB_SHOTS): "card" = label chip + l1 (navy
+         plate) + l2 (cyan bar) (+ sub on a plate), "zone" = the label as one big word on a bar in its
+         zone's colour. Words from copy.json; lines wrap, then shrink (Cinema.titleLayout). -->
+    <div id="cine-titles" class="clip" data-start="0" data-duration="3600"></div>
+  </div>
+  <script>
+    (function () {
+      const SB = window.SB, copy = SB.copy(), lang = SB.lang();
+      const root = document.getElementById("root"), host = document.getElementById("cine-titles");
+      root.classList.add(lang);
+      const prog = Cinema.compile(window.SB_SHOTS, { copy });
+      const ctx = document.createElement("canvas").getContext("2d");
+      const measure = (face, text, px) => ((ctx.font = Cinema.faceFont(face, px, lang)), ctx.measureText(text).width);
+      const GHOST = "#4B3F94", INK = "#FFFFFF";
+      const tl = gsap.timeline({ paused: true });
+      const build = () => {
+        prog.titles.forEach((t) => {
+          const c = Cinema.copyAt(copy, t.key) || {};
+          const hook = prog.beats.find((b) => b.id === t.beat).beat.brand === "hook";
+          const L = Cinema.titleLayout(c, t.style, lang, measure, { hook });
+          const el = document.createElement("div");
+          el.className = "chapter";
+          host.appendChild(el);
+          const parts = L.lines.map((ln) => {
+            const d = document.createElement("div");
+            const face = ln.face;
+            d.className = `ln ${ln.on} ${face}`;
+            Object.assign(d.style, { left: ln.box.x + "px", top: ln.box.y + "px", width: ln.box.w + "px", height: ln.box.h + "px", lineHeight: ln.box.h + "px", fontSize: ln.size + "px" });
+            d.innerHTML = '<span class="bg"></span><span class="txt"></span>';
+            const txt = d.querySelector(".txt");
+            if (face === "display") txt.innerHTML = ln.text.split(" ").map((w) => `<span class="w">${w}</span>`).join(" ");
+            else txt.textContent = ln.text;
+            if (ln.on === "bar" && t.bar) d.querySelector(".bg").style.background = t.bar;
+            if (ln.on === "bar") txt.style.color = t.ink;
+            el.appendChild(d);
+            return { d, ln, face };
+          });
+          const t0 = t.start, t1 = t.end, first = t.first, s = first ? t0 : t0 + 0.08;
+          tl.set(el, { visibility: "hidden" }, 0);
+          tl.set(el, { visibility: "visible" }, t0);
+          tl.set(el, { visibility: "hidden" }, t1);
+          tl.fromTo(el, { opacity: 1, filter: "blur(0px)", x: 0 }, { opacity: 1, filter: "blur(0px)", x: 0, duration: 0.01 }, t0);
+          let k = 0;
+          for (const { d, ln, face } of parts) {
+            const bg = d.querySelector(".bg"), ws = [...d.querySelectorAll(".w")], at = s + 0.08 * k++;
+            if (ln.on === "chip") tl.fromTo(d, { opacity: first ? 1 : 0, x: first ? 0 : -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, at);
+            else if (ln.on === "bar" && t.style === "zone") {
+              // a zone name slams in: the bar wipes, the word lands on it
+              tl.fromTo(bg, { scaleX: 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.32, ease: "expo.out" }, at);
+              tl.fromTo(ws, { opacity: 0, y: 30, scale: 1.25 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, stagger: 0.06, ease: "back.out(2)" }, at + 0.12);
+            } else if (ln.on === "bar") {
+              tl.fromTo(bg, { scaleX: first ? 1 : 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.38, ease: "expo.out" }, at + 0.1);
+              tl.fromTo(ws, { opacity: first ? 1 : 0 }, { opacity: 1, duration: 0.12, stagger: 0.08, ease: "power2.out" }, at + 0.05);
+            } else if (face === "display") {
+              // the plate is there first (readable on any background), the words light up on it
+              tl.fromTo(bg, { scaleX: first ? 1 : 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.28, ease: "expo.out" }, at);
+              tl.fromTo(ws, { color: first ? INK : GHOST, opacity: first ? 1 : 0 }, { color: INK, opacity: 1, duration: 0.18, stagger: 0.08, ease: "power2.out" }, at + 0.05);
+            } else tl.fromTo(d, { opacity: first ? 1 : 0, filter: first ? "blur(0px)" : "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, at + 0.3);
+          }
+          tl.to(el, { opacity: 0, x: -40, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, t1 - 0.22);
+        });
+        window.__timelines["titles"] = tl;
+      };
+      Promise.all([
+        document.fonts.load('italic 900 40px "Exo 2"'), document.fonts.load('italic 800 40px "Exo 2"'), document.fonts.load('normal 700 40px "Exo 2"'),
+        document.fonts.load('normal 900 40px "Noto Sans Georgian SC"', "ა"), document.fonts.load('normal 800 40px "Noto Sans Georgian"', "ა"),
+        document.fonts.load('normal 700 40px "Noto Sans Georgian"', "ა"),
+      ]).then(build, build);
+    })();
+  </script>
+</template>

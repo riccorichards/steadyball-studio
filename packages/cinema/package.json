@@ -1,0 +1,19 @@
+{
+  "name": "@pss/cinema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The cinematic reel library (docs/pm/specs/studio-library.md): the Pitch Map scene as a pure function of time, plays as data, and the shot list (cinematic.json) compiled into one reel.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": { "source": "./src/index.ts", "import": "./src/index.ts" }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "bundle": "tsup --config tsup.config.ts"
+  },
+  "dependencies": {
+    "@pss/schema": "workspace:*"
+  }
+}

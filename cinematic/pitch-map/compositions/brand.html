@@ -1,0 +1,36 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    #root { position: absolute; inset: 0; font-family: "Exo 2", sans-serif; }
+    /* Series rule (Ricco): every Pitch Map hook shows the logo small, top centre, from frame 1, and
+       the slogan fading in under it at about 1 s. Centred on x 510, the middle of the social safe
+       band (x 60-960); the top bar of Reels ends at y 210, so the logo starts at 222. */
+    #brand-logo { position: absolute; left: 462px; top: 222px; width: 96px; height: 96px; }
+    #brand-slogan {
+      position: absolute; left: 60px; width: 900px; top: 328px; text-align: center;
+      font-weight: 700; font-size: 32px; line-height: 1.2; letter-spacing: 0.02em; color: #b8aee8;
+    }
+    #root.ka #brand-slogan { font-family: "Noto Sans Georgian", sans-serif; font-size: 29px; line-height: 1.3; }
+  </style>
+  <div id="root" data-composition-id="brand" data-width="1080" data-height="1920">
+    <!-- the SteadyBall mark: vendor/steadyball/apps/mobile/assets/brand/mark.svg -->
+    <div id="brand-set" class="clip" data-start="0" data-duration="2.4">
+      <img id="brand-logo" src="assets/brand/mark.svg" alt="SteadyBall" />
+      <div id="brand-slogan"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // the slogan comes from copy.json (end.slogan); Georgian is never capitalised, so no caps here
+      const SB = window.SB;
+      document.getElementById("root").classList.add(SB.lang());
+      document.getElementById("brand-slogan").textContent = SB.copy().end.slogan;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#brand-logo", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+      tl.fromTo("#brand-slogan", { opacity: 0, y: 8, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "power2.out" }, 0.9);
+      tl.to(["#brand-logo", "#brand-slogan"], { opacity: 0, duration: 0.2, ease: "power2.in" }, 2.15);
+      window.__timelines["brand"] = tl;
+    })();
+  </script>
+</template>

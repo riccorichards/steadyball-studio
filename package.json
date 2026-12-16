@@ -20,7 +20,20 @@
     "reel": "node scripts/reel.mjs",
     "vendor:update": "git submodule update --init --remote vendor/steadyball && pnpm install",
     "voice": "tsx scripts/voice.ts",
-    "create-reel": "node scripts/create.mjs"
+    "translate": "tsx scripts/translate.ts",
+    "translate-copy": "tsx --conditions=source scripts/translate-copy.ts",
+    "create-reel": "node scripts/create.mjs",
+    "measure-story": "tsx scripts/measure-story.ts",
+    "check-reel": "tsx scripts/check-reel.ts",
+    "team-stats": "tsx scripts/team-stats.ts",
+    "check-cinematic": "tsx --conditions=source scripts/check-cinematic.ts",
+    "render-cinematic": "tsx --conditions=source scripts/render-cinematic.ts",
+    "cinema-catalog": "tsx --conditions=source scripts/cinema-catalog.ts",
+    "voice-cinematic": "tsx --conditions=source scripts/voice-cinematic.ts",
+    "make-cinematic": "tsx --conditions=source scripts/make-cinematic.ts",
+    "check-play": "tsx --conditions=source scripts/check-play.ts",
+    "check-director": "tsx --conditions=source scripts/check-director.ts",
+    "draft-reel": "tsx --conditions=source scripts/draft-reel.ts"
   },
   "devDependencies": {
     "@pss/checker": "workspace:^",

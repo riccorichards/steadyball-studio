@@ -1,0 +1,331 @@
+{
+  "kind": "play",
+  "start": {
+    "players": [
+      {
+        "id": "8",
+        "team": "home",
+        "number": 8,
+        "at": [
+          36,
+          56
+        ]
+      },
+      {
+        "id": "9",
+        "team": "home",
+        "number": 9,
+        "at": [
+          36,
+          73
+        ]
+      },
+      {
+        "id": "10",
+        "team": "home",
+        "number": 10,
+        "at": [
+          48,
+          68
+        ]
+      },
+      {
+        "id": "7",
+        "team": "home",
+        "number": 7,
+        "at": [
+          64,
+          64
+        ]
+      },
+      {
+        "id": "t6",
+        "team": "away",
+        "number": 6,
+        "at": [
+          35,
+          66.5
+        ]
+      },
+      {
+        "id": "t8",
+        "team": "away",
+        "number": 8,
+        "at": [
+          37,
+          66.5
+        ]
+      },
+      {
+        "id": "t2",
+        "team": "away",
+        "number": 2,
+        "at": [
+          10,
+          77
+        ]
+      },
+      {
+        "id": "t5",
+        "team": "away",
+        "number": 5,
+        "at": [
+          30,
+          78
+        ]
+      },
+      {
+        "id": "t4",
+        "team": "away",
+        "number": 4,
+        "at": [
+          39,
+          78
+        ]
+      },
+      {
+        "id": "t3",
+        "team": "away",
+        "number": 3,
+        "at": [
+          58,
+          77
+        ]
+      }
+    ]
+  },
+  "takes": {
+    "wing": {
+      "kind": "wrong",
+      "runs": {
+        "9": [
+          {
+            "to": [
+              38,
+              89
+            ],
+            "at": 2.8,
+            "d": 3.2,
+            "ease": "linear"
+          }
+        ],
+        "7": [
+          {
+            "to": [
+              64,
+              68
+            ],
+            "at": 0.3,
+            "d": 1,
+            "ease": "linear"
+          }
+        ],
+        "t4": [
+          {
+            "to": [
+              40,
+              90
+            ],
+            "at": 3.3,
+            "d": 2.4,
+            "ease": "linear"
+          }
+        ],
+        "t3": [
+          {
+            "to": [
+              60,
+              73
+            ],
+            "at": 2,
+            "d": 1.1,
+            "ease": "linear"
+          }
+        ]
+      },
+      "ball": [
+        {
+          "type": "pass",
+          "from": "8",
+          "to": [
+            64,
+            68
+          ],
+          "at": 0.3,
+          "d": 2.54,
+          "ease": "linear"
+        },
+        {
+          "type": "shot",
+          "from": "7",
+          "to": [
+            40,
+            90
+          ],
+          "at": 3.3,
+          "d": 2.7,
+          "ease": "linear",
+          "lift": 3,
+          "line": "dashed"
+        },
+        {
+          "type": "shot",
+          "from": "t4",
+          "to": [
+            52,
+            74
+          ],
+          "at": 6,
+          "d": 1,
+          "ease": "linear",
+          "lift": 4,
+          "line": "none"
+        }
+      ],
+      "focus": {
+        "players": [
+          "t4",
+          "9"
+        ],
+        "ball": false,
+        "marks": true
+      }
+    },
+    "centre": {
+      "kind": "wrong",
+      "runs": {
+        "t6": [
+          {
+            "to": [
+              36,
+              66.5
+            ],
+            "at": 0.3,
+            "d": 0.25,
+            "ease": "linear"
+          }
+        ]
+      },
+      "ball": [
+        {
+          "type": "pass",
+          "from": "8",
+          "to": [
+            36,
+            66.5
+          ],
+          "at": 0.3,
+          "d": 0.95,
+          "ease": "linear"
+        }
+      ],
+      "focus": {
+        "ball": true,
+        "marks": true
+      }
+    },
+    "half": {
+      "kind": "right",
+      "runs": {
+        "10": [
+          {
+            "to": [
+              48,
+              76
+            ],
+            "at": 0.3,
+            "d": 2,
+            "ease": "linear"
+          },
+          {
+            "to": [
+              49,
+              90
+            ],
+            "at": 2.42,
+            "d": 3.12,
+            "ease": "linear"
+          }
+        ],
+        "t8": [
+          {
+            "to": [
+              45,
+              79
+            ],
+            "at": 2.42,
+            "d": 3.29,
+            "ease": "linear"
+          }
+        ],
+        "t4": [
+          {
+            "to": [
+              43,
+              83
+            ],
+            "at": 2.42,
+            "d": 1.42,
+            "ease": "linear"
+          }
+        ],
+        "t3": [
+          {
+            "to": [
+              54,
+              84
+            ],
+            "at": 2.42,
+            "d": 1.8,
+            "ease": "linear"
+          }
+        ]
+      },
+      "ball": [
+        {
+          "type": "pass",
+          "from": "8",
+          "to": [
+            48,
+            76
+          ],
+          "at": 0.3,
+          "d": 2.12,
+          "ease": "linear"
+        },
+        {
+          "type": "dribble",
+          "by": "10",
+          "at": 2.42,
+          "d": 3.12,
+          "to": [
+            49,
+            90
+          ],
+          "ease": "linear"
+        }
+      ],
+      "focus": {
+        "players": [
+          "10"
+        ],
+        "ball": true,
+        "marks": true
+      }
+    }
+  },
+  "camera": {
+    "on": [
+      48,
+      72
+    ],
+    "yaw": 0,
+    "elev": 45,
+    "dist": 90
+  },
+  "meta": {
+    "by": "PM, from half-space-01-sweet-spot (wing, centre, half)",
+    "date": "2026-12-11",
+    "zone": "lane-right-half"
+  }
+}

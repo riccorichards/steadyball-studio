@@ -1,0 +1,659 @@
+{
+  "schemaVersion": 2,
+  "id": "cover-shadow-d1",
+  "version": 15,
+  "concept": "cover-shadow",
+  "depth": 1,
+  "ageBand": [
+    "junior",
+    "senior"
+  ],
+  "title": {
+    "ka": "დაფარვის ჩრდილი: დაინახე",
+    "en": "Cover shadow: see it",
+    "ru": "Теневое прикрытие: увидеть"
+  },
+  "status": "review",
+  "testOut": true,
+  "steps": [
+    {
+      "kind": "animation",
+      "scene": {
+        "view": "top",
+        "camera": {
+          "focus": {
+            "x0": 34,
+            "x1": 68,
+            "y0": 44,
+            "y1": 80
+          }
+        },
+        "players": [
+          {
+            "id": "a4",
+            "team": "away",
+            "number": 4,
+            "role": "CB",
+            "at": {
+              "x": 40,
+              "y": 74
+            },
+            "facing": 152
+          },
+          {
+            "id": "a6",
+            "team": "away",
+            "number": 6,
+            "role": "DM",
+            "at": {
+              "x": 50,
+              "y": 62
+            },
+            "facing": 180
+          },
+          {
+            "id": "a8",
+            "team": "away",
+            "number": 8,
+            "role": "CM",
+            "at": {
+              "x": 62,
+              "y": 50
+            },
+            "facing": -33
+          },
+          {
+            "id": "h10",
+            "team": "home",
+            "number": 10,
+            "role": "AM",
+            "at": {
+              "x": 46,
+              "y": 52
+            },
+            "facing": 0,
+            "highlight": true
+          }
+        ],
+        "ball": {
+          "holder": "a4"
+        }
+      },
+      "steps": [],
+      "story": [
+        {
+          "tag": "hook",
+          "title": {
+            "label": {
+              "ka": "დაფარვის ჩრდილი",
+              "en": "Cover shadow",
+              "ru": "Теневое прикрытие"
+            },
+            "l1": {
+              "ka": "შენს ჩრდილში",
+              "en": "A pass can't go",
+              "ru": "Пас не пройдёт"
+            },
+            "l2": {
+              "ka": "პასი ვერ გაივლის.",
+              "en": "through your shadow.",
+              "ru": "через твою тень."
+            },
+            "sub": {
+              "ka": "შენ მე-10 ხარ",
+              "en": "You're the 10",
+              "ru": "Ты десятый"
+            }
+          },
+          "script": [
+            {
+              "kind": "group",
+              "script": {
+                "mode": "parallel",
+                "steps": [
+                  {
+                    "kind": "pass",
+                    "from": "a4",
+                    "to": "a6",
+                    "ms": 1200
+                  },
+                  {
+                    "kind": "run_path",
+                    "who": "h10",
+                    "path": [
+                      {
+                        "x": 46,
+                        "y": 52
+                      },
+                      {
+                        "x": 52,
+                        "y": 53
+                      },
+                      {
+                        "x": 55.5,
+                        "y": 56.5
+                      },
+                      {
+                        "x": 54,
+                        "y": 58
+                      }
+                    ],
+                    "ms": 2100
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "freeze",
+              "ms": 1200
+            },
+            {
+              "kind": "pulse",
+              "who": [
+                "a8"
+              ],
+              "ms": 900
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 11
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            }
+          ],
+          "say": {
+            "ka": "ნახე, როგორ კეტავს შენი *ჩრდილი* პასს.",
+            "en": "Watch your *shadow* block a pass.",
+            "ru": "Смотри, как твоя *тень* закрывает пас."
+          }
+        },
+        {
+          "title": {
+            "label": {
+              "ka": "ეპიზოდი",
+              "en": "The play",
+              "ru": "Игровой момент"
+            },
+            "l1": {
+              "ka": "მათი მე-8",
+              "en": "Their 8",
+              "ru": "Их восьмой"
+            },
+            "l2": {
+              "ka": "თავისუფალია.",
+              "en": "is free.",
+              "ru": "свободен."
+            },
+            "sub": {
+              "ka": "მე-6 მას ეძებს",
+              "en": "The 6 wants to find him",
+              "ru": "Шестой хочет отдать ему"
+            }
+          },
+          "reset": true,
+          "script": [
+            {
+              "kind": "banner",
+              "phase": "defend",
+              "ms": 1400
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            },
+            {
+              "kind": "tag",
+              "on": "a8",
+              "text": {
+                "ka": "თავისუფალი",
+                "en": "Free",
+                "ru": "Свободен"
+              },
+              "tone": "bad"
+            }
+          ],
+          "say": {
+            "ka": "ბურთი მათ მე-4-ს აქვს. მათი *მე-8* თავისუფალია: მე-6-ს შეუძლია ერთი პასით მიაწოდოს.",
+            "en": "Their 4 has the ball. Their *8* is free, and the 6 can find him with one pass.",
+            "ru": "Мяч у их четвёртого. Их *восьмой* свободен, и шестой может найти его одним пасом."
+          }
+        },
+        {
+          "tag": "wrong",
+          "title": {
+            "label": {
+              "ka": "არასწორი სვლა",
+              "en": "Wrong move",
+              "ru": "Неверный ход"
+            },
+            "l1": {
+              "ka": "შენ გარბიხარ",
+              "en": "You run",
+              "ru": "Ты бежишь"
+            },
+            "l2": {
+              "ka": "პირდაპირ.",
+              "en": "straight.",
+              "ru": "прямо."
+            },
+            "sub": {
+              "ka": "ბურთს მე-8 იღებს",
+              "en": "The 8 gets the ball",
+              "ru": "Мяч получает восьмой"
+            },
+            "tone": "bad"
+          },
+          "script": [
+            {
+              "kind": "group",
+              "script": {
+                "mode": "parallel",
+                "steps": [
+                  {
+                    "kind": "pass",
+                    "from": "a4",
+                    "to": "a6",
+                    "ms": 1200
+                  },
+                  {
+                    "kind": "move",
+                    "who": "h10",
+                    "to": {
+                      "x": 48.2,
+                      "y": 57.4
+                    },
+                    "ms": 1300,
+                    "face": "ball"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "wait",
+              "ms": 500
+            },
+            {
+              "kind": "pass",
+              "from": "a6",
+              "to": "a8",
+              "ms": 1150
+            },
+            {
+              "kind": "wait",
+              "ms": 400
+            }
+          ],
+          "rewind": true,
+          "overlays": [
+            {
+              "kind": "arrow",
+              "from": "h10",
+              "to": {
+                "x": 48.2,
+                "y": 57.4
+              },
+              "style": "run",
+              "tone": "bad"
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            }
+          ],
+          "say": {
+            "ka": "მე-6-ისკენ *პირდაპირ* გარბიხარ და ბურთი შენს გვერდით მე-8-თან მიდის.",
+            "en": "You run *straight* at the 6, so the ball goes past you to the 8.",
+            "ru": "Ты бежишь *прямо* на шестого, и мяч уходит мимо тебя к восьмому."
+          }
+        },
+        {
+          "title": {
+            "label": {
+              "ka": "შენი არჩევანი",
+              "en": "Your call",
+              "ru": "Твой выбор"
+            },
+            "l1": {
+              "ka": "როგორ",
+              "en": "How do",
+              "ru": "Как"
+            },
+            "l2": {
+              "ka": "გაიქცევი?",
+              "en": "you run?",
+              "ru": "побежишь?"
+            },
+            "sub": {
+              "ka": "მე-4-ს ისევ ბურთი აქვს",
+              "en": "The 4 has the ball again",
+              "ru": "Мяч снова у четвёртого"
+            }
+          },
+          "reset": true,
+          "overlays": [
+            {
+              "kind": "lane",
+              "from": "a4",
+              "to": "a6"
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            }
+          ],
+          "predict": {
+            "question": {
+              "ka": "როგორ გაიქცევი მათი მე-6-ისკენ?",
+              "en": "How do you run at their 6?",
+              "ru": "Как побежишь на их шестого?"
+            },
+            "options": [
+              {
+                "text": {
+                  "ka": "რკალით გაიქეცი, რომ მე-8 დამალო",
+                  "en": "Curve your run to hide the 8",
+                  "ru": "Беги по дуге, чтобы спрятать восьмого"
+                },
+                "right": true
+              },
+              {
+                "text": {
+                  "ka": "პირდაპირ ბურთზე გაიქეცი",
+                  "en": "Run straight at the ball",
+                  "ru": "Беги прямо на мяч"
+                },
+                "right": false
+              },
+              {
+                "text": {
+                  "ka": "დამალე მე-4 შენს ჩრდილში",
+                  "en": "Hide the 4 in your shadow",
+                  "ru": "Спрячь четвёртого в своей тени"
+                },
+                "right": false
+              }
+            ]
+          },
+          "say": {
+            "ka": "*ისევ* თავიდან. ბურთი მე-4-ს აქვს, ახლა შენ აირჩიე.",
+            "en": "*Again.* The 4 has the ball, and now it's your call.",
+            "ru": "*Ещё раз.* Мяч у четвёртого, теперь выбирай ты."
+          }
+        },
+        {
+          "tag": "right",
+          "title": {
+            "label": {
+              "ka": "სწორი სვლა",
+              "en": "Smart move",
+              "ru": "Верный ход"
+            },
+            "l1": {
+              "ka": "რკალით",
+              "en": "Curve",
+              "ru": "Беги"
+            },
+            "l2": {
+              "ka": "გაიქეცი.",
+              "en": "your run.",
+              "ru": "по дуге."
+            },
+            "sub": {
+              "ka": "ბურთი, შენ, მათი მე-8 ერთ ხაზზე",
+              "en": "Ball, you, their 8 in one line",
+              "ru": "Мяч, ты, их восьмой на одной линии"
+            }
+          },
+          "script": [
+            {
+              "kind": "group",
+              "script": {
+                "mode": "parallel",
+                "steps": [
+                  {
+                    "kind": "pass",
+                    "from": "a4",
+                    "to": "a6",
+                    "ms": 1200
+                  },
+                  {
+                    "kind": "run_path",
+                    "who": "h10",
+                    "path": [
+                      {
+                        "x": 46,
+                        "y": 52
+                      },
+                      {
+                        "x": 52,
+                        "y": 53
+                      },
+                      {
+                        "x": 55.5,
+                        "y": 56.5
+                      },
+                      {
+                        "x": 54,
+                        "y": 58
+                      }
+                    ],
+                    "ms": 2100
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "freeze",
+              "ms": 1200
+            },
+            {
+              "kind": "pulse",
+              "who": [
+                "a8"
+              ],
+              "ms": 900
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "arrow",
+              "from": "h10",
+              "to": {
+                "x": 54,
+                "y": 58
+              },
+              "style": "run",
+              "bend": 4.5,
+              "tone": "good"
+            },
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 11
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            }
+          ],
+          "say": {
+            "ka": "რკალით გაიქეცი და ხაზზე დადექი. შენი *ჩრდილი* მე-8-ს მალავს.",
+            "en": "Curve your run onto the line. Your *shadow* hides the 8.",
+            "ru": "По дуге выйди на линию. Твоя *тень* прячет восьмого."
+          }
+        },
+        {
+          "tag": "right",
+          "title": {
+            "label": {
+              "ka": "შედეგი",
+              "en": "The result",
+              "ru": "Результат"
+            },
+            "l1": {
+              "ka": "შენი ჩრდილი",
+              "en": "Your shadow sends",
+              "ru": "Твоя тень"
+            },
+            "l2": {
+              "ka": "ბურთს უკან აბრუნებს.",
+              "en": "the ball back.",
+              "ru": "отправляет мяч назад."
+            },
+            "sub": {
+              "ka": "მე-8 დამალულია",
+              "en": "The 8 is hidden",
+              "ru": "Восьмой спрятан"
+            }
+          },
+          "script": [
+            {
+              "kind": "wait",
+              "ms": 500
+            },
+            {
+              "kind": "pass",
+              "from": "a6",
+              "to": "a4",
+              "ms": 1200
+            },
+            {
+              "kind": "wait",
+              "ms": 300
+            }
+          ],
+          "overlays": [
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 11
+            },
+            {
+              "kind": "tag",
+              "on": "a8",
+              "text": {
+                "ka": "დამალულია",
+                "en": "Hidden",
+                "ru": "Спрятан"
+              },
+              "tone": "good"
+            }
+          ],
+          "say": {
+            "ka": "მე-6 მე-8-ს ვერ პოულობს და ბურთს *უკან*, მე-4-ს აწვდის.",
+            "en": "The 6 can't find the 8, so he passes *back* to the 4.",
+            "ru": "Шестой не может найти восьмого и отдаёт *назад* четвёртому."
+          }
+        },
+        {
+          "tag": "rule",
+          "title": {
+            "label": {
+              "ka": "წესი",
+              "en": "The rule",
+              "ru": "Правило"
+            },
+            "l1": {
+              "ka": "რკალით გაიქეცი.",
+              "en": "Curve your run.",
+              "ru": "Беги по дуге."
+            },
+            "l2": {
+              "ka": "დამალე მე-8.",
+              "en": "Hide the 8.",
+              "ru": "Спрячь восьмого."
+            },
+            "sub": {
+              "ka": "შენი ჩრდილი წყვეტს, საით წავა ბურთი",
+              "en": "Your shadow decides where the ball goes",
+              "ru": "Твоя тень решает, куда пойдёт мяч"
+            }
+          },
+          "overlays": [
+            {
+              "kind": "arrow",
+              "from": {
+                "x": 46,
+                "y": 52
+              },
+              "to": {
+                "x": 54,
+                "y": 58
+              },
+              "style": "run",
+              "bend": 4.5,
+              "tone": "good"
+            },
+            {
+              "kind": "shadow",
+              "from": "h10",
+              "source": "ball",
+              "lengthM": 11
+            },
+            {
+              "kind": "lane",
+              "from": "a6",
+              "to": "a8"
+            }
+          ],
+          "say": {
+            "ka": "რკალით გაიქეცი და დამალე მე-8 შენს *ჩრდილში*.",
+            "en": "Curve your run and hide the 8 in your *shadow*.",
+            "ru": "Беги по дуге и спрячь восьмого в своей *тени*."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pp-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-mc-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-sm-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-fs-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pz-01"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pz-03"
+    },
+    {
+      "kind": "challenge",
+      "ref": "cover-shadow-d1-pz-04"
+    },
+    {
+      "kind": "mini_test",
+      "refs": [
+        "cover-shadow-d1-pp-02",
+        "cover-shadow-d1-mc-02",
+        "cover-shadow-d1-pz-02"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black_Italic.ttf"); font-weight: 900; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_800ExtraBold_Italic.ttf"); font-weight: 800; font-style: italic; }
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian SC"; src: url("assets/fonts/NotoSansGeorgianSemiCondensed-Black.ttf"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_800ExtraBold.ttf"); font-weight: 800; font-style: normal; }
+    @font-face { font-family: "Noto Sans Georgian"; src: url("assets/fonts/NotoSansGeorgian_700Bold.ttf"); font-weight: 700; font-style: normal; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Exo 2", sans-serif; }
+    /* no background: the pitch moves under the brand from frame 1 */
+    #live-open { position: absolute; inset: 0; }
+    #lo-flash { position: absolute; inset: 0; opacity: 0; }
+    .lo-shade { position: absolute; left: 0; width: 1080px; opacity: 0; }
+    #lo-shade-top { background: linear-gradient(180deg, rgba(18, 12, 51, 0.82) 0%, rgba(18, 12, 51, 0.6) 62%, rgba(18, 12, 51, 0) 100%); }
+    #lo-shade-bottom { background: linear-gradient(0deg, rgba(18, 12, 51, 0.82) 0%, rgba(18, 12, 51, 0.6) 62%, rgba(18, 12, 51, 0) 100%); }
+    .lo-group { position: absolute; inset: 0; }
+    .lo-group .p { position: absolute; text-align: center; white-space: nowrap; }
+    #lo-mark { position: absolute; }
+    .lo-word { font-weight: 900; font-style: normal; color: #ffffff; letter-spacing: 0; }
+    .lo-chip { font-weight: 800; font-style: italic; background: #45d6ff; color: #1b1446; letter-spacing: 0.08em; }
+    .lo-l1 { font-weight: 900; font-style: italic; color: #ffffff; text-shadow: 0 4px 0 rgba(18, 12, 51, 0.55); }
+    .lo-l2 { font-weight: 900; font-style: italic; color: #1b1446; }
+    .lo-l2 .bar { position: absolute; left: 0; top: 6%; width: 100%; height: 92%; transform-origin: 0 50%; }
+    .lo-l2 .txt { position: relative; }
+    .lo-w { display: inline-block; transform-origin: 50% 60%; }
+    /* the question and the slogan on the captions' navy plate (brand.ts TEXT_PLATE: the box includes it) */
+    .lo-sub { font-weight: 700; color: #ffffff; background: #120c33; }
+    .lo-slogan { font-weight: 700; color: #8fe6ff; background: #120c33; }
+    #root.ka .lo-chip { font-family: "Noto Sans Georgian", sans-serif; font-style: normal; letter-spacing: 0.02em; }
+    #root.ka .lo-l1, #root.ka .lo-l2 { font-family: "Noto Sans Georgian SC", sans-serif; font-style: normal; }
+    #root.ka .lo-sub, #root.ka .lo-slogan { font-family: "Noto Sans Georgian", sans-serif; }
+  </style>
+  <div id="root" data-composition-id="live-open" data-width="1080" data-height="1920">
+    <!-- The live open (docs/pm/specs/live-open.md): the brand over moving play. Every box from the
+         library's layout (packages/cinema/src/brand.ts, Cinema.liveOpenLayout), the boxes
+         check-cinematic measures; the colours from the reel's accent (prog.accent). Words: copy.json
+         open.label / l1 / l2 / sub and end.slogan. -->
+    <div id="live-open" class="clip" data-start="0" data-duration="3" data-layout-allow-overflow>
+      <div id="lo-flash"></div>
+      <div id="lo-shade-top" class="lo-shade"></div>
+      <div id="lo-shade-bottom" class="lo-shade"></div>
+      <div id="lo-top" class="lo-group"><img id="lo-mark" src="assets/brand/mark.svg" alt="SteadyBall" /></div>
+      <div id="lo-bottom" class="lo-group"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const SB = window.SB, copy = SB.copy(), lang = SB.lang(), ka = lang === "ka";
+      const root = document.getElementById("root");
+      root.classList.add(lang);
+      const prog = Cinema.compile(window.SB_SHOTS, { copy });
+      const D = prog.brand.liveOpen ? prog.brand.liveOpen.d : Cinema.LIVE.seconds;
+      const str = (k) => (typeof Cinema.copyAt(copy, k) === "string" ? Cinema.copyAt(copy, k) : "");
+      const ctx = document.createElement("canvas").getContext("2d");
+      const measure = (face, text, px) => ((ctx.font = Cinema.faceFont(face, px, lang)), ctx.measureText(text).width);
+      const place = (el, b) => Object.assign(el.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px", lineHeight: b.h + "px" });
+      const part = (group, cls, line) => {
+        const el = document.createElement("div");
+        el.className = "p " + cls;
+        el.style.fontSize = line.size + "px";
+        place(el, line.box);
+        group.appendChild(el);
+        return el;
+      };
+      /** a line's words, each in its own span (they slam in one by one) */
+      const wordsInto = (el, text) => {
+        const ws = [];
+        text.split(" ").forEach((w, i) => {
+          if (i) el.appendChild(document.createTextNode(" "));
+          const s = document.createElement("span");
+          s.className = "lo-w";
+          s.textContent = w;
+          el.appendChild(s);
+          ws.push(s);
+        });
+        return ws;
+      };
+
+      const build = () => {
+        const L = Cinema.liveOpenLayout({ label: str("open.label"), l1: str("open.l1"), l2: str("open.l2"), sub: str("open.sub"), slogan: str("end.slogan") }, lang, measure);
+        const top = document.getElementById("lo-top"), bottom = document.getElementById("lo-bottom");
+        const flash = document.getElementById("lo-flash");
+        flash.style.background = `radial-gradient(ellipse 80% 70% at 50% 45%, ${prog.accent}55 10%, ${prog.accent} 100%)`;
+        place(document.getElementById("lo-shade-top"), L.shades.top);
+        place(document.getElementById("lo-shade-bottom"), L.shades.bottom);
+        const mark = document.getElementById("lo-mark");
+        Object.assign(mark.style, { left: L.lockup.mark.x + "px", top: L.lockup.mark.y + "px", width: L.lockup.mark.w + "px", height: L.lockup.mark.h + "px" });
+        const word = part(top, "lo-word", L.lockup.word);
+        word.textContent = L.lockup.word.text;
+        const chip = L.chip ? part(top, "lo-chip", L.chip) : null;
+        if (chip) (chip.textContent = L.chip.text), Object.assign(chip.style, { background: prog.accent, color: prog.accentInk });
+        const words = [];
+        L.l1.forEach((ln) => words.push(...wordsInto(part(top, "lo-l1", ln), ln.text)));
+        const firstL2 = words.length;
+        const bars = L.l2.map((ln) => {
+          const el = part(top, "lo-l2", ln);
+          el.innerHTML = '<span class="bar"></span><span class="txt"></span>';
+          el.querySelector(".bar").style.background = prog.accent;
+          el.querySelector(".txt").style.color = prog.accentInk;
+          words.push(...wordsInto(el.querySelector(".txt"), ln.text));
+          return el.querySelector(".bar");
+        });
+        const sub = L.sub.map((ln) => ((part(bottom, "lo-sub", ln).textContent = ln.text), bottom.lastChild));
+        const slogan = L.slogan.map((ln) => ((part(bottom, "lo-slogan", ln).textContent = ln.text), bottom.lastChild));
+
+        // the entrance, all in by Cinema.LIVE.readableBy (0.4 s): the accent flash at 0, the logo drops
+        // in, the topic slams in word by word (1.25 -> 1, a small overshoot), the bar wipes in behind
+        // open.l2, the question and slogan fade up last; at the end the group leaves up and out
+        const S = Cinema.LIVE.slam, at = Cinema.slamTimes(words.length);
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(flash, { opacity: 0.6 }, { opacity: 0, duration: 0.22, ease: "power2.out" }, 0);
+        tl.fromTo(".lo-shade", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 0);
+        tl.fromTo([mark, word], { y: -70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "back.out(1.6)" }, 0);
+        if (chip) tl.fromTo(chip, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.16, ease: "expo.out" }, 0.06);
+        words.forEach((w, i) => {
+          tl.fromTo(w, { scale: S.from }, { scale: 1, duration: S.settle, ease: "back.out(2.2)" }, at[i]);
+          tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: S.fade, ease: "none" }, at[i]);
+        });
+        if (bars.length) tl.fromTo(bars, { scaleX: 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: 0.16, ease: "expo.out" }, Math.max(0, (at[firstL2] ?? 0.1) - 0.04));
+        if (sub.length) tl.fromTo(sub, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.2);
+        tl.fromTo(slogan, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.24);
+        const out = Math.max(0.6, D - Cinema.LIVE.leave);
+        tl.to([top, bottom], { y: -90, opacity: 0, duration: Cinema.LIVE.leave, ease: "power2.in" }, out);
+        tl.to(".lo-shade", { opacity: 0, duration: Cinema.LIVE.leave, ease: "power2.in" }, out);
+        window.__timelines["live-open"] = tl;
+      };
+      Promise.all([
+        document.fonts.load('normal 900 40px "Exo 2"'), document.fonts.load('italic 900 40px "Exo 2"'),
+        document.fonts.load('italic 800 40px "Exo 2"'), document.fonts.load('normal 700 40px "Exo 2"'),
+        document.fonts.load('normal 900 40px "Noto Sans Georgian SC"', "ა"), document.fonts.load('normal 800 40px "Noto Sans Georgian"', "ა"),
+        document.fonts.load('normal 700 40px "Noto Sans Georgian"', "ა"),
+      ]).then(build, build);
+    })();
+  </script>
+</template>

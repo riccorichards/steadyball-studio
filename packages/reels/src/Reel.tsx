@@ -28,6 +28,13 @@ import {
   type Voices,
 } from "./plan.ts";
 import { StageView, stageOf } from "./stage.tsx";
+import {
+  caps,
+  chaptersOf,
+  questionLines,
+  wordSizes,
+  type Chapter,
+} from "./layout.ts";
 
 /**
  * A reel in the reels' look (E312): the 3D stage fills the frame and fades into the violet sky,
@@ -68,7 +75,6 @@ const C = {
 } as const;
 const s = (lang: Lang, key: string) =>
   (STRINGS[lang] as Record<string, string>)[key] ?? key;
-const caps = (lang: Lang, t: string) => (lang === "ka" ? t : t.toUpperCase());
 const body = (lang: Lang) =>
   lang === "ka" ? "'Noto Sans Georgian', sans-serif" : "'Exo 2', sans-serif";
 
@@ -107,49 +113,23 @@ const mix = (a: string, b: string, u: number) => {
 
 /* ── chapter titles ── */
 
-interface Chapter {
-  from: number;
-  to: number;
-  first: boolean;
-  last: boolean;
-  label: string;
-  l1: string;
-  l2: string;
-  sub: string;
-  bad: boolean;
-}
-function chaptersOf(plan: ReelPlan, lang: Lang): Chapter[] {
-  const titled = plan.beats.filter((b) => b.played.beat.title);
-  const outro = plan.total - plan.outroMs;
-  return titled.map((b, i) => {
-    const tt = b.played.beat.title!;
-    const next = titled[i + 1];
-    return {
-      from: i === 0 ? 0 : b.start,
-      to: next ? next.start : outro,
-      first: i === 0,
-      last: !next,
-      label: caps(lang, tt.label ? pick(tt.label, lang) : plan.title),
-      l1: caps(lang, pick(tt.l1, lang)),
-      l2: caps(lang, pick(tt.l2, lang)),
-      sub: tt.sub ? caps(lang, pick(tt.sub, lang)) : "",
-      bad: tt.tone === "bad",
-    };
-  });
-}
-/** One size per chapter, both lines inside 730 px (an estimate of the glyphs' widths). */
-const fitSize = (lang: Lang, lines: string[]) => {
-  const base = lang === "ka" ? 104 : 112;
-  const em = lang === "ka" ? 0.6 : 0.56;
-  const longest = Math.max(...lines.map((l) => l.length), 1);
-  return Math.min(base, Math.floor(730 / (longest * em)));
-};
+/* The chapters, and every word's size (the largest that keeps the beat's players, the ball and its
+   key drawings clear, docs/pm/specs/no-cover.md), come from layout.ts: the checker measures the same. */
 
-function Title({ c, t, lang }: { c: Chapter; t: number; lang: Lang }) {
+function Title({
+  c,
+  t,
+  lang,
+  size,
+}: {
+  c: Chapter;
+  t: number;
+  lang: Lang;
+  size: number;
+}) {
   if (t < c.from || t >= c.to) return null;
   const st = c.first ? c.from : c.from + 80;
   const out = c.last ? 0 : p2In(prog(t, c.to - 220, 200));
-  const size = fitSize(lang, [c.l1, c.l2]);
   const ka = lang === "ka";
   const head = ka
     ? "'Noto Sans Georgian SC', sans-serif"
@@ -297,7 +277,17 @@ function Unbroken({ text }: { text: string }) {
   );
 }
 
-function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
+function Caption({
+  b,
+  t,
+  lang,
+  px,
+}: {
+  b: ReelBeat;
+  t: number;
+  lang: Lang;
+  px: number;
+}) {
   const from = b.start + 150;
   const to = b.askAt ?? b.end;
   if (t < from || t >= to) return null;
@@ -330,8 +320,10 @@ function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
           color: C.ink,
           fontFamily: body(lang),
           fontWeight: 700,
-          fontSize: ka ? 38 : 42,
+          fontSize: px,
           lineHeight: ka ? 1.32 : 1.18,
+          // even lines: never a lone last word ("pass.")
+          textWrap: "balance",
           opacity: u * (1 - out),
           filter: `blur(${(1 - u) * 6}px)`,
           transform: `skewX(${(1 - u) * -6}deg)`,
@@ -374,21 +366,26 @@ function Caption({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
 
 /* ── the question: a chapter of its own, three answers, a 5…1 countdown, the right one lights ── */
 
-function Question({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
+function Question({
+  b,
+  t,
+  lang,
+  size,
+  px,
+}: {
+  b: ReelBeat;
+  t: number;
+  lang: Lang;
+  size: number;
+  px: number;
+}) {
   const q = b.played.beat.predict;
   if (!q || b.askAt === null || t < b.askAt || t >= b.end) return null;
   const ka = lang === "ka";
   const st = b.askAt;
   const label = expoOut(prog(t, st, 300));
-  const head = caps(lang, pick(q.question, lang));
-  const words = head.split(" ");
   // two lines at most: split the question near its middle
-  const cut = Math.max(1, Math.round(words.length / 2));
-  const lines =
-    words.length > 3
-      ? [words.slice(0, cut).join(" "), words.slice(cut).join(" ")]
-      : [head];
-  const size = Math.min(84, fitSize(lang, lines));
+  const lines = questionLines(b, lang);
   const revealed = b.revealAt !== null && t >= b.revealAt;
   const left = b.revealAt !== null ? Math.ceil((b.revealAt - t) / 1000) : 0;
   const counting =
@@ -471,7 +468,7 @@ function Question({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
                 padding: "12px 22px 14px 12px",
                 fontFamily: body(lang),
                 fontWeight: 700,
-                fontSize: ka ? 34 : 38,
+                fontSize: px,
                 lineHeight: 1.15,
                 opacity: clamp01(u) * (dim ? 0.4 : 1),
                 transform: `translateX(${(1 - Math.min(1, u)) * -30}px) scale(${pop})`,
@@ -494,7 +491,9 @@ function Question({ b, t, lang }: { b: ReelBeat; t: number; lang: Lang }) {
               >
                 {"ABC"[i]}
               </span>
-              <span>{pick(o.text, lang)}</span>
+              <span style={{ textWrap: "balance" }}>
+                {pick(o.text, lang)}
+              </span>
             </div>
           );
         })}
@@ -747,7 +746,8 @@ export const Reel: React.FC<ReelProps> = (props) => {
   const outro = t >= outroStart;
   const st = intro ? b.start : t;
   const pic = stageOf(plan, b, st);
-  const chapters = chaptersOf(plan, lang);
+  const chapters = chaptersOf(plan);
+  const sizes = wordSizes(plan);
   const asking = b.askAt !== null && t >= b.askAt;
 
   return (
@@ -755,9 +755,27 @@ export const Reel: React.FC<ReelProps> = (props) => {
       {t < outroStart + 600 && <StageView pic={pic} lang={lang} />}
       {!outro &&
         !asking &&
-        chapters.map((c, i) => <Title key={i} c={c} t={t} lang={lang} />)}
-      {!outro && !intro && <Caption b={b} t={t} lang={lang} />}
-      {!outro && <Question b={b} t={t} lang={lang} />}
+        chapters.map((c, i) => (
+          <Title
+            key={i}
+            c={c}
+            t={t}
+            lang={lang}
+            size={sizes.title.get(c.beat.index)!}
+          />
+        ))}
+      {!outro && !intro && (
+        <Caption b={b} t={t} lang={lang} px={sizes.caption.get(b.index)!} />
+      )}
+      {!outro && sizes.question.has(b.index) && (
+        <Question
+          b={b}
+          t={t}
+          lang={lang}
+          size={sizes.question.get(b.index)!.head}
+          px={sizes.question.get(b.index)!.answer}
+        />
+      )}
       {outro && <EndCard t={t - outroStart} lang={lang} />}
       {/* sound: the pitch's own cues, answers, voices */}
       {plan.beats.flatMap((rb) =>

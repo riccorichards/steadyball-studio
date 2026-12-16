@@ -1,0 +1,37 @@
+<template>
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("assets/fonts/Exo2_900Black.ttf"); font-weight: 900; font-style: normal; }
+    #root { position: absolute; inset: 0; font-family: "Exo 2", sans-serif; }
+    #corner-logo { position: absolute; inset: 0; opacity: 0; filter: drop-shadow(0 2px 5px rgba(18, 12, 51, 0.7)); }
+    #corner-mark { position: absolute; }
+    #corner-word { position: absolute; font-weight: 900; font-style: normal; color: #ffffff; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="corner" data-width="1080" data-height="1920">
+    <!-- The corner logo (docs/pm/specs/brand-open.md): the mark and "SteadyBall", top-left, inside the
+         safe area, from the end of the open card to the end card. Box: Cinema.cornerLayout (brand.ts),
+         the box check-cinematic measures against the titles, plates and captions. -->
+    <div id="corner-logo" class="clip" data-start="0" data-duration="3600">
+      <img id="corner-mark" src="assets/brand/mark.svg" alt="SteadyBall" />
+      <div id="corner-word">SteadyBall</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const measure = (_face, text, px) => ((ctx.font = `normal 900 ${px}px "Exo 2"`), ctx.measureText(text).width);
+      const build = () => {
+        const L = Cinema.cornerLayout(measure);
+        const box = (el, b) => Object.assign(el.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" });
+        box(document.getElementById("corner-mark"), L.mark);
+        const word = document.getElementById("corner-word");
+        box(word, L.word.box);
+        Object.assign(word.style, { fontSize: L.word.size + "px", lineHeight: L.word.box.h + "px" });
+        // a 0.3 s fade-in to 85 %, then still
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#corner-logo", { opacity: 0 }, { opacity: Cinema.CORNER.opacity, duration: Cinema.CORNER.fade, ease: "power2.out" }, 0);
+        window.__timelines["corner"] = tl;
+      };
+      document.fonts.load('normal 900 40px "Exo 2"').then(build, build);
+    })();
+  </script>
+</template>
