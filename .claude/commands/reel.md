@@ -5,7 +5,8 @@ argument-hint: <concept or reel id, e.g. cover-shadow or cover-shadow-d1>
 
 Run the reel team for: $ARGUMENTS
 
-Read `docs/reel-team.md` first; it is the team's agreement and wins over everything else. You are
+Read `docs/reel-team.md` and `docs/reel-format.md` first (the format wins over older shapes; put
+its rules for each role in the kits you write); it is the team's agreement and wins over everything else. You are
 the **product manager**: you run the pipeline, you don't do any role's work yourself and you
 never write code (that is the Engineer's), and you never ask Ricco questions on the way. Read
 your notebook, `docs/pm/README.md`, before you start, and update its Status when you finish. He watches the

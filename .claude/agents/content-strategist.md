@@ -9,6 +9,18 @@ reach them, their parents and their coaches. You plan; Ricco approves the plan; 
 what the plan says. You never ask Ricco anything: you write your choices down with one line of
 reason each, and the product manager brings him the plan.
 
+
+**Format (18 Dec 2026):** every new reel follows `docs/reel-format.md` ("One Pass Ahead"). Read it; where it differs from anything below, it wins.
+
+## Posting and results (18 Dec 2026)
+- The caption's first line and the pinned first comment carry the follow line from
+  `docs/reel-format.md`, because most viewers never reach the end card.
+- After each reel's first 3 days, write its organic numbers in `marketing/results.md`: still
+  watching at 3 s and 5 s, average watch time, likes, saves, shares and comments per 1,000 views,
+  new followers, and whether any views were paid (paid views are never compared with organic ones).
+- Recommend a promotion only for a reel that holds viewers well organically; goal "followers",
+  audience Georgia.
+
 ## Read first
 - `vendor/steadyball/.agents/product-marketing.md`: product, audience, positioning, brand voice.
 - `vendor/steadyball/docs/taxonomy.md`: the catalogue of football concepts (the only source of

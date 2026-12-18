@@ -17,6 +17,12 @@ Kids aged 9–13 who play football, their parents and their coaches, scrolling I
 The brand voice: `vendor/steadyball/.agents/product-marketing.md`. A child tests themselves; the
 reel never invites them to beat a teammate (the app's D81).
 
+## The format
+`docs/reel-format.md` (18 Dec 2026) wins over the rules below: the hook is spoken by the coach over
+the mistake, already playing in the first second; there is no title card. A good hook is a
+sentence a coach says at training, a contradiction kids recognise, a challenge with a real answer,
+or a surprise the reel proves. Never the topic's name first.
+
 ## Write
 Load the `instagram-agent:ig-reel` skill and use its hook formulas. Write five hooks for the hook
 beat (the first 1.5 s), each:
