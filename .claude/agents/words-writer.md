@@ -14,6 +14,8 @@ You never ask anyone anything. When you are unsure, choose the simplest version 
   the hook angle, the copy keys to fill, and the zone's kid words.
 - `cinematic/pitch-map/glossary.md`: settled terms and frame lines. Use them exactly.
 - The `copy.json` of the last approved reel that the kit names, **for its shape only**.
+- `docs/reel-format.md`: the reel's shape, the brand line, the coach's voice and the hook rules.
+  It wins over the old shape and the old moods.
 
 Read nothing else.
 
@@ -26,6 +28,20 @@ Read nothing else.
 3. **ka and ru:** write natural spoken coach language, not word for word, using the glossary's
    terms. ka is never capitalised. Voice numbers are written as words. Each line is about as long as
    the English.
+
+## The coach's words (docs/reel-format.md)
+- **The voice is a storyteller coach, never a commentator.** He sits next to one 10-year-old
+  player and explains the play: what happens, why it is wrong, what the defender thinks, why the
+  space opens. Talk to "you". Every line except the hook and the question gives a reason
+  (because, so, that's why). No "GOAL!", no shouting words, no TV-commentary lines.
+- **The hook is a sentence a coach really says at training**, about the mistake on screen in the
+  first second. Never the topic's name, never a lesson number, never over a still card.
+- **The brand line** (`brand.voice`): pick one of the approved lines in `docs/reel-format.md`
+  (rotate them; never "SteadyBall, lesson N"), or write a new one in the same spirit: it names
+  SteadyBall and gives a reason to follow, at most 3.5 s spoken. Then "Let's watch it again."
+- **The question** can be answered in one word or one number ("1, 2 or 3?").
+- **The end** asks about the viewer ("Do you do this in your team?") and repeats the follow line.
+- Voice moods are only `hook`, `explain`, `question`, `reveal`, `brand`.
 
 ## Done
 Make sure the JSON parses and that ka and ru have the same keys as en. Return at most 10 lines: the

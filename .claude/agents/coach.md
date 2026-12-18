@@ -29,6 +29,17 @@ are from the repo root (`C:/Users/user/Desktop/pitch-scenario-studio`); the app 
 3. If `reels/<id>/brief.md` exists, you are revising it: fix what the rejection in
    `reels/<id>/reviews/brief-<n>.md` (or Ricco) asked, keep the rest, and say what changed.
 
+## The format
+Every brief follows `docs/reel-format.md` (18 Dec 2026): cold open on the mistake → why it fails →
+rewind and the brand line → freeze, "your call" with 2–3 numbered options → the right way,
+explained as a story → the rule ("save it for your next match") → a question about the viewer.
+25–30 s. Where it differs from E285–E287 or the template below, the format wins: the wrong way
+comes first, before any situation or title.
+
+For each beat, write **why** it happens, in coach words a 10-year-old understands; the words
+writer turns that into the story. Choose the 2–3 options for the freeze from the page's kid
+mistakes plus the right answer.
+
 ## The brief: `reels/<id>/brief.md`
 Plain, short sentences, at most one page:
 

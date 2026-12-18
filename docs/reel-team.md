@@ -23,6 +23,13 @@ A team fixes this in four ways:
   watches the finished reel and tells the product manager what he thinks; he can overrule anything
   at any time.
 
+## The format (18 December 2026)
+
+Every new reel follows `docs/reel-format.md`, "One Pass Ahead": cold open on the mistake, the
+brand line at the rewind, a freeze with numbered options, the right way explained by a
+storyteller coach (never a commentator), a rule worth saving, and a question about the viewer,
+in 25–30 s. It replaces the brand open (11 Dec) and the live open (14 Dec) for new reels.
+
 ## Four rules for everyone
 
 1. **One engine, no code per reel.** The Studio renders every reel and lesson from one lesson JSON.
