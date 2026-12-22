@@ -73,7 +73,7 @@ describe("draft-reel: the default format", () => {
     expect(beat("half-n2").shot).toMatchObject({ type: "push-in", elev: DRAFT.closeup.elev, dist: DRAFT.closeup.dist });
     const spot = (beat("half-n2").shot as { on: [number, number] }).on;
     expect(Math.hypot(spot[0] - ten.pos(n2.start)[0], spot[1] - ten.pos(n2.start)[1])).toBeLessThan(0.3);
-    expect(ten.action(n2.start)).toBeCloseTo(2.1, 1);
+    expect(ten.action!(n2.start)).toBeCloseTo(2.1, 1);
     expect(cp.slowmo.some(([a, b]) => a < n2.start && b > n2.start)).toBe(true);
     // n3: rewind to here and follow #8 = a follow shot (on a beat whose play started earlier), and the replay
     expect(beat("half-n3").shot).toEqual({ type: "follow", player: "8" });

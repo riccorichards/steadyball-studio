@@ -238,6 +238,11 @@ export const LessonSchema = z.strictObject({
   stages: z.array(StageSchema).max(MAX_STAGES - 1).optional(),
   /** Plays after the last stage is solved: the cinematic ending. */
   finale: ScriptSchema.optional(),
+  /**
+   * The app's puzzle file (schemaVersion 2) this lesson was opened from (D24). The Studio edits the
+   * lesson and writes the changes back into this file, so what it can't show is never lost.
+   */
+  app: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type Lesson = z.infer<typeof LessonSchema>;

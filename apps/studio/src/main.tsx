@@ -8,6 +8,8 @@ import {
   type Lesson,
   type Template,
 } from "@pss/schema";
+import conceptSeed from "../../../vendor/steadyball/supabase/seed/concepts.json";
+import { appBridge } from "./app-bridge";
 
 // The reference lessons and templates in the repo, offered under Open → Examples and New.
 const examples: Lesson[] = Object.values(
@@ -29,7 +31,11 @@ const templates: Template[] = Object.values(
   return r.ok ? [r.value] : [];
 });
 
-const adapters = { storage: localAdapter() };
+const adapters = {
+  storage: localAdapter(),
+  // D24: the app's puzzle files, its checker, and its own puzzle screen for the Play-test.
+  app: appBridge({ testUrl: "/app-player.html", concepts: conceptSeed.concepts }),
+};
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

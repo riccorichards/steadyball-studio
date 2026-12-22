@@ -7,6 +7,7 @@ Author tactical football micro-lessons on a 2D pitch and export them as validate
 Needs Node 20+ and pnpm 9 (`npm install -g pnpm@9`).
 
 ```
+git submodule update --init    # the app's code, which the Play-test runs
 pnpm install
 pnpm verify      # type-check, layer rules, all tests
 ```
@@ -24,7 +25,11 @@ Open the Studio (the coach's editor) on a laptop:
 pnpm studio
 ```
 
-`docs/studio-guide.md` walks through building a lesson.
+`docs/studio-guide.md` walks through building a lesson. The Play-test runs the app's own puzzle
+screen from `vendor/steadyball` (D24).
+
+Get the latest Studio, with the app version it was tested with: `pnpm studio:update`. When the app
+itself has changed since then: `pnpm vendor:update`, then `pnpm verify`.
 
 Play the lessons in the player preview:
 

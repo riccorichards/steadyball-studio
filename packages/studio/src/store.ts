@@ -43,6 +43,8 @@ export interface StudioState {
   /** Timeline scrub position (ms). */
   time: number;
   notes: string[];
+  /** Ids of the files opened together, in order (Import JSON with several files). */
+  pack: string[];
 
   /** Apply an edit to the current stage. `live` updates during a drag reuse the history entry made by `beginGesture`. */
   apply(fn: (l: Lesson) => Lesson, opts?: { live?: boolean }): void;
@@ -62,6 +64,7 @@ export interface StudioState {
   setScriptKey(k: ScriptKey): void;
   setTime(ms: number): void;
   clearNotes(): void;
+  setPack(ids: string[]): void;
 }
 
 export type StudioStore = StoreApi<StudioState>;
@@ -86,6 +89,7 @@ export function createStudioStore(initial: Lesson = blankLesson()): StudioStore 
     scriptKey: "intro",
     time: 0,
     notes: [],
+    pack: [],
 
     apply(fn, opts) {
       const { doc, lesson, stage, past } = get();
@@ -156,6 +160,7 @@ export function createStudioStore(initial: Lesson = blankLesson()): StudioStore 
     setScriptKey: (scriptKey) => set({ scriptKey, time: 0 }),
     setTime: (time) => set({ time: Math.max(0, time) }),
     clearNotes: () => set({ notes: [] }),
+    setPack: (pack) => set({ pack }),
   }));
 }
 

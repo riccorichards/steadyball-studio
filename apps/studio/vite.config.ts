@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { reelRunner } from "./reel-runner";
 import { teamApi } from "./team-api";
 import { playbookApi } from "./playbook-api";
+import { appRuntime, workletsPlugin } from "./app-runtime";
 import { fileURLToPath } from "node:url";
 import { existsSync, readdirSync } from "node:fs";
 
@@ -17,7 +18,9 @@ const alias = Object.fromEntries(
 export default defineConfig({
   // reelRunner: the Reels page's "Create MP4" (local dev server only, E318)
   plugins: [
-    react(),
+    // appRuntime: the test phone runs the app's own puzzle screen (D24)
+    appRuntime(fileURLToPath(new URL("../../", import.meta.url))),
+    react({ babel: (id) => ({ plugins: /vendor[\\/]steadyball[\\/]apps[\\/]mobile/.test(id) ? [workletsPlugin] : [] }) }),
     reelRunner(fileURLToPath(new URL("../../", import.meta.url))),
     // teamApi: the Team page's numbers (docs/pm/specs/team-dashboard.md)
     teamApi(fileURLToPath(new URL("../../", import.meta.url))),
@@ -31,6 +34,7 @@ export default defineConfig({
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         reels: fileURLToPath(new URL("./reels.html", import.meta.url)),
         team: fileURLToPath(new URL("./team.html", import.meta.url)),
+        "app-player": fileURLToPath(new URL("./app-player.html", import.meta.url)),
         playbook: fileURLToPath(new URL("./playbook.html", import.meta.url)),
       },
     },

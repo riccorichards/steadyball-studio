@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 2,
+  "id": "be-a-good-option-l01-1",
+  "version": 1,
+  "meta": {
+    "title": {
+      "ka": "გამოდი ჩრდილიდან",
+      "en": "Step out of the shadow",
+      "ru": "Выйди из тени",
+      "tr": "Gölgeden çık"
+    },
+    "concept": "be-a-good-option",
+    "depth": 1,
+    "difficulty": 3,
+    "format": "pitch_puzzle",
+    "scaffolding": "open",
+    "perspective": "attack",
+    "pitchFormat": "11v11",
+    "positions": [
+      "DM"
+    ],
+    "taxonomy": {
+      "moment": "in_possession",
+      "phase": "build_up",
+      "principles": [
+        "support",
+        "mobility"
+      ],
+      "zone": {
+        "third": "defensive",
+        "lane": "centre"
+      },
+      "side": "centre"
+    },
+    "description": "Centre-back has the ball; the 6 hides behind their striker and must step out to either side.",
+    "energyCost": 5,
+    "status": "draft",
+    "source": "ai",
+    "decisionMaker": {
+      "group": "midfield",
+      "position": "DM"
+    }
+  },
+  "scene": {
+    "view": "top",
+    "camera": {
+      "focus": {
+        "x0": 20,
+        "x1": 82,
+        "y0": 8,
+        "y1": 56
+      }
+    },
+    "players": [
+      {
+        "id": "h4",
+        "team": "home",
+        "number": 4,
+        "role": "CB",
+        "at": {
+          "x": 50.0,
+          "y": 14.0
+        },
+        "facing": 0
+      },
+      {
+        "id": "h6",
+        "team": "home",
+        "number": 6,
+        "role": "DM",
+        "at": {
+          "x": 50.0,
+          "y": 40.0
+        },
+        "facing": 180,
+        "highlight": true
+      },
+      {
+        "id": "h3",
+        "team": "home",
+        "number": 3,
+        "role": "FB",
+        "at": {
+          "x": 22.0,
+          "y": 26.0
+        },
+        "facing": 123
+      },
+      {
+        "id": "a9",
+        "team": "away",
+        "number": 9,
+        "role": "ST",
+        "at": {
+          "x": 50,
+          "y": 30
+        },
+        "facing": 180
+      },
+      {
+        "id": "a10",
+        "team": "away",
+        "number": 10,
+        "role": "AM",
+        "at": {
+          "x": 62.0,
+          "y": 46.0
+        },
+        "facing": -166
+      }
+    ],
+    "ball": {
+      "holder": "h4"
+    }
+  },
+  "intro": {
+    "mode": "sequential",
+    "steps": [
+      {
+        "kind": "wait",
+        "ms": 300
+      },
+      {
+        "kind": "move",
+        "who": "a9",
+        "to": {
+          "x": 50.0,
+          "y": 27.0
+        },
+        "ms": 629,
+        "face": "ball"
+      },
+      {
+        "kind": "wait",
+        "ms": 200
+      }
+    ]
+  },
+  "interaction": {
+    "type": "draw_run",
+    "who": [
+      "h6"
+    ],
+    "path": {
+      "maxLengthM": 22,
+      "runSpeedMps": 6
+    }
+  },
+  "rules": [
+    {
+      "type": "path_clear",
+      "failKey": "bump",
+      "mistakeTag": "too_close_to_marker",
+      "params": {
+        "who": "h6",
+        "minM": 1
+      }
+    },
+    {
+      "type": "out_of_shadow",
+      "failKey": "hid_a9",
+      "mistakeTag": "pass_lane_blocked",
+      "params": {
+        "who": "h6",
+        "presser": "a9",
+        "lengthM": 30,
+        "halfAngle": 20
+      }
+    },
+    {
+      "type": "out_of_shadow",
+      "failKey": "hid_a10",
+      "mistakeTag": "pass_lane_blocked",
+      "params": {
+        "who": "h6",
+        "presser": "a10",
+        "lengthM": 30,
+        "halfAngle": 20
+      }
+    },
+    {
+      "type": "lane_open",
+      "failKey": "hid",
+      "mistakeTag": "pass_lane_blocked",
+      "params": {
+        "from": "h4",
+        "to": "h6"
+      }
+    },
+    {
+      "type": "min_distance",
+      "failKey": "close",
+      "mistakeTag": "too_close_to_marker",
+      "params": {
+        "who": "h6",
+        "m": 8,
+        "from": [
+          "h4",
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "max_distance",
+      "failKey": "far",
+      "mistakeTag": "too_far",
+      "params": {
+        "who": "h6",
+        "to": "h4",
+        "m": 24
+      }
+    },
+    {
+      "type": "min_distance",
+      "failKey": "marked_a9",
+      "mistakeTag": "too_close_to_marker",
+      "params": {
+        "who": "h6",
+        "m": 4.5,
+        "from": "a9"
+      }
+    },
+    {
+      "type": "min_distance",
+      "failKey": "marked_a10",
+      "mistakeTag": "too_close_to_marker",
+      "params": {
+        "who": "h6",
+        "m": 4.5,
+        "from": "a10"
+      }
+    },
+    {
+      "type": "max_distance",
+      "failKey": "deep",
+      "mistakeTag": "wrong_zone",
+      "params": {
+        "who": "h6",
+        "to": {
+          "x": 50,
+          "y": 100
+        },
+        "m": 89.2
+      }
+    }
+  ],
+  "solution": {
+    "moves": {
+      "h6": {
+        "path": [
+          {
+            "x": 50.0,
+            "y": 40.0
+          },
+          {
+            "x": 43.0,
+            "y": 37.0
+          },
+          {
+            "x": 36,
+            "y": 34
+          }
+        ]
+      }
+    },
+    "tolerance": {
+      "radiusM": 1
+    }
+  },
+  "outcomes": {
+    "success": {
+      "mode": "sequential",
+      "steps": [
+        {
+          "kind": "play_answer"
+        },
+        {
+          "kind": "pass",
+          "from": "h4",
+          "to": "h6",
+          "ms": 1430
+        },
+        {
+          "kind": "wait",
+          "ms": 400
+        }
+      ]
+    },
+    "fail": {
+      "bump": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "hid_a9": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "pass",
+            "from": "h4",
+            "to": "h6",
+            "ms": 1200,
+            "interceptedBy": "a9"
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "hid_a10": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "pass",
+            "from": "h4",
+            "to": "h6",
+            "ms": 1200,
+            "interceptedBy": "a10"
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "hid": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "rush",
+            "who": "a9",
+            "at": "h4",
+            "ms": 2730
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "close": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "rush",
+            "who": "a9",
+            "at": "h4",
+            "ms": 2730
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "far": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "rush",
+            "who": "a9",
+            "at": "h4",
+            "ms": 2730
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "marked_a9": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "pass",
+            "from": "h4",
+            "to": "h6",
+            "ms": 990
+          },
+          {
+            "kind": "rush",
+            "who": "a9",
+            "at": "h6",
+            "ms": 900
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "marked_a10": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "pass",
+            "from": "h4",
+            "to": "h6",
+            "ms": 990
+          },
+          {
+            "kind": "rush",
+            "who": "a10",
+            "at": "h6",
+            "ms": 900
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "deep": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "play_answer"
+          },
+          {
+            "kind": "rush",
+            "who": "a9",
+            "at": "h4",
+            "ms": 2730
+          },
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      },
+      "default": {
+        "mode": "sequential",
+        "steps": [
+          {
+            "kind": "wait",
+            "ms": 500
+          }
+        ]
+      }
+    }
+  },
+  "text": {
+    "banner": {
+      "ka": "მათი მე-9 გმალავს. დახაზე გარბენა და გაიხსენი!",
+      "en": "Their 9 hides you. Draw a run and get open!",
+      "ru": "Их 9-й тебя закрывает. Нарисуй рывок и откройся!",
+      "tr": "Rakip 9 numara seni gizliyor. Koşunu çiz, boşa çık!"
+    },
+    "hint": {
+      "ka": "გადადი მარცხნივ ან მარჯვნივ. ორივე შეიძლება სწორი იყოს.",
+      "en": "Go left or right. Both can be right.",
+      "ru": "Сместись влево или вправо. Верно и то, и другое.",
+      "tr": "Sola ya da sağa git. İkisi de doğru olabilir."
+    },
+    "fail": {
+      "bump": {
+        "ka": "გზაზე მეტოქეა. შემოუარე მას.",
+        "en": "You ran into an opponent. Go around.",
+        "ru": "На пути соперник. Обеги его.",
+        "tr": "Rakibe çarptın. Etrafından dolaş."
+      },
+      "hid_a9": {
+        "ka": "მათი მე-9 პასის ხაზს კეტავს. იპოვე ღია ხაზი.",
+        "en": "Their 9 blocks the pass. Find an open line.",
+        "ru": "Их 9-й перекрывает линию паса. Найди открытую.",
+        "tr": "Rakibin 9 numarası pas yolunu kapatıyor. Açık yol bul."
+      },
+      "hid_a10": {
+        "ka": "მათი მე-10 პასის ხაზს კეტავს. იპოვე ღია ხაზი.",
+        "en": "Their 10 blocks the pass. Find an open line.",
+        "ru": "Их 10-й перекрывает линию паса. Найди открытую.",
+        "tr": "Rakibin 10 numarası pas yolunu kapatıyor. Açık yol bul."
+      },
+      "hid": {
+        "ka": "მეტოქე პასის ხაზს კეტავს. იპოვე ღია ხაზი.",
+        "en": "An opponent is blocking the pass. Find an open line.",
+        "ru": "Соперник перекрывает линию паса. Найди открытую.",
+        "tr": "Rakip pas yolunu kapatıyor. Açık bir pas yolu bul."
+      },
+      "close": {
+        "ka": "თანაგუნდელთან ძალიან ახლოს ხარ. დაშორდი.",
+        "en": "Too close to your teammate. Give more space.",
+        "ru": "Слишком близко к партнёру. Отойди подальше.",
+        "tr": "Arkadaşına çok yakınsın. Biraz uzaklaş."
+      },
+      "far": {
+        "ka": "ძალიან შორს ხარ. მიუახლოვდი ბურთს.",
+        "en": "You are too far away. Come closer to the ball.",
+        "ru": "Ты слишком далеко. Подойди ближе к мячу.",
+        "tr": "Çok uzaktasın. Topa yaklaş."
+      },
+      "marked_a9": {
+        "ka": "მათი მე-9 ძალიან ახლოსაა. იპოვე მეტი სივრცე.",
+        "en": "Their 9 is too close. Find more space.",
+        "ru": "Их 9-й слишком близко. Найди больше места.",
+        "tr": "Rakibin 9 numarası çok yakın. Daha fazla boşluk bul."
+      },
+      "marked_a10": {
+        "ka": "მათი მე-10 ძალიან ახლოსაა. იპოვე მეტი სივრცე.",
+        "en": "Their 10 is too close. Find more space.",
+        "ru": "Их 10-й слишком близко. Найди больше места.",
+        "tr": "Rakibin 10 numarası çok yakın. Daha fazla boşluk bul."
+      },
+      "deep": {
+        "ka": "ძალიან უკან ხარ. გაიხსენი ბურთის წინ.",
+        "en": "Too far back. Get open in front of the ball.",
+        "ru": "Слишком глубоко. Откройся впереди мяча.",
+        "tr": "Çok geridesin. Topun önünde boşa çık."
+      },
+      "default": {
+        "ka": "ჯერ არ გამოვიდა. სცადე თავიდან.",
+        "en": "Not yet. Try again.",
+        "ru": "Пока не вышло. Попробуй снова.",
+        "tr": "Henüz olmadı. Tekrar dene."
+      }
+    },
+    "success": {
+      "ka": "ყოჩაღ! გაიხსენი და პასი შენკენ მოდის.",
+      "en": "Well done! You got open and the pass comes to you.",
+      "ru": "Молодец! Отличный рывок, пас идёт к тебе.",
+      "tr": "Aferin! Boşa çıktın ve pas sana geliyor."
+    },
+    "debrief": {
+      "ka": "თუ ბურთს ვერ ხედავ, ბურთიც ვერ მოვა შენთან. გადაინაცვლე.",
+      "en": "If you cannot see the ball, it cannot reach you. Move.",
+      "ru": "Не видишь мяч? Значит, и он до тебя не дойдёт. Двигайся.",
+      "tr": "Topu görmüyorsan top da sana gelemez. Hareket et."
+    },
+    "almost": {
+      "ka": "თითქმის! კიდევ ცოტა გადაადგილდი.",
+      "en": "Almost! Move just a little more.",
+      "ru": "Почти! Сместись ещё чуть-чуть.",
+      "tr": "Neredeyse! Biraz daha hareket et."
+    }
+  },
+  "liveHints": [
+    {
+      "kind": "lane",
+      "from": "h4",
+      "to": "h6",
+      "minM": 8,
+      "maxM": 24
+    }
+  ]
+}
