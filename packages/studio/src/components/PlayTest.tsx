@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AppPhone } from "./AppPhone";
 import { LessonPlayer, type AttemptEvent } from "@pss/player";
 import { checkRender, type RenderIssue } from "@pss/checker-render";
 import { randomChild } from "@pss/checker";
@@ -11,8 +12,17 @@ const PHONES = [
   { w: 430, h: 932, label: "Large phone" },
 ];
 
-/** Play-test: the real player in two phone frames, with live layout checks. */
+/** Play-test: the app's own puzzle screen when the host brings it (D24), else the Studio's player. */
 export function PlayTest() {
+  const { adapters } = useEnv();
+  const doc = useStudio((s) => s.doc);
+  // A story with stages or a finale has no puzzle format in the app: the Studio's player shows it.
+  const story = Boolean(doc.stages?.length || doc.finale);
+  return adapters.app && !story ? <AppPhone app={adapters.app} /> : <StudioPhones />;
+}
+
+/** The Studio's own player in two phone frames, with live layout checks. */
+function StudioPhones() {
   const doc = useStudio((s) => s.doc);
   const view = useStudio((s) => s.lesson);
   const stage = useStudio((s) => s.stage);
@@ -128,7 +138,9 @@ function PlayLog({ attempts }: { attempts: AttemptEvent[] }) {
 /** Left panel in play-test mode: the random child. */
 export function PlayPanel() {
   const lesson = useStudio((s) => s.lesson);
+  const { adapters } = useEnv();
   const { report } = useDerived();
+  const pitchTask = !lesson.app || !adapters.app || adapters.app.hasPitchTask(lesson);
   const [results, setResults] = useState<ReturnType<typeof randomChild> | null>(null);
   const [seed, setSeed] = useState(1);
   const valid = report ? !report.errors.some((e) => e.check === "schema" || e.check === "geometry") : false;
@@ -136,9 +148,9 @@ export function PlayPanel() {
   return (
     <div>
       <Section title="Play it like a child">
-        <p className="small muted">Play on both phones with the mouse. Every Check shows its result at the bottom of the pitch.</p>
+        <p className="small muted">Play with the mouse, as a child plays with a finger. Every Check shows its result at the bottom of the pitch.</p>
       </Section>
-      <Section title="Random child">
+      {pitchTask && <Section title="Random child">
         <p className="small muted">Drops 20 answers near your solution and shows how each one is judged.</p>
         <button
           type="button"
@@ -165,7 +177,7 @@ export function PlayPanel() {
             </li>
           ))}
         </ul>
-      </Section>
+      </Section>}
     </div>
   );
 }

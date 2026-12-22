@@ -29,6 +29,8 @@ export const STUDIO_CSS = `
 .pst-picks .pst-chip.on{outline:2px solid var(--flood);outline-offset:1px}
 .pst-stages{display:flex;gap:2px;margin:0 8px 0 0;background:#0d1b2d;border-radius:10px;padding:3px;align-items:center}
 .pst-stages::before{content:"Stage";font-size:11px;color:var(--muted);padding:0 6px}
+.pst-pack{display:flex;gap:4px;align-items:center}
+.pst-pack select{max-width:190px;padding:3px 6px;font-size:12px}
 .pst-tab{border:0;background:transparent;padding:6px 10px;white-space:nowrap;border-radius:8px;color:var(--muted)}
 .pst-tab[aria-selected=true]{background:var(--flood);color:#0a1b2e;font-weight:700}
 .pst-spacer{flex:1}

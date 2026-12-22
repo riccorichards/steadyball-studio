@@ -18,7 +18,9 @@ export type CheckId =
   | "touch-targets"
   | "determinism"
   | "level-fit"
-  | "behaviour-overlap";
+  | "behaviour-overlap"
+  /** Found by the app's own checker (D24). */
+  | "app";
 
 export interface Fix {
   message: string;

@@ -341,7 +341,8 @@ class RefChecker {
 
   textFailKeys(fail: Record<string, unknown>, path: (string | number)[]) {
     for (const k of Object.keys(fail)) {
-      if (!this.failKeys.has(k)) this.add("reference", [...path, k], `No rule has failKey "${k}"`);
+      // "default" is the fallback, as for the endings (the app's puzzles have one).
+      if (k !== "default" && !this.failKeys.has(k)) this.add("reference", [...path, k], `No rule has failKey "${k}"`);
     }
   }
 }

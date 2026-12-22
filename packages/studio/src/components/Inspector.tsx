@@ -265,6 +265,7 @@ const CHECK_NAMES: Record<string, string> = {
   determinism: "Replay",
   "level-fit": "Level",
   "behaviour-overlap": "Behaviour",
+  app: "App check",
 };
 
 export function CheckerPanel() {

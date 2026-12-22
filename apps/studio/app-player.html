@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SteadyBall app: puzzle test</title>
+    <style>
+      html, body, #root { height: 100%; margin: 0; overflow: hidden; }
+      #root { display: flex; flex-direction: column; }
+      body { user-select: none; -webkit-user-select: none; touch-action: none; }
+    </style>
+    <script>
+      // What React Native code expects to find around it.
+      globalThis.global = globalThis;
+      globalThis.__DEV__ = true;
+      globalThis.process = { env: {} };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app-test/main.tsx"></script>
+  </body>
+</html>

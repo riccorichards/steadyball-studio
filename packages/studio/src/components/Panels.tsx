@@ -551,9 +551,10 @@ export function TaskPanel() {
         )}
       </Section>
 
-      <HelpLevel />
+      {/* The app has its own ladder (hint, arrow, replay) and no reaction time (D24). */}
+      {!lesson.app && <HelpLevel />}
 
-      <HintLadder />
+      {!lesson.app && <HintLadder />}
 
       <Section
         title={`Rules (${lesson.rules.length})`}
@@ -593,11 +594,16 @@ export function TextPanel() {
   const lesson = useStudio((s) => s.lesson);
   const st = store.getState;
   const t = lesson.text;
-  const keys = [...new Set(lesson.rules.map((r) => r.failKey))];
+  const forApp = Boolean(lesson.app);
+  // The app's question formats have no rules, only their own wrong text.
+  const keys = [...new Set([...lesson.rules.map((r) => r.failKey), ...(forApp ? Object.keys(t.fail) : [])])];
   const field = (f: TextField, label: string, value: Record<string, string> | undefined, max?: number) => (
     <div className="pst-grid2" key={f}>
       <TextArea label={`${label} (ქართ.)`} lang="ka" value={value?.ka ?? ""} onChange={(v) => st().apply((l) => setText(l, f, "ka", v))} {...(max ? { max } : {})} />
       <TextArea label={`${label} (English)`} lang="en" value={value?.en ?? ""} onChange={(v) => st().apply((l) => setText(l, f, "en", v))} {...(max ? { max } : {})} />
+      {/* The app plays in four languages. */}
+      {forApp && <TextArea label={`${label} (Русский)`} lang="ru" value={value?.ru ?? ""} onChange={(v) => st().apply((l) => setText(l, f, "ru", v))} {...(max ? { max } : {})} />}
+      {forApp && <TextArea label={`${label} (Türkçe)`} lang="tr" value={value?.tr ?? ""} onChange={(v) => st().apply((l) => setText(l, f, "tr", v))} {...(max ? { max } : {})} />}
     </div>
   );
   return (
@@ -618,25 +624,29 @@ export function TextPanel() {
             Topic
             <input defaultValue={lesson.meta.topic} key={lesson.meta.topic} onBlur={(e) => /^[a-z0-9][a-z0-9-]*$/.test(e.target.value) && st().apply((l) => setMeta(l, { topic: e.target.value }))} />
           </label>
-          <label>
-            Level
-            <select value={lesson.meta.level} onChange={(e) => st().apply((l) => setMeta(l, { level: e.target.value as Lesson["meta"]["level"] }))}>
-              <option value="recognize">Recognize</option>
-              <option value="decide">Decide</option>
-              <option value="execute">Execute</option>
-              <option value="defend">Defend</option>
-              <option value="game-speed">Game speed</option>
-            </select>
-          </label>
-          <label>
-            Ages
-            <select value={lesson.meta.ageBand} onChange={(e) => st().apply((l) => setMeta(l, { ageBand: e.target.value as Lesson["meta"]["ageBand"] }))}>
-              <option value="9-10">9–10</option>
-              <option value="11-13">11–13</option>
-            </select>
-          </label>
+          {!forApp && (
+            <>
+              <label>
+                Level
+                <select value={lesson.meta.level} onChange={(e) => st().apply((l) => setMeta(l, { level: e.target.value as Lesson["meta"]["level"] }))}>
+                  <option value="recognize">Recognize</option>
+                  <option value="decide">Decide</option>
+                  <option value="execute">Execute</option>
+                  <option value="defend">Defend</option>
+                  <option value="game-speed">Game speed</option>
+                </select>
+              </label>
+              <label>
+                Ages
+                <select value={lesson.meta.ageBand} onChange={(e) => st().apply((l) => setMeta(l, { ageBand: e.target.value as Lesson["meta"]["ageBand"] }))}>
+                  <option value="9-10">9–10</option>
+                  <option value="11-13">11–13</option>
+                </select>
+              </label>
+            </>
+          )}
           <NumberField label="Difficulty (1–50)" value={lesson.meta.difficulty} step={1} min={1} max={50} onChange={(v) => v && st().apply((l) => setMeta(l, { difficulty: Math.min(50, Math.max(1, Math.round(v))) }))} />
-          <NumberField label="XP" value={lesson.rewards.xp} step={5} min={0} onChange={(v) => v !== undefined && st().apply((l) => ({ ...l, rewards: { ...l.rewards, xp: Math.max(0, Math.round(v)) } }))} />
+          {!forApp && <NumberField label="XP" value={lesson.rewards.xp} step={5} min={0} onChange={(v) => v !== undefined && st().apply((l) => ({ ...l, rewards: { ...l.rewards, xp: Math.max(0, Math.round(v)) } }))} />}
           <NumberField
             label="Time limit"
             unit="s"
@@ -649,7 +659,7 @@ export function TextPanel() {
               <option value="draft">Draft</option>
               <option value="review">Ready for review</option>
               <option value="approved">Approved</option>
-              <option value="archived">Archived</option>
+              {!forApp && <option value="archived">Archived</option>}
             </select>
           </label>
           <label>

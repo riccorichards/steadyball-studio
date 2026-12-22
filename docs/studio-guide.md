@@ -68,8 +68,11 @@ In **Help level** choose *Guided practice*, *Challenge* or *Puzzle*. In a puzzle
 
 ## 6. Play-test
 
-- The real player runs on a small and a large phone. Play it with the mouse.
-- Each phone shows its layout check (overlapping text, hidden players, small buttons).
+- **The phone is the app itself:** the same puzzle screen, animations, live hints, sounds and scoring that children get. Play it with the mouse.
+- Above the phone: the language (ქართული, English, Русский, Türkçe), the phone size, the sound, and **Restart**.
+- Every Check shows its result at the bottom left, with the reason key of a wrong answer.
+- Points and Energy show 0: nothing is saved in a test.
+- Story lessons (section 7) have no puzzle in the app, so they still play in the Studio's own player on two phones.
 - **Random child** drops 20 answers near your solution and lists how each is judged.
 
 ## 7. Story lessons (stages, director, hints)
@@ -109,6 +112,11 @@ Every level used costs 25 % of the XP, never below 25 %. To see the hints, go to
 - **Opening:**
   - **Open** lists saved lessons and the five examples.
   - **New** starts blank or from a template, and can save the current lesson as a template.
+- **The app's puzzle files** (the ones with `"schemaVersion": 2`) open with **Import JSON** too:
+  - Pick several at once (Ctrl+A in the folder), then walk through them with **◀ ▶** at the top. Your changes are saved in this browser when you move on.
+  - The checker also runs the app's own checks. They show as **App check**.
+  - **Export** gives the file back in the app's format. Only what you changed is different.
+  - Live hints, drawings and the app's search details can't be edited here yet; they stay as they were. The app's question formats (tap the mistake, flash scan, pictures) can be played, but their Task tab is off.
 - **Import JSON** opens any lesson file, including one written by an AI. Invalid parts are dropped or reset, and a note says what changed, so you can fix the rest in the editor.
-- **Export** downloads the lesson JSON for SteadyBall.
+- **Export** downloads the lesson JSON.
 - **Undo / Redo:** Ctrl+Z and Ctrl+Shift+Z, 200 steps.

@@ -9,3 +9,4 @@ packages:
   - "vendor/steadyball/packages/visuals"
   - "vendor/steadyball/packages/playback"
   - "vendor/steadyball/packages/i18n"
+  - "vendor/steadyball/packages/evaluator"

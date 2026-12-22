@@ -27,7 +27,7 @@ export function downloadJson(name: string, data: unknown) {
 }
 
 export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => void }) {
-  const { store, onExport } = useEnv();
+  const { store, adapters, onExport } = useEnv();
   const lesson = useStudio((s) => s.doc);
   const mode = useStudio((s) => s.mode);
   const canUndo = useStudio((s) => s.past.length > 0);
@@ -41,9 +41,37 @@ export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => voi
   const blocked = !report || !report.ok;
   const title = lesson.meta.title.ka || lesson.meta.title.en || lesson.id;
 
+  const app = adapters.app;
+  const isApp = Boolean(app && lesson.app);
+  const pitchTask = !isApp || app!.hasPitchTask(lesson);
+
+  /** Several files: each is saved in this browser, then ◀ ▶ walk through them. */
+  const onImportMany = async (files: File[]) => {
+    const ids: string[] = [];
+    const notes: string[] = [];
+    for (const f of [...files].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))) {
+      try {
+        const raw = JSON.parse(await f.text());
+        const l = app?.matches(raw) ? app.open(raw) : importLesson(raw).lesson;
+        await adapters.storage.save(l);
+        if (!ids.includes(l.id)) ids.push(l.id);
+      } catch (e) {
+        notes.push(`Could not open ${f.name}: ${(e as Error).message}`);
+      }
+    }
+    if (ids[0]) st().load(await adapters.storage.load(ids[0]), { notes });
+    else st().load(st().doc, { notes });
+    st().setPack(ids);
+  };
+
   const onImport = async (f: File) => {
+    st().setPack([]);
     try {
       const raw = JSON.parse(await f.text());
+      if (app?.matches(raw)) {
+        st().load(app.open(raw));
+        return;
+      }
       if (raw && typeof raw === "object" && "solutionIntent" in raw) {
         st().load(st().doc, { notes: ["This is an AI scenario spec. Specs are turned into lessons by the AI intake (M6); import a lesson JSON for now."] });
         return;
@@ -63,12 +91,13 @@ export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => voi
       </span>
       <nav className="pst-tabs" role="tablist" aria-label="Studio mode">
         {MODES.map((m) => (
-          <button key={m.mode} type="button" role="tab" className="pst-tab" aria-selected={mode === m.mode} onClick={() => st().setMode(m.mode)}>
+          <button key={m.mode} type="button" role="tab" className="pst-tab" aria-selected={mode === m.mode} disabled={m.mode === "task" && !pitchTask} title={m.mode === "task" && !pitchTask ? "This kind of puzzle asks a question; its answers can't be edited in the Studio yet" : undefined} onClick={() => st().setMode(m.mode)}>
             {m.label}
           </button>
         ))}
       </nav>
-      <StageStrip />
+      {!isApp && <StageStrip />}
+      <PackStrip />
       <button type="button" className="pst-btn sm" disabled={!canUndo} onClick={() => st().undo()} title="Undo (Ctrl+Z)">
         Undo
       </button>
@@ -92,10 +121,12 @@ export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => voi
         ref={file}
         type="file"
         accept="application/json,.json"
+        multiple
         hidden
         onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void onImport(f);
+          const files = [...(e.target.files ?? [])];
+          if (files.length > 1) void onImportMany(files);
+          else if (files[0]) void onImport(files[0]);
           e.target.value = "";
         }}
       />
@@ -106,8 +137,13 @@ export function Toolbar({ saving, onSave }: { saving: boolean; onSave: () => voi
         type="button"
         className="pst-btn sm primary"
         disabled={blocked}
-        title={blocked ? "Fix the problems in the checker first" : "Download the lesson JSON for SteadyBall"}
+        title={blocked ? "Fix the problems in the checker first" : isApp ? "Download the puzzle in the app's format" : "Download the lesson JSON for SteadyBall"}
         onClick={() => {
+          if (isApp) {
+            downloadJson(`${lesson.id}.json`, app!.toApp(lesson));
+            onExport?.(lesson);
+            return;
+          }
           const l = { ...lesson, meta: { ...lesson.meta, checkedAt: new Date().toISOString(), render: lesson.meta.render ?? "pending" } };
           downloadJson(`${lesson.id}.lesson.json`, l);
           onExport?.(l);
@@ -261,6 +297,44 @@ function NewDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+
+/** ◀ 3 / 50 ▶: the files opened together. Changes are saved before moving on. */
+function PackStrip() {
+  const { store, adapters } = useEnv();
+  const pack = useStudio((s) => s.pack);
+  const id = useStudio((s) => s.doc.id);
+  const at = pack.indexOf(id);
+  if (pack.length < 2) return null;
+  const go = async (to: number) => {
+    const next = pack[to];
+    if (!next) return;
+    const s = store.getState();
+    try {
+      if (isDirty(s)) await adapters.storage.save(s.doc);
+      s.load(await adapters.storage.load(next));
+    } catch (e) {
+      s.load(s.doc, { notes: [`Could not open ${next}: ${(e as Error).message}`] });
+    }
+  };
+  return (
+    <nav className="pst-pack" aria-label="Opened files" data-pst="pack">
+      <button type="button" className="pst-btn sm" aria-label="Previous file" disabled={at <= 0} onClick={() => void go(at - 1)}>
+        ◀
+      </button>
+      <select aria-label="File" value={at < 0 ? "" : id} onChange={(e) => void go(pack.indexOf(e.target.value))}>
+        {at < 0 && <option value="">{id}</option>}
+        {pack.map((p, i) => (
+          <option key={p} value={p}>
+            {i + 1} / {pack.length} · {p}
+          </option>
+        ))}
+      </select>
+      <button type="button" className="pst-btn sm" aria-label="Next file" disabled={at === pack.length - 1} onClick={() => void go(at + 1)}>
+        ▶
+      </button>
+    </nav>
+  );
+}
 
 /** Stage 1 | Stage 2 | + | Finale. A story lesson has up to five stages and an optional finale. */
 function StageStrip() {

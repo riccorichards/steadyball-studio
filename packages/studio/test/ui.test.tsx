@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { fromSvg, toSvg, type P } from "@pss/geometry";
-import { validateLesson, type Lesson } from "@pss/schema";
+import { validateLesson, type AppAdapter, type Lesson } from "@pss/schema";
 import { localAdapter, memoryStore } from "@pss/adapter-local";
 import { blankLesson, createStudioStore, Studio } from "@pss/studio";
 
@@ -213,6 +213,60 @@ describe("Studio screens", () => {
     fireEvent.pointerDown(m.svg(), { ...screenOf(l, { x: 66, y: 84 }), pointerId: 2 });
     fireEvent.pointerUp(m.svg(), { ...screenOf(l, { x: 66, y: 84 }), pointerId: 2 });
     expect((m.store.getState().doc.solution.release as { x: number }).x).toBeCloseTo(66, 0);
+  });
+
+  /** A stand-in for the app: its files are lessons in an envelope. */
+  const fakeApp = (pitch = true): AppAdapter => ({
+    testUrl: "about:blank",
+    matches: (raw) => (raw as { schemaVersion?: number }).schemaVersion === 2,
+    open: (raw) => ({ ...fixture("half-turn"), id: (raw as { id: string }).id, app: raw as Record<string, unknown> }),
+    toApp: (l) => ({ ...l.app, id: l.id }),
+    check: () => [{ severity: "error", path: ["text", "banner"], message: "The app says no" }],
+    hasPitchTask: () => pitch,
+  });
+  const mountApp = (app: AppAdapter) => {
+    const store = createStudioStore(blankLesson("ui-test"));
+    const storage = localAdapter({ store: memoryStore() });
+    return { store, storage, ...render(<Studio adapters={{ storage, app }} store={store} />) };
+  };
+  const pick = (m: { container: HTMLElement }, ids: string[]) =>
+    act(async () => {
+      const files = ids.map((id) => {
+        const text = JSON.stringify({ schemaVersion: 2, id });
+        return Object.assign(new File([text], `${id}.json`), { text: () => Promise.resolve(text) });
+      });
+      fireEvent.change(m.container.querySelector("input[type=file]")!, { target: { files } });
+    });
+
+  it("an app puzzle: the app's phone plays it, the app's checks block export, no stages (D24)", async () => {
+    const m = mountApp(fakeApp());
+    await pick(m, ["one"]);
+    expect(m.store.getState().doc.id).toBe("one");
+    expect(m.container.querySelector("[data-pst=stages]")).toBeNull();
+    await waitFor(() => expect(screen.getByText("The app says no")).toBeTruthy(), { timeout: 3000 });
+    expect((screen.getByRole("button", { name: "Export" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("tab", { name: "Play-test" }));
+    expect(m.container.querySelector("[data-pst=app-phone] iframe")).toBeTruthy();
+    expect(m.container.querySelectorAll("[data-pss=player]")).toHaveLength(0);
+  });
+
+  it("several files open as a pack: next and previous keep the changes", async () => {
+    const m = mountApp(fakeApp());
+    await pick(m, ["p-10", "p-2", "p-1"]);
+    await waitFor(() => expect(m.store.getState().pack).toEqual(["p-1", "p-2", "p-10"]));
+    act(() => m.store.getState().apply((l) => ({ ...l, meta: { ...l.meta, difficulty: 33 } })));
+    fireEvent.click(screen.getByRole("button", { name: "Next file" }));
+    await waitFor(() => expect(m.store.getState().doc.id).toBe("p-2"));
+    fireEvent.click(screen.getByRole("button", { name: "Previous file" }));
+    await waitFor(() => expect(m.store.getState().doc.id).toBe("p-1"));
+    expect(m.store.getState().doc.meta.difficulty).toBe(33);
+    expect(m.store.getState().doc.app).toEqual({ schemaVersion: 2, id: "p-1" });
+  });
+
+  it("the app's question formats can be tested, but their task can't be edited", async () => {
+    const m = mountApp(fakeApp(false));
+    await pick(m, ["question"]);
+    expect((screen.getByRole("tab", { name: "Task" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

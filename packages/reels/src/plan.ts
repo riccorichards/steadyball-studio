@@ -94,7 +94,8 @@ export function planReel(
   const size = { w: PITCH.w, h: PITCH.h };
   const base = [...(scene.overlays ?? []), ...(step.overlays ?? [])];
   const app = reelPlan(scene, step.story, {
-    lang,
+    // The app's own reel plan lists three languages, but it reads the texts by key, so Turkish works.
+    lang: lang as Exclude<Lang, "tr">,
     title: lesson.title,
     stepOverlays: base,
     voiceMs: (i) => voices[i]?.ms,

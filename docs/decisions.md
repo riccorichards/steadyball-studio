@@ -224,3 +224,14 @@ y 86–94.76.
 - **Who chases a pass into space:** the winner runs onto it; opponents run only if they were within 0.4 s of winning it, and stop 3 m short; the winner's teammates hold their positions. Before, everyone within 1.6 s ran, which pulled whole lines out of shape in story lessons.
 - Stage views keep `scene.vision`.
 - Fixture `open-the-half-space`: a five-stage story (move #8 so their #6 follows; #9 drops with an open body; one touch into space for #8; #7 comes inside between #5 and #3; #8 plays #7 in behind; finale).
+
+## D24 — The app's puzzles and the app's own screen in the Studio
+- **Why:** the Studio tested lessons in its own player and only read version 1 files, while the app plays version 2 puzzles with its own pitch, live hints and feedback. A coach's test has to show what the child gets.
+- **Play-test runs the app's code.** `apps/studio/app-player.html` plays `ChallengeRunner` from `vendor/steadyball` unchanged, through react-native-web and CanvasKit, in a frame of a phone's size. It is a page of its own because the app reads the window's size and paints with WebGL. Answers are scored by the server's preview function (`previewResult`), and the phone gets the puzzle without its rules, as a child's phone does.
+- **What is replaced** (`src/app-test/shims`): the network client, telemetry, the Energy sheet, storage, sound playback, vibration and the phone's language. Nothing that draws or judges.
+- **Known differences from a phone:** a mouse instead of a finger, no vibration, points and Energy at 0, text laid out by the browser. Shirt numbers use Roboto, Android's font. Speed on a cheap phone can only be tested on one.
+- **`react-native` resolves to `react-native-web`** for the whole workspace (`pnpm.overrides`), and Skia's native binaries are left out, so nothing native is downloaded. react-native-web stays on 0.21: Reanimated 4.7 reads files that 0.22 removed.
+- **Version 2 files stay whole.** The editor still works on a version 1 lesson. `lesson.app` keeps the app's file, and `app-bridge.ts` writes back only the fields the coach changed, so opening and exporting gives the same file. A changed rule keeps its mistake tag; a new one gets the app's suggested tag.
+- **One checker list:** the Studio's checks plus the app's validator (with the engine and all required languages). Either one blocks export.
+- **The Studio package doesn't know the app:** it talks to an optional `AppAdapter`, which `apps/studio` provides. Without it, or for lessons with stages, the Studio's own player is used.
+- `fail.default` is now allowed in a lesson's texts: it is the fallback in both formats.

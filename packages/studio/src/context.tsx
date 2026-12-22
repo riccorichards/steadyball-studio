@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { useStore } from "zustand";
 import { checkLesson, type CheckIssue, type Report } from "@pss/checker";
 import { solutionAnswer, startAnswer } from "@pss/rules";
-import type { Answer, Lesson, StudioAdapters, Template } from "@pss/schema";
+import type { Answer, AppAdapter, Lesson, StudioAdapters, Template } from "@pss/schema";
 import { applyAnswerToState, freezeState, initialState, simulate, stageCount, type SimResult, type SimState } from "@pss/sim";
 import { getScript, type ScriptKey } from "./lessonOps";
 import type { StudioState, StudioStore } from "./store";
@@ -73,6 +73,20 @@ export function viewReport(full: Report, stage: number, stages: number): Report 
   return { ...rest, ...(stage === 0 ? { heatmaps: full.heatmaps, verdicts: full.verdicts, pxPerM: full.pxPerM, graceM: full.graceM } : st ?? {}), errors: full.errors.map(tag), warnings: full.warnings.map(tag) };
 }
 
+/**
+ * The Studio's checks and, for the app's puzzle files, the app's own ones, in one list (D24).
+ * A place the Studio already reports as a problem isn't reported twice.
+ */
+export function fullReport(doc: Lesson, app?: AppAdapter): Report {
+  if (!app || !doc.app) return checkLesson(doc, { heatmaps: true });
+  // The question formats have no pitch task for the Studio's checks to try.
+  const own: Report = app.hasPitchTask(doc) ? checkLesson(doc, { heatmaps: true }) : { ok: true, errors: [], warnings: [] };
+  const known = new Set(own.errors.map((e) => e.path.join(".")));
+  const issues = app.check(doc).filter((i) => !known.has(i.path.join("."))).map((i): CheckIssue => ({ ...i, check: "app" }));
+  const errors = [...own.errors, ...issues.filter((i) => i.severity === "error")];
+  return { ...own, ok: errors.length === 0, errors, warnings: [...own.warnings, ...issues.filter((i) => i.severity === "warning")] };
+}
+
 export const useDerived = (): Derived => {
   const v = useContext(DerivedCtx);
   if (!v) throw new Error("useDerived outside <Studio>");
@@ -97,12 +111,12 @@ function scriptContext(lesson: Lesson, key: ScriptKey, start: SimState, freeze: 
 export function StudioProvider({ env, children }: { env: StudioEnv; children: ReactNode }) {
   return (
     <Ctx.Provider value={env}>
-      <DerivedProvider store={env.store}>{children}</DerivedProvider>
+      <DerivedProvider store={env.store} app={env.adapters.app}>{children}</DerivedProvider>
     </Ctx.Provider>
   );
 }
 
-function DerivedProvider({ store, children }: { store: StudioStore; children: ReactNode }) {
+function DerivedProvider({ store, app, children }: { store: StudioStore; app: AppAdapter | undefined; children: ReactNode }) {
   const lesson = useStore(store, (s) => s.lesson);
   const doc = useStore(store, (s) => s.doc);
   const stage = useStore(store, (s) => s.stage);
@@ -116,14 +130,14 @@ function DerivedProvider({ store, children }: { store: StudioStore; children: Re
     setChecking(true);
     const id = setTimeout(() => {
       try {
-        setReport(checkLesson(doc, { heatmaps: true }));
+        setReport(fullReport(doc, app));
       } catch (e) {
         setReport({ ok: false, errors: [{ check: "geometry", severity: "error", path: [], message: (e as Error).message }], warnings: [] });
       }
       setChecking(false);
     }, 300);
     return () => clearTimeout(id);
-  }, [doc]);
+  }, [doc, app]);
   const report = useMemo(() => (full ? viewReport(full, stage, stageCount(doc)) : null), [full, stage, doc]);
 
   const sims = useMemo(() => {

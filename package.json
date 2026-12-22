@@ -5,7 +5,7 @@
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "build": "pnpm -r --filter \"./packages/**\" build",
-    "typecheck": "pnpm -r --filter \"./packages/**\" typecheck",
+    "typecheck": "pnpm -r --filter \"./packages/**\" --filter @pss/studio-app typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:layers": "node scripts/check-layers.mjs",
@@ -15,6 +15,7 @@
     "demo": "pnpm --filter @pss/player-demo dev",
     "demo:build": "pnpm --filter @pss/player-demo build",
     "studio": "pnpm --filter @pss/studio-app dev",
+    "studio:update": "git pull && git submodule update --init && pnpm install",
     "studio:build": "pnpm --filter @pss/studio-app build",
     "bundle:player": "node scripts/build-player-package.mjs",
     "reel": "node scripts/reel.mjs",
@@ -55,5 +56,23 @@
     "tsx": "^4",
     "typescript": "^5.7.2",
     "vitest": "^3.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "react-native": "npm:react-native-web@^0.21.0",
+      "react-native-skia-android": "-",
+      "react-native-skia-apple-ios": "-",
+      "react-native-skia-apple-tvos": "-",
+      "react-native-skia-apple-macos": "-"
+    },
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "react-native",
+        "@react-native/metro-config"
+      ],
+      "allowAny": [
+        "react-native"
+      ]
+    }
   }
 }

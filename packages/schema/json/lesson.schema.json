@@ -4281,6 +4281,13 @@
     },
     "finale": {
       "$ref": "#/$defs/Script"
+    },
+    "app": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
     }
   },
   "required": [
